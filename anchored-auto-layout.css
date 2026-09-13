@@ -163,3 +163,59 @@
 [data-⚓️-visibility="valid-no-overflow"]   { position-visibility: anchors-valid no-overflow; }
 [data-⚓️-visibility="visible-no-overflow"] { position-visibility: anchors-visible no-overflow; }
 [data-⚓️-visibility="all"]                 { position-visibility: anchors-valid anchors-visible no-overflow; }
+
+
+/* =========================================
+   9. AIM (Anchor Interpolated Morphing)
+   ========================================= */
+/* Enable keyword interpolation (like height: auto) globally for targets */
+[data-⚓️-root], [data-⚓️-to] {
+  interpolate-size: allow-keywords;
+}
+
+/* The Morph Transition Utility */
+[data-⚓️-transition="morph"] {
+  /* Use a nice spatial bezier for the geometry, and ease for opacity/colors */
+  transition:
+    inset 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+    width 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+    height 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+    position-area 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+    opacity 0.4s ease;
+}
+
+/*
+  ENTRY MORPH: @starting-style
+  Tells the browser to start the element's lifecycle perfectly collapsed
+  inside the bounding box of the anchor before it transitions to its final layout.
+*/
+@starting-style {
+
+  /* Explicit Routing */
+  :is(dialog, [popover])[data-⚓️-morph-from^="--"],
+  [data-⚓️-morph-from^="--"]:not([hidden]) {
+    inset-block-start: anchor(attr(data-⚓️-morph-from type(<dashed-ident>)) start);
+    inset-block-end: anchor(attr(data-⚓️-morph-from type(<dashed-ident>)) end);
+    inset-inline-start: anchor(attr(data-⚓️-morph-from type(<dashed-ident>)) start);
+    inset-inline-end: anchor(attr(data-⚓️-morph-from type(<dashed-ident>)) end);
+
+    width: anchor-size(attr(data-⚓️-morph-from type(<dashed-ident>)) inline);
+    height: anchor-size(attr(data-⚓️-morph-from type(<dashed-ident>)) block);
+
+    opacity: 0;
+  }
+
+  /* Implicit Boolean (Defaults to the element's target) */
+  :is(dialog, [popover])[data-⚓️-morph-from=""],
+  [data-⚓️-morph-from=""]:not([hidden]) {
+    inset-block-start: anchor(start);
+    inset-block-end: anchor(end);
+    inset-inline-start: anchor(start);
+    inset-inline-end: anchor(end);
+
+    width: anchor-size(inline);
+    height: anchor-size(block);
+
+    opacity: 0;
+  }
+}
