@@ -8,7 +8,14 @@
   let alignInline = $state("leading");
   let alignBlock = $state("top");
   let sizing = $state("none");
-  let tryFallback = $state("flip-all");
+  // Defaults to "none", not "flip-all": with the default "below" position,
+  // the trigger sits low enough on the page (below all the controls) that
+  // it commonly overflows a normal-height viewport, which triggers the
+  // documented flip+translate browser gap (SPEC.md) right out of the box —
+  // a first-time visitor would see the panel snap to (0,0) before touching
+  // anything, looking like the whole library is broken. "None" guarantees
+  // the default state always demonstrates correct, working behavior.
+  let tryFallback = $state("none");
   let visibility = $state("visible");
   let morph = $state(true);
 
