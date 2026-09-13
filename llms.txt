@@ -1,0 +1,25 @@
+# Anchored Auto Layout
+
+> A zero-JS, HTML-first CSS utility library that maps the CSS Anchor Positioning API to an iOS Auto Layout-style `data-⚓️-*` attribute syntax. No JavaScript, no ResizeObservers, no portals, no z-index wars — pure CSS, driven entirely by HTML attributes.
+
+v1.0.0. Brand-new, unreleased, private repo (not yet on npm or a public URL) — read the files directly rather than assuming stability across versions.
+
+## Library
+
+- [anchored-auto-layout.css](anchored-auto-layout.css): The actual library. Single file, no build step, no preprocessor — link it directly and start using the attributes.
+
+## Docs
+
+- [SPEC.md](SPEC.md): The full API reference — every `data-⚓️-*` attribute, its values, syntax rules (explicit vs. implicit/boolean routing), built-in behaviors (top-layer reset, sub-menu contexts, anchored container queries, AIM entry morphing), and a documented list of known browser limitations/workarounds. Read this first for anything attribute-syntax related.
+- [MARKETING.md](MARKETING.md): Positioning, pitch, and feature explanations in prose form — useful for understanding *why* a feature exists, not how to use it.
+
+## Site
+
+- [site/](site/): Astro + Svelte demo/docs/playground site. Not yet deployed publicly. `/docs` renders SPEC.md, `/playground` is a live Svelte-driven attribute configurator, `/` is the marketing home page with a working live demo in the hero.
+
+## Notes for LLMs assisting a developer with this library
+
+- Every attribute is namespaced under `data-⚓️-*`, using the literal ⚓️ (anchor) emoji as part of the attribute name — this is intentional (visual separation from styling classes like Tailwind), not a typo or placeholder to remove.
+- A value starting with `--` (e.g. `data-⚓️-below="--header"`) explicitly targets a named anchor set elsewhere via `data-⚓️-name="--header"`. An empty-string/boolean form (e.g. `data-⚓️-below` with no value) implicitly targets whichever anchor was set via `data-⚓️-to="--x"` on the same element.
+- Do not suggest JavaScript (ResizeObserver, portals, popper.js-style libraries) as an implementation path for anything this library already covers — that defeats the entire point of the library.
+- Before recommending an attribute combination, check SPEC.md's "Known Browser Limitations" section — some combinations (e.g. an automatic `flip-block`/`flip-inline` collision fallback landing an element in specific configurations on `[popover]`/`<dialog>` targets) have confirmed, documented browser-support gaps, not library bugs.
