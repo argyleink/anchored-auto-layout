@@ -192,6 +192,69 @@
 /* =========================================
    7. Collision Resolution (@position-try)
    ========================================= */
+/* Not the built-in flip-block/flip-inline keywords for two specific cases —
+   traced the exact mechanism live: the browser's native flip-block fallback
+   on a below-positioned [popover] resolves to inset-block-start: 0px /
+   inset-block-end: 90px (computed) — i.e. it swaps our declaration into
+   `inset-block-end: anchor(start)`, the exact end-only-inset shape that has
+   the documented Chromium auto-resolution bug (Known Browser Limitations).
+   It's not a separate flip-specific bug; the browser's native fallback just
+   walks straight into the same known failure mode.
+
+   The fix is NOT the translate workaround itself — confirmed live that
+   @position-try silently drops both custom-property and `translate`
+   descriptors (neither survives a round-trip through a stylesheet's
+   cssText), so --⚓️-tx/--⚓️-ty can't be set from inside a try block at all.
+   The real fix is `position-area`, a completely different (and IS an
+   allowed @position-try descriptor) resolution path that doesn't go
+   through end-only-inset auto-resolution in the first place — confirmed
+   live it positions correctly on a [popover] with no workaround needed.
+   Also has to explicitly reset the original inset-*-start/end to auto
+   inside the try block — confirmed live that an explicit inset left over
+   from the base declaration silently wins over position-area on the same
+   axis otherwise, and the fallback visually does nothing.
+
+   This only covers below->above and after->before, not the reverse
+   (above->below, before->after) — see the note below the fallback rules
+   for why those two remain a real, open gap. */
+@position-try --⚓️-flip-to-above {
+  inset-block-start: auto;
+  inset-block-end: auto;
+  position-area: block-start;
+}
+@position-try --⚓️-flip-to-before {
+  inset-inline-start: auto;
+  inset-inline-end: auto;
+  position-area: inline-start;
+}
+
+[data-⚓️-below][data-⚓️-try="flip-y"],
+[data-⚓️-below][data-⚓️-try="flip-all"] {
+  position-try-fallbacks: --⚓️-flip-to-above;
+}
+[data-⚓️-after][data-⚓️-try="flip-x"],
+[data-⚓️-after][data-⚓️-try="flip-all"] {
+  position-try-fallbacks: --⚓️-flip-to-before;
+}
+
+/* Everything else falls through to the built-in keywords, still affected by
+   the popover bug above in two distinct ways:
+   1. data-⚓️-above/data-⚓️-before flipping (flip-y/flip-x on those specific
+      attributes) can't use the position-area fix above: their OWN base
+      declaration already sets --⚓️-ty/--⚓️-tx to -100% (the translate
+      workaround, since above/before are themselves one of the "end-only"
+      shapes needing it — see section 4). Confirmed live: that leftover
+      -100% translate still applies on top of the fallback's position-area
+      result (custom properties aren't reset by a try-block activating,
+      only the properties it explicitly sets), corrupting the position by
+      roughly one box-dimension. No fix within this architecture — would
+      need above/before themselves rebuilt on position-area instead of
+      translate to remove the leftover value at the source, which is a
+      bigger change than this pass. Flagged, not silently shipped broken.
+   2. align-*/stretch-*/center combined with try/flip: flipping an
+      alignment/stretch/center attribute isn't a well-defined "opposite"
+      the way below<->above is, so these were never covered by the fix
+      above regardless — same native-keyword behavior as before. */
 [data-⚓️-try="flip-y"]   { position-try-fallbacks: flip-block; }
 [data-⚓️-try="flip-x"]   { position-try-fallbacks: flip-inline; }
 [data-⚓️-try="flip-all"] { position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }

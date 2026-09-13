@@ -13,21 +13,26 @@
      detection — confirmed live while building this test (the target just
      rendered overflowing with no flip at all), not a library bug, but
      worth this comment so it isn't reintroduced by accident. */
-  #bottom-anchor { position: fixed; bottom: 40px; left: 32px; }
-  #right-anchor { position: fixed; top: 64px; right: 100px; }
+  #bottom-anchor, #bottom-anchor-p { position: fixed; bottom: 40px; left: 32px; }
+  #right-anchor, #right-anchor-p { position: fixed; top: 64px; right: 100px; }
+  #top-anchor-p { position: fixed; top: 40px; left: 32px; }
 </style>
 </head>
 <body>
 <h1>Collision Resolution <a href="index.html">← all tests</a></h1>
 <p class="description">
-  <code>data-⚓️-try</code> maps to <code>position-try-fallbacks</code>. Tested
-  on plain elements, where it's confirmed working. <strong>Not</strong> tested
-  on <code>[popover]</code>/<code>&lt;dialog&gt;</code> targets here — a
-  triggered flip on those currently re-introduces the same browser gap
-  documented in SPEC.md (the translate workaround only covers the
-  explicitly-authored direction, not a browser-triggered flip into it).
+  <code>data-⚓️-try</code> maps to <code>position-try-fallbacks</code>, using
+  custom <code>@position-try</code> blocks (not the built-in
+  <code>flip-block</code>/<code>flip-inline</code> keywords, which reproduce
+  the popover end-only-inset bug on their own — see SPEC.md) for
+  <code>below&harr;above</code> and <code>after&harr;before</code>. Tested on
+  both plain elements and <code>[popover]</code> targets. The reverse
+  directions (<code>data-⚓️-above</code>/<code>data-⚓️-before</code>
+  flipping) are a documented, separate known gap — probed at the bottom of
+  this page.
 </p>
 
+<h2>Plain (non-popover) targets</h2>
 <button class="demo-anchor" id="bottom-anchor" data-⚓️-name="--bottom-anchor">anchor near viewport bottom</button>
 <div class="demo-target" id="t-flip-y" data-⚓️-to="--bottom-anchor" data-⚓️-below data-⚓️-try="flip-all" style="height:5rem;">
   would overflow below — should flip above
@@ -38,9 +43,30 @@
   would overflow right — should flip before
 </div>
 
+<h2><code>[popover]</code> targets (the case that was actually reported broken)</h2>
+<button class="demo-anchor" id="bottom-anchor-p" data-⚓️-name="--bottom-anchor-p">anchor near viewport bottom</button>
+<div class="demo-target" id="p-flip-y" popover="manual" data-⚓️-to="--bottom-anchor-p" data-⚓️-below data-⚓️-try="flip-all" style="height:5rem;">
+  would overflow below — should flip above
+</div>
+
+<button class="demo-anchor" id="right-anchor-p" data-⚓️-name="--right-anchor-p">anchor near viewport right</button>
+<div class="demo-target" id="p-flip-x" popover="manual" data-⚓️-to="--right-anchor-p" data-⚓️-after data-⚓️-try="flip-all" style="width:12rem;">
+  would overflow right — should flip before
+</div>
+
+<h2>Known gap: the reverse direction on <code>[popover]</code> (xfail probe)</h2>
+<button class="demo-anchor" id="top-anchor-p" data-⚓️-name="--top-anchor-p">anchor near viewport top</button>
+<div class="demo-target" id="p-flip-y-reverse" popover="manual" data-⚓️-to="--top-anchor-p" data-⚓️-above data-⚓️-try="flip-all" style="height:5rem;">
+  would overflow above — flipping to below is a known, documented gap (see SPEC.md)
+</div>
+
 <script src="support/harness.js"></script>
 <script>
 window.addEventListener("load", () => {
+  document.getElementById("p-flip-y").showPopover();
+  document.getElementById("p-flip-x").showPopover();
+  document.getElementById("p-flip-y-reverse").showPopover();
+
   requestAnimationFrame(() => requestAnimationFrame(() => {
     test(() => {
       const a = document.querySelector('[data-⚓️-name="--bottom-anchor"]').getBoundingClientRect();
@@ -55,6 +81,27 @@ window.addEventListener("load", () => {
       assert_true(t.right <= window.innerWidth + 1, "target should have flipped and now fit inside the viewport");
       assert_approx_equals(t.right, a.left, 1, "a flipped 'after' should land as 'before': target right should equal anchor left");
     }, 'plain: data-⚓️-try="flip-all" flips an overflowing data-⚓️-after to render before instead');
+
+    test(() => {
+      const a = document.querySelector('[data-⚓️-name="--bottom-anchor-p"]').getBoundingClientRect();
+      const t = document.getElementById("p-flip-y").getBoundingClientRect();
+      assert_true(t.bottom <= window.innerHeight + 1, "target should have flipped and now fit inside the viewport");
+      assert_approx_equals(t.bottom, a.top, 1, "a flipped 'below' should land as 'above': target bottom should equal anchor top");
+    }, '[popover]: data-⚓️-try="flip-all" flips an overflowing data-⚓️-below to render above instead (regression guard for the reported bug)');
+
+    test(() => {
+      const a = document.querySelector('[data-⚓️-name="--right-anchor-p"]').getBoundingClientRect();
+      const t = document.getElementById("p-flip-x").getBoundingClientRect();
+      assert_true(t.right <= window.innerWidth + 1, "target should have flipped and now fit inside the viewport");
+      assert_approx_equals(t.right, a.left, 1, "a flipped 'after' should land as 'before': target right should equal anchor left");
+    }, '[popover]: data-⚓️-try="flip-all" flips an overflowing data-⚓️-after to render before instead');
+
+    test_known_issue(() => {
+      const a = document.querySelector('[data-⚓️-name="--top-anchor-p"]').getBoundingClientRect();
+      const t = document.getElementById("p-flip-y-reverse").getBoundingClientRect();
+      assert_true(t.top >= -1, "target should have flipped and now fit inside the viewport");
+      assert_approx_equals(t.top, a.bottom, 1, "a flipped 'above' should land as 'below': target top should equal anchor bottom");
+    }, '[popover]: data-⚓️-try="flip-all" flipping an overflowing data-⚓️-above to below (known gap — leftover translate from the base "above" declaration corrupts the fallback, see SPEC.md)');
 
     done();
   }));
