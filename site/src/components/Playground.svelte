@@ -1,23 +1,23 @@
 <script>
   let position = $state("below");
-  let align = $state("leading");
+  // The align axis has to be perpendicular to the position axis, or the two
+  // attributes fight over the same inset property (e.g. "below" + "align-top"
+  // both want inset-block-start). Tracked as two independent, always-valid
+  // states (rather than one shared value reset by an effect) so panelAttrs
+  // can never read a stale, colliding combination mid-render.
+  let alignInline = $state("leading");
+  let alignBlock = $state("top");
   let sizing = $state("none");
   let tryFallback = $state("flip-all");
   let visibility = $state("visible");
   let morph = $state(true);
 
   const positions = ["below", "above", "before", "after"];
-  // The align axis has to be perpendicular to the position axis, or the two
-  // attributes fight over the same inset property (e.g. "below" + "align-top"
-  // both want inset-block-start).
   const blockPositions = new Set(["below", "above"]);
   let aligns = $derived(
     blockPositions.has(position) ? ["leading", "trailing"] : ["top", "bottom"]
   );
-
-  $effect(() => {
-    if (!aligns.includes(align)) align = aligns[0];
-  });
+  let align = $derived(blockPositions.has(position) ? alignInline : alignBlock);
 
   const sizings = [
     { value: "none", label: "None" },
@@ -76,7 +76,16 @@
       <legend>Inside alignment</legend>
       {#each aligns as a}
         <label>
-          <input type="radio" name="align" value={a} bind:group={align} />
+          <input
+            type="radio"
+            name="align"
+            value={a}
+            checked={align === a}
+            onchange={() => {
+              if (blockPositions.has(position)) alignInline = a;
+              else alignBlock = a;
+            }}
+          />
           {a}
         </label>
       {/each}

@@ -3,12 +3,12 @@
    ========================================= */
 /* Defines the Anchor */
 [data-⚓️-name] {
-  anchor-name: attr(data-⚓️-name type(<dashed-ident>));
+  anchor-name: attr(data-⚓️-name type(<custom-ident>));
 }
 
 /* Defines the Target, enabling container queries */
 [data-⚓️-to] {
-  position-anchor: attr(data-⚓️-to type(<dashed-ident>));
+  position-anchor: attr(data-⚓️-to type(<custom-ident>));
   container-type: anchored;
 }
 
@@ -30,7 +30,9 @@
 [data-⚓️-pin-all], [data-⚓️-pin-x], [data-⚓️-pin-y], [data-⚓️-pin-top], [data-⚓️-pin-bottom], [data-⚓️-pin-leading], [data-⚓️-pin-trailing],
 [data-⚓️-above], [data-⚓️-below], [data-⚓️-before], [data-⚓️-after],
 [data-⚓️-align-top], [data-⚓️-align-bottom], [data-⚓️-align-leading], [data-⚓️-align-trailing],
-[data-⚓️-stretch-y], [data-⚓️-stretch-x], [data-⚓️-area] {
+[data-⚓️-stretch-y], [data-⚓️-stretch-x], [data-⚓️-area],
+[data-⚓️-sync-width], [data-⚓️-sync-height],
+[data-⚓️-align-x], [data-⚓️-align-y], [data-⚓️-center-all] {
   position: absolute;
 }
 
@@ -41,7 +43,7 @@
    2. Anchor Scoping (Component Isolation)
    ========================================= */
 [data-⚓️-scope="all"] { anchor-scope: all; }
-[data-⚓️-scope-name]  { anchor-scope: attr(data-⚓️-scope-name type(<dashed-ident>)); }
+[data-⚓️-scope-name]  { anchor-scope: attr(data-⚓️-scope-name type(<custom-ident>)); }
 
 
 /* =========================================
@@ -60,35 +62,35 @@
    4. Anchor Edge Bindings
    ========================================= */
 /* Outside Edges */
-[data-⚓️-above^="--"]  { inset-block-end: anchor(attr(data-⚓️-above type(<dashed-ident>)) start); }
+[data-⚓️-above^="--"]  { inset-block-end: anchor(attr(data-⚓️-above type(<custom-ident>)) start); }
 [data-⚓️-above=""]     { inset-block-end: anchor(start); }
 
-[data-⚓️-below^="--"]  { inset-block-start: anchor(attr(data-⚓️-below type(<dashed-ident>)) end); }
+[data-⚓️-below^="--"]  { inset-block-start: anchor(attr(data-⚓️-below type(<custom-ident>)) end); }
 [data-⚓️-below=""]     { inset-block-start: anchor(end); }
 
-[data-⚓️-before^="--"] { inset-inline-end: anchor(attr(data-⚓️-before type(<dashed-ident>)) start); }
+[data-⚓️-before^="--"] { inset-inline-end: anchor(attr(data-⚓️-before type(<custom-ident>)) start); }
 [data-⚓️-before=""]    { inset-inline-end: anchor(start); }
 
-[data-⚓️-after^="--"]  { inset-inline-start: anchor(attr(data-⚓️-after type(<dashed-ident>)) end); }
+[data-⚓️-after^="--"]  { inset-inline-start: anchor(attr(data-⚓️-after type(<custom-ident>)) end); }
 [data-⚓️-after=""]     { inset-inline-start: anchor(end); }
 
 /* Inside Alignment */
-[data-⚓️-align-top^="--"]     { inset-block-start: anchor(attr(data-⚓️-align-top type(<dashed-ident>)) start); }
+[data-⚓️-align-top^="--"]     { inset-block-start: anchor(attr(data-⚓️-align-top type(<custom-ident>)) start); }
 [data-⚓️-align-top=""]        { inset-block-start: anchor(start); }
 
-[data-⚓️-align-bottom^="--"]  { inset-block-end: anchor(attr(data-⚓️-align-bottom type(<dashed-ident>)) end); }
+[data-⚓️-align-bottom^="--"]  { inset-block-end: anchor(attr(data-⚓️-align-bottom type(<custom-ident>)) end); }
 [data-⚓️-align-bottom=""]     { inset-block-end: anchor(end); }
 
-[data-⚓️-align-leading^="--"] { inset-inline-start: anchor(attr(data-⚓️-align-leading type(<dashed-ident>)) start); }
+[data-⚓️-align-leading^="--"] { inset-inline-start: anchor(attr(data-⚓️-align-leading type(<custom-ident>)) start); }
 [data-⚓️-align-leading=""]    { inset-inline-start: anchor(start); }
 
-[data-⚓️-align-trailing^="--"]{ inset-inline-end: anchor(attr(data-⚓️-align-trailing type(<dashed-ident>)) end); }
+[data-⚓️-align-trailing^="--"]{ inset-inline-end: anchor(attr(data-⚓️-align-trailing type(<custom-ident>)) end); }
 [data-⚓️-align-trailing=""]   { inset-inline-end: anchor(end); }
 
 /* Anchor Stretching */
 [data-⚓️-stretch-y^="--"] {
-  inset-block-start: anchor(attr(data-⚓️-stretch-y type(<dashed-ident>)) start);
-  inset-block-end: anchor(attr(data-⚓️-stretch-y type(<dashed-ident>)) end);
+  inset-block-start: anchor(attr(data-⚓️-stretch-y type(<custom-ident>)) start);
+  inset-block-end: anchor(attr(data-⚓️-stretch-y type(<custom-ident>)) end);
 }
 [data-⚓️-stretch-y=""] {
   inset-block-start: anchor(start);
@@ -96,8 +98,8 @@
 }
 
 [data-⚓️-stretch-x^="--"] {
-  inset-inline-start: anchor(attr(data-⚓️-stretch-x type(<dashed-ident>)) start);
-  inset-inline-end: anchor(attr(data-⚓️-stretch-x type(<dashed-ident>)) end);
+  inset-inline-start: anchor(attr(data-⚓️-stretch-x type(<custom-ident>)) start);
+  inset-inline-end: anchor(attr(data-⚓️-stretch-x type(<custom-ident>)) end);
 }
 [data-⚓️-stretch-x=""] {
   inset-inline-start: anchor(start);
@@ -110,10 +112,10 @@
    ========================================= */
 /* Explicit Routing */
 [data-⚓️-sync-width^="--"] {
-  width: calc((anchor-size(attr(data-⚓️-sync-width type(<dashed-ident>)) inline) * var(--⚓️-mult-x, 1)) + var(--⚓️-offset-x, 0px));
+  width: calc((anchor-size(attr(data-⚓️-sync-width type(<custom-ident>)) inline) * var(--⚓️-mult-x, 1)) + var(--⚓️-offset-x, 0px));
 }
 [data-⚓️-sync-height^="--"] {
-  height: calc((anchor-size(attr(data-⚓️-sync-height type(<dashed-ident>)) block) * var(--⚓️-mult-y, 1)) + var(--⚓️-offset-y, 0px));
+  height: calc((anchor-size(attr(data-⚓️-sync-height type(<custom-ident>)) block) * var(--⚓️-mult-y, 1)) + var(--⚓️-offset-y, 0px));
 }
 
 /* Implicit Boolean (Defaults to Target) */
@@ -194,13 +196,13 @@
   /* Explicit Routing */
   :is(dialog, [popover])[data-⚓️-morph-from^="--"],
   [data-⚓️-morph-from^="--"]:not([hidden]) {
-    inset-block-start: anchor(attr(data-⚓️-morph-from type(<dashed-ident>)) start);
-    inset-block-end: anchor(attr(data-⚓️-morph-from type(<dashed-ident>)) end);
-    inset-inline-start: anchor(attr(data-⚓️-morph-from type(<dashed-ident>)) start);
-    inset-inline-end: anchor(attr(data-⚓️-morph-from type(<dashed-ident>)) end);
+    inset-block-start: anchor(attr(data-⚓️-morph-from type(<custom-ident>)) start);
+    inset-block-end: anchor(attr(data-⚓️-morph-from type(<custom-ident>)) end);
+    inset-inline-start: anchor(attr(data-⚓️-morph-from type(<custom-ident>)) start);
+    inset-inline-end: anchor(attr(data-⚓️-morph-from type(<custom-ident>)) end);
 
-    width: anchor-size(attr(data-⚓️-morph-from type(<dashed-ident>)) inline);
-    height: anchor-size(attr(data-⚓️-morph-from type(<dashed-ident>)) block);
+    width: anchor-size(attr(data-⚓️-morph-from type(<custom-ident>)) inline);
+    height: anchor-size(attr(data-⚓️-morph-from type(<custom-ident>)) block);
 
     opacity: 0;
   }

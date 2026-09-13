@@ -40,3 +40,4 @@ A zero-JS, HTML-first constraint layout engine mapping CSS Anchor Positioning to
 - **Extrinsic Handling:** Elements are `position: absolute`. Internal text overflow must be handled manually (`overflow: auto`).
 - **Unidirectional:** Circular dependencies (A ↔ B) are ignored by the browser.
 - **Prefix Required:** HTML string values must explicitly include double dashes (e.g., `"--header"`).
+- **Same-Axis Sizing Conflicts:** `data-⚓️-stretch-[x|y]` (implicit sizing via opposing insets) and `data-⚓️-sync-[width|height]` (explicit `width`/`height`) both resolve the same axis differently. Combine them on different axes freely (e.g. stretch-x + sync-height), but on the *same* axis the explicit `width`/`height` from `sync-*` wins over the stretch insets, per standard over-constrained absolute-positioning sizing rules — the stretch is silently dropped on that axis, not merged.
