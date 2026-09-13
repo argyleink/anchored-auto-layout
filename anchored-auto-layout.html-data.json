@@ -1,0 +1,153 @@
+{
+  "version": 1.1,
+  "globalAttributes": [
+    {
+      "name": "data-⚓️-name",
+      "description": "Defines this element as an anchor. Value must be a dashed-ident (e.g. \"--header\") — sets `anchor-name`."
+    },
+    {
+      "name": "data-⚓️-to",
+      "description": "Defines this element as a target and binds it to a named anchor. Value must start with \"--\" — sets `position-anchor` and takes the element out of document flow."
+    },
+    {
+      "name": "data-⚓️-root",
+      "description": "Marks this element as a positioned container (`position: relative`) — pair with data-⚓️-pin-* children."
+    },
+    {
+      "name": "data-⚓️-scope-name",
+      "description": "Fences anchor names to this subtree for component reuse (e.g. a repeated card component). Value should be a dashed-ident matching the anchor-name used inside — sets `anchor-scope`."
+    },
+    {
+      "name": "data-⚓️-scope",
+      "description": "Anchor scoping shorthand.",
+      "values": [{ "name": "all", "description": "Scopes all anchor names within this subtree — sets `anchor-scope: all`." }]
+    },
+    { "name": "data-⚓️-pin-all", "description": "Pins the target to all four edges of its containing block." },
+    { "name": "data-⚓️-pin-x", "description": "Pins the target across the full inline axis of its containing block." },
+    { "name": "data-⚓️-pin-y", "description": "Pins the target across the full block axis of its containing block." },
+    { "name": "data-⚓️-pin-top", "description": "Pins the target to the top edge of its containing block." },
+    { "name": "data-⚓️-pin-bottom", "description": "Pins the target to the bottom edge of its containing block." },
+    { "name": "data-⚓️-pin-leading", "description": "Pins the target to the leading (left, in LTR) edge of its containing block." },
+    { "name": "data-⚓️-pin-trailing", "description": "Pins the target to the trailing (right, in LTR) edge of its containing block." },
+    {
+      "name": "data-⚓️-above",
+      "description": "Positions the target entirely above (outside) the anchor's edge. Empty value targets the anchor set via data-⚓️-to; a \"--name\" value targets a specific named anchor."
+    },
+    {
+      "name": "data-⚓️-below",
+      "description": "Positions the target entirely below (outside) the anchor's edge. Empty value targets the anchor set via data-⚓️-to; a \"--name\" value targets a specific named anchor."
+    },
+    {
+      "name": "data-⚓️-before",
+      "description": "Positions the target entirely before (left of, in LTR) the anchor's edge. Empty value targets the anchor set via data-⚓️-to; a \"--name\" value targets a specific named anchor."
+    },
+    {
+      "name": "data-⚓️-after",
+      "description": "Positions the target entirely after (right of, in LTR) the anchor's edge. Empty value targets the anchor set via data-⚓️-to; a \"--name\" value targets a specific named anchor."
+    },
+    {
+      "name": "data-⚓️-align-top",
+      "description": "Flushes the target's top edge to the inside top edge of the anchor."
+    },
+    {
+      "name": "data-⚓️-align-bottom",
+      "description": "Flushes the target's bottom edge to the inside bottom edge of the anchor."
+    },
+    {
+      "name": "data-⚓️-align-leading",
+      "description": "Flushes the target's leading edge to the inside leading edge of the anchor."
+    },
+    {
+      "name": "data-⚓️-align-trailing",
+      "description": "Flushes the target's trailing edge to the inside trailing edge of the anchor."
+    },
+    {
+      "name": "data-⚓️-stretch-x",
+      "description": "Spans the target across the anchor's full inline axis."
+    },
+    {
+      "name": "data-⚓️-stretch-y",
+      "description": "Spans the target across the anchor's full block axis."
+    },
+    {
+      "name": "data-⚓️-sync-width",
+      "description": "Sizes the target's width as (anchor width × --⚓️-mult-x) + --⚓️-offset-x, via anchor-size()."
+    },
+    {
+      "name": "data-⚓️-sync-height",
+      "description": "Sizes the target's height as (anchor height × --⚓️-mult-y) + --⚓️-offset-y, via anchor-size()."
+    },
+    {
+      "name": "data-⚓️-area",
+      "description": "Coarse anchor-relative placement — sets `position-area`.",
+      "values": [
+        { "name": "top", "description": "position-area: block-start" },
+        { "name": "bottom", "description": "position-area: block-end" },
+        { "name": "leading", "description": "position-area: inline-start" },
+        { "name": "trailing", "description": "position-area: inline-end" }
+      ]
+    },
+    {
+      "name": "data-⚓️-align-x",
+      "description": "Horizontal self-alignment relative to the anchor.",
+      "values": [{ "name": "center", "description": "justify-self: anchor-center" }]
+    },
+    {
+      "name": "data-⚓️-align-y",
+      "description": "Vertical self-alignment relative to the anchor.",
+      "values": [{ "name": "center", "description": "align-self: anchor-center" }]
+    },
+    {
+      "name": "data-⚓️-center-all",
+      "description": "Centers the target on the anchor on both axes — sets `place-self: anchor-center`. Overrides stretch-derived sizing on any axis it applies to, the same way align-self overrides align-items:stretch in flex/grid."
+    },
+    {
+      "name": "data-⚓️-align-self",
+      "description": "Margin-based self-alignment, meant to pair with data-⚓️-stretch-*.",
+      "values": [
+        { "name": "center", "description": "margin: auto" },
+        { "name": "start", "description": "margin-inline-end: auto" },
+        { "name": "end", "description": "margin-inline-start: auto" }
+      ]
+    },
+    {
+      "name": "data-⚓️-try",
+      "description": "Automatic collision-resolution fallback — sets `position-try-fallbacks`.",
+      "values": [
+        { "name": "flip-x", "description": "position-try-fallbacks: flip-inline" },
+        { "name": "flip-y", "description": "position-try-fallbacks: flip-block" },
+        { "name": "flip-all", "description": "position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline" }
+      ]
+    },
+    {
+      "name": "data-⚓️-try-order",
+      "description": "Sets `position-try-order`, hunting for the quadrant with the most available space.",
+      "values": [
+        { "name": "most-x", "description": "position-try-order: most-inline-size" },
+        { "name": "most-y", "description": "position-try-order: most-block-size" }
+      ]
+    },
+    {
+      "name": "data-⚓️-visibility",
+      "description": "Maps to the real `position-visibility` CSS property (default anchors-visible). Note: `anchors-valid` (and any value including \"valid\") is not supported in all current browsers — see SPEC.md's Known Browser Limitations.",
+      "values": [
+        { "name": "always", "description": "position-visibility: always" },
+        { "name": "valid", "description": "position-visibility: anchors-valid" },
+        { "name": "visible", "description": "position-visibility: anchors-visible (the default)" },
+        { "name": "no-overflow", "description": "position-visibility: no-overflow" },
+        { "name": "valid-no-overflow", "description": "position-visibility: anchors-valid no-overflow" },
+        { "name": "visible-no-overflow", "description": "position-visibility: anchors-visible no-overflow" },
+        { "name": "all", "description": "position-visibility: anchors-valid anchors-visible no-overflow (strictest)" }
+      ]
+    },
+    {
+      "name": "data-⚓️-transition",
+      "description": "Entry-morph animation (AIM).",
+      "values": [{ "name": "morph", "description": "Animates the element in from data-⚓️-morph-from's collapsed starting-style to its resolved layout." }]
+    },
+    {
+      "name": "data-⚓️-morph-from",
+      "description": "Sets the @starting-style origin for the AIM entry morph — the element starts collapsed inside this anchor's bounding box. Empty value defaults to the element's own data-⚓️-to target. Pair with data-⚓️-transition=\"morph\"."
+    }
+  ]
+}

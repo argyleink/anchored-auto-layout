@@ -4,6 +4,14 @@ A zero-JS, HTML-first constraint layout engine mapping CSS Anchor Positioning to
 
 `tests/` has a live, runnable version of everything below — one demo+test HTML file per feature, viewable directly in a browser or checked headlessly via `npm test`. Treat it as the executable source of truth for what actually works, not just this document.
 
+**Editor autocomplete:** `anchored-auto-layout.html-data.json` describes every `data-⚓️-*` attribute (with value suggestions where applicable) in VS Code's [HTML custom data](https://code.visualstudio.com/api/extension-guides/custom-data-tutorial) format. Point your project's `.vscode/settings.json` at it:
+
+```json
+{ "html.customData": ["./node_modules/anchored-auto-layout/anchored-auto-layout.html-data.json"] }
+```
+
+(This repo's own `.vscode/settings.json` already wires it up locally.)
+
 ## Core Principles
 
 - **Relational & Extrinsic:** Position relative to any element, breaking strict DOM hierarchy.
