@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Position Area &amp; Alignment</title>
+<link rel="stylesheet" href="../anchored-auto-layout.css">
+<link rel="stylesheet" href="support/harness.css">
+<style>
+  .row { display: flex; gap: 5rem; flex-wrap: wrap; margin-bottom: 4rem; }
+  /* position-area needs real room in the anchor's containing block to place
+     a track in — a .cell that hugs its anchor tightly (as the other test
+     files' .cell does) leaves position-area nothing to work with on the
+     "outside" tracks and it renders overlapping the anchor instead.
+     Confirmed live while building this test, isolated against a padding-free
+     minimal repro that worked fine — not a library bug. */
+  .cell { position: relative; padding: 4rem 6rem; }
+  .wide-anchor { width: 14rem; height: 3rem; }
+</style>
+</head>
+<body>
+<h1>Position Area &amp; Alignment <a href="index.html">← all tests</a></h1>
+<p class="description">
+  <code>data-⚓️-area</code> maps to <code>position-area</code>.
+  <code>data-⚓️-align-[x|y]="center"</code>/<code>data-⚓️-center-all</code> map
+  to <code>anchor-center</code>. <code>data-⚓️-align-self</code> is a plain
+  <code>margin: auto</code> helper, meant to pair with
+  <code>data-⚓️-stretch-*</code>.
+</p>
+
+<div class="row">
+  <div class="cell"><button class="demo-anchor" data-⚓️-name="--a1">area=top</button><div class="demo-target" id="t-area-top" data-⚓️-to="--a1" data-⚓️-area="top">target</div></div>
+  <div class="cell"><button class="demo-anchor" data-⚓️-name="--a2">area=bottom</button><div class="demo-target" id="t-area-bottom" data-⚓️-to="--a2" data-⚓️-area="bottom">target</div></div>
+  <div class="cell"><button class="demo-anchor" data-⚓️-name="--a3">area=leading</button><div class="demo-target" id="t-area-leading" data-⚓️-to="--a3" data-⚓️-area="leading">target</div></div>
+  <div class="cell"><button class="demo-anchor" data-⚓️-name="--a4">area=trailing</button><div class="demo-target" id="t-area-trailing" data-⚓️-to="--a4" data-⚓️-area="trailing">target</div></div>
+</div>
+
+<div class="row">
+  <div class="cell"><button class="demo-anchor wide-anchor" data-⚓️-name="--a5">below + align-x=center</button><div class="demo-target" id="t-center-x" data-⚓️-to="--a5" data-⚓️-below data-⚓️-align-x="center">centered</div></div>
+  <div class="cell"><button class="demo-anchor wide-anchor" data-⚓️-name="--a6">area=top + center-all</button><div class="demo-target" id="t-center-all" data-⚓️-to="--a6" data-⚓️-area="top" data-⚓️-center-all>centered both axes</div></div>
+</div>
+
+<div class="row">
+  <div class="cell"><button class="demo-anchor wide-anchor" data-⚓️-name="--a7">stretch-x + align-self=center</button><div class="demo-target" id="t-self-center" data-⚓️-to="--a7" data-⚓️-below data-⚓️-stretch-x data-⚓️-align-self="center" style="width:4rem;">narrow</div></div>
+  <div class="cell"><button class="demo-anchor wide-anchor" data-⚓️-name="--a8">stretch-x + align-self=start</button><div class="demo-target" id="t-self-start" data-⚓️-to="--a8" data-⚓️-below data-⚓️-stretch-x data-⚓️-align-self="start" style="width:4rem;">narrow</div></div>
+  <div class="cell"><button class="demo-anchor wide-anchor" data-⚓️-name="--a9">stretch-x + align-self=end</button><div class="demo-target" id="t-self-end" data-⚓️-to="--a9" data-⚓️-below data-⚓️-stretch-x data-⚓️-align-self="end" style="width:4rem;">narrow</div></div>
+</div>
+
+<script src="support/harness.js"></script>
+<script>
+window.addEventListener("load", () => {
+  test(() => {
+    const a = document.querySelector('[data-⚓️-name="--a1"]').getBoundingClientRect();
+    const t = document.getElementById("t-area-top").getBoundingClientRect();
+    assert_true(t.bottom <= a.top + 1, "target should sit above (or flush with) the anchor's top");
+  }, 'data-⚓️-area="top" places the target above the anchor');
+
+  test(() => {
+    const a = document.querySelector('[data-⚓️-name="--a2"]').getBoundingClientRect();
+    const t = document.getElementById("t-area-bottom").getBoundingClientRect();
+    assert_true(t.top >= a.bottom - 1, "target should sit below (or flush with) the anchor's bottom");
+  }, 'data-⚓️-area="bottom" places the target below the anchor');
+
+  test(() => {
+    const a = document.querySelector('[data-⚓️-name="--a3"]').getBoundingClientRect();
+    const t = document.getElementById("t-area-leading").getBoundingClientRect();
+    assert_true(t.right <= a.left + 1, "target should sit to the left of (or flush with) the anchor's left edge");
+  }, 'data-⚓️-area="leading" places the target before the anchor');
+
+  test(() => {
+    const a = document.querySelector('[data-⚓️-name="--a4"]').getBoundingClientRect();
+    const t = document.getElementById("t-area-trailing").getBoundingClientRect();
+    assert_true(t.left >= a.right - 1, "target should sit to the right of (or flush with) the anchor's right edge");
+  }, 'data-⚓️-area="trailing" places the target after the anchor');
+
+  test(() => {
+    const a = document.querySelector('[data-⚓️-name="--a5"]').getBoundingClientRect();
+    const t = document.getElementById("t-center-x").getBoundingClientRect();
+    const anchorCenter = a.left + a.width / 2;
+    const targetCenter = t.left + t.width / 2;
+    assert_approx_equals(targetCenter, anchorCenter, 2, "target's horizontal center should match the anchor's horizontal center");
+  }, 'data-⚓️-align-x="center" centers the target on the anchor horizontally');
+
+  test(() => {
+    const a = document.querySelector('[data-⚓️-name="--a6"]').getBoundingClientRect();
+    const t = document.getElementById("t-center-all").getBoundingClientRect();
+    const anchorCenterX = a.left + a.width / 2;
+    const targetCenterX = t.left + t.width / 2;
+    assert_approx_equals(targetCenterX, anchorCenterX, 2, "target's horizontal center should match the anchor's horizontal center");
+  }, "data-⚓️-center-all centers the target on the anchor (paired with data-⚓️-area)");
+
+  test(() => {
+    const a = document.querySelector('[data-⚓️-name="--a7"]').getBoundingClientRect();
+    const t = document.getElementById("t-self-center").getBoundingClientRect();
+    const anchorCenter = a.left + a.width / 2;
+    const targetCenter = t.left + t.width / 2;
+    assert_approx_equals(targetCenter, anchorCenter, 2, "target should be centered within the stretched span");
+  }, 'data-⚓️-align-self="center" centers a narrower target within a stretch-x span');
+
+  test(() => {
+    const a = document.querySelector('[data-⚓️-name="--a8"]').getBoundingClientRect();
+    const t = document.getElementById("t-self-start").getBoundingClientRect();
+    assert_approx_equals(t.left, a.left, 1, "target should hug the leading edge of the stretched span");
+  }, 'data-⚓️-align-self="start" pushes a narrower target to the leading edge of a stretch-x span');
+
+  test(() => {
+    const a = document.querySelector('[data-⚓️-name="--a9"]').getBoundingClientRect();
+    const t = document.getElementById("t-self-end").getBoundingClientRect();
+    assert_approx_equals(t.right, a.right, 1, "target should hug the trailing edge of the stretched span");
+  }, 'data-⚓️-align-self="end" pushes a narrower target to the trailing edge of a stretch-x span');
+
+  done();
+});
+</script>
+</body>
+</html>

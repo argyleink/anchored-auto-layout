@@ -7,9 +7,16 @@
 }
 
 /* Defines the Target, enabling container queries */
+/* box-sizing: border-box matters here specifically: anchor-size() returns
+   the anchor's border-box dimension, and data-⚓️-sync-width/height assign it
+   straight to `width`/`height`. Without border-box on the target, any of its
+   own padding/border gets added on top, so the rendered size silently drifts
+   from the anchor's — found via the test suite, not visible by eye until a
+   target actually has padding. */
 [data-⚓️-to] {
   position-anchor: attr(data-⚓️-to type(<custom-ident>));
   container-type: anchored;
+  box-sizing: border-box;
 }
 
 /* Sub-Menu Context Handling */

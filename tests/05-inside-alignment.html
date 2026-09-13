@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inside Alignment — data-⚓️-align-*</title>
+<link rel="stylesheet" href="../anchored-auto-layout.css">
+<link rel="stylesheet" href="support/harness.css">
+<style>
+  .row { display: flex; gap: 4rem; flex-wrap: wrap; margin-bottom: 3rem; }
+  .cell { position: relative; }
+  .big-anchor { width: 10rem; height: 6rem; }
+</style>
+</head>
+<body>
+<h1>Inside Alignment <a href="index.html">← all tests</a></h1>
+<p class="description">
+  <code>data-⚓️-align-[top|bottom|leading|trailing]</code> flushes a target's
+  edge to the <em>inside</em> edge of the anchor (as opposed to
+  <code>data-⚓️-[above|below|before|after]</code>, which positions entirely
+  outside it). Tested on plain elements and native <code>[popover]</code>
+  targets, since <code>align-bottom</code>/<code>align-trailing</code> share
+  the same browser-support gap as <code>above</code>/<code>before</code>.
+</p>
+
+<h2>Plain (non-popover) targets</h2>
+<div class="row">
+  <div class="cell"><button class="demo-anchor big-anchor" data-⚓️-name="--a1">align-top</button><div class="demo-target" id="t-top" data-⚓️-to="--a1" data-⚓️-align-top>target</div></div>
+  <div class="cell"><button class="demo-anchor big-anchor" data-⚓️-name="--a2">align-bottom</button><div class="demo-target" id="t-bottom" data-⚓️-to="--a2" data-⚓️-align-bottom>target</div></div>
+  <div class="cell"><button class="demo-anchor big-anchor" data-⚓️-name="--a3">align-leading</button><div class="demo-target" id="t-leading" data-⚓️-to="--a3" data-⚓️-align-leading>target</div></div>
+  <div class="cell"><button class="demo-anchor big-anchor" data-⚓️-name="--a4">align-trailing</button><div class="demo-target" id="t-trailing" data-⚓️-to="--a4" data-⚓️-align-trailing>target</div></div>
+</div>
+
+<h2><code>[popover]</code> targets</h2>
+<div class="row">
+  <div class="cell"><button class="demo-anchor big-anchor" data-⚓️-name="--p1" id="btn-top">align-top</button><div class="demo-target" id="p-top" popover="manual" data-⚓️-to="--p1" data-⚓️-align-top>target</div></div>
+  <div class="cell"><button class="demo-anchor big-anchor" data-⚓️-name="--p2" id="btn-bottom">align-bottom</button><div class="demo-target" id="p-bottom" popover="manual" data-⚓️-to="--p2" data-⚓️-align-bottom>target</div></div>
+  <div class="cell"><button class="demo-anchor big-anchor" data-⚓️-name="--p3" id="btn-leading">align-leading</button><div class="demo-target" id="p-leading" popover="manual" data-⚓️-to="--p3" data-⚓️-align-leading>target</div></div>
+  <div class="cell"><button class="demo-anchor big-anchor" data-⚓️-name="--p4" id="btn-trailing">align-trailing</button><div class="demo-target" id="p-trailing" popover="manual" data-⚓️-to="--p4" data-⚓️-align-trailing>target</div></div>
+</div>
+
+<script src="support/harness.js"></script>
+<script>
+window.addEventListener("load", () => {
+  test(() => {
+    const a = document.querySelector('[data-⚓️-name="--a1"]').getBoundingClientRect();
+    const t = document.getElementById("t-top").getBoundingClientRect();
+    assert_approx_equals(t.top, a.top, 1, "target top should equal anchor top");
+  }, "plain: data-⚓️-align-top flushes to the anchor's top edge");
+
+  test(() => {
+    const a = document.querySelector('[data-⚓️-name="--a2"]').getBoundingClientRect();
+    const t = document.getElementById("t-bottom").getBoundingClientRect();
+    assert_approx_equals(t.bottom, a.bottom, 1, "target bottom should equal anchor bottom");
+  }, "plain: data-⚓️-align-bottom flushes to the anchor's bottom edge");
+
+  test(() => {
+    const a = document.querySelector('[data-⚓️-name="--a3"]').getBoundingClientRect();
+    const t = document.getElementById("t-leading").getBoundingClientRect();
+    assert_approx_equals(t.left, a.left, 1, "target left should equal anchor left");
+  }, "plain: data-⚓️-align-leading flushes to the anchor's leading edge");
+
+  test(() => {
+    const a = document.querySelector('[data-⚓️-name="--a4"]').getBoundingClientRect();
+    const t = document.getElementById("t-trailing").getBoundingClientRect();
+    assert_approx_equals(t.right, a.right, 1, "target right should equal anchor right");
+  }, "plain: data-⚓️-align-trailing flushes to the anchor's trailing edge");
+
+  ["top", "bottom", "leading", "trailing"].forEach((dir) => document.getElementById(`p-${dir}`).showPopover());
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    test(() => {
+      const a = document.getElementById("btn-top").getBoundingClientRect();
+      const t = document.getElementById("p-top").getBoundingClientRect();
+      assert_approx_equals(t.top, a.top, 1, "target top should equal anchor top");
+    }, "[popover]: data-⚓️-align-top flushes to the anchor's top edge");
+
+    test(() => {
+      const a = document.getElementById("btn-bottom").getBoundingClientRect();
+      const t = document.getElementById("p-bottom").getBoundingClientRect();
+      assert_approx_equals(t.bottom, a.bottom, 1, "target bottom should equal anchor bottom (regression guard for the translate workaround)");
+    }, "[popover]: data-⚓️-align-bottom flushes to the anchor's bottom edge");
+
+    test(() => {
+      const a = document.getElementById("btn-leading").getBoundingClientRect();
+      const t = document.getElementById("p-leading").getBoundingClientRect();
+      assert_approx_equals(t.left, a.left, 1, "target left should equal anchor left");
+    }, "[popover]: data-⚓️-align-leading flushes to the anchor's leading edge");
+
+    test(() => {
+      const a = document.getElementById("btn-trailing").getBoundingClientRect();
+      const t = document.getElementById("p-trailing").getBoundingClientRect();
+      assert_approx_equals(t.right, a.right, 1, "target right should equal anchor right (regression guard for the translate workaround)");
+    }, "[popover]: data-⚓️-align-trailing flushes to the anchor's trailing edge");
+
+    done();
+  }));
+});
+</script>
+</body>
+</html>

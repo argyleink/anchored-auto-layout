@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Visibility State — data-⚓️-visibility</title>
+<link rel="stylesheet" href="../anchored-auto-layout.css">
+<link rel="stylesheet" href="support/harness.css">
+<style>
+  .row { display: flex; gap: 3rem; flex-wrap: wrap; margin-bottom: 3rem; }
+  .cell { position: relative; }
+</style>
+</head>
+<body>
+<h1>Visibility State <a href="index.html">← all tests</a></h1>
+<p class="description">
+  <code>data-⚓️-visibility</code> maps to the real <code>position-visibility</code>
+  CSS property. Section 1 checks every value resolves to the correct computed
+  property. Section 2 does one real behavioral check: an element that would
+  overflow the viewport with <code>no-overflow</code> set should actually
+  become non-hit-testable (strongly hidden), not just visually clipped.
+</p>
+
+<h2>Computed value mapping</h2>
+<div class="row">
+  <div id="v-always" data-⚓️-visibility="always"></div>
+  <div id="v-valid" data-⚓️-visibility="valid"></div>
+  <div id="v-visible" data-⚓️-visibility="visible"></div>
+  <div id="v-no-overflow" data-⚓️-visibility="no-overflow"></div>
+  <div id="v-valid-no-overflow" data-⚓️-visibility="valid-no-overflow"></div>
+  <div id="v-visible-no-overflow" data-⚓️-visibility="visible-no-overflow"></div>
+  <div id="v-all" data-⚓️-visibility="all"></div>
+</div>
+
+<h2>Real behavioral check: no-overflow strongly hides an overflowing target</h2>
+<div class="row">
+  <div class="cell" style="position:absolute; left: calc(100vw - 60px);">
+    <button class="demo-anchor" data-⚓️-name="--overflow-anchor">anchor near right edge</button>
+    <div class="demo-target" id="t-overflow" data-⚓️-to="--overflow-anchor" data-⚓️-after data-⚓️-visibility="no-overflow" style="width:20rem;">
+      this should overflow past the right edge and become strongly hidden
+    </div>
+  </div>
+</div>
+
+<script src="support/harness.js"></script>
+<script>
+window.addEventListener("load", () => {
+  const expected = {
+    "v-always": "always",
+    "v-valid": "anchors-valid",
+    "v-visible": "anchors-visible",
+    "v-no-overflow": "no-overflow",
+    "v-valid-no-overflow": "anchors-valid no-overflow",
+    "v-visible-no-overflow": "anchors-visible no-overflow",
+    "v-all": "anchors-valid anchors-visible no-overflow",
+  };
+
+  // "anchors-valid" is not supported at all in the current browser (see
+  // SPEC.md's Known Browser Limitations) — any value that includes it is a
+  // documented known-gap probe, not a hard regression gate.
+  const knownGapIds = new Set(["v-valid", "v-valid-no-overflow", "v-all"]);
+
+  Object.entries(expected).forEach(([id, expectedValue]) => {
+    const runner = knownGapIds.has(id) ? test_known_issue : test;
+    runner(() => {
+      const actual = getComputedStyle(document.getElementById(id)).getPropertyValue("position-visibility").trim();
+      assert_equals(actual, expectedValue, `data-⚓️-visibility="${id.replace("v-", "")}"`);
+    }, `data-⚓️-visibility="${id.replace("v-", "")}" resolves to position-visibility: ${expectedValue}`);
+  });
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    test(() => {
+      const t = document.getElementById("t-overflow");
+      const rect = t.getBoundingClientRect();
+      assert_true(rect.right > window.innerWidth, "sanity check: the target's layout box does actually overflow the viewport");
+      const hit = document.elementFromPoint(
+        Math.min(rect.left + 10, window.innerWidth - 1),
+        rect.top + 10
+      );
+      assert_true(!t.contains(hit), "the overflowing target should be strongly hidden (not hit-testable) rather than just visually clipped");
+    }, "data-⚓️-visibility=\"no-overflow\" strongly hides a target that overflows the viewport");
+
+    done();
+  }));
+});
+</script>
+</body>
+</html>

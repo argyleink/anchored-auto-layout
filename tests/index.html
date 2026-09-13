@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Anchored Auto Layout — Test Suite</title>
+<style>
+  body { font-family: -apple-system, "Inter", "Helvetica Neue", Arial, sans-serif; color: #0a0a0a; max-width: 40rem; margin: 4rem auto; padding: 0 1.5rem; }
+  h1 { margin-bottom: 0.25rem; }
+  p { color: #55585f; }
+  ol { padding-left: 1.25rem; }
+  li { margin-bottom: 0.5rem; }
+  a { color: #1e40af; }
+  code { background: #fafafa; border: 1px solid #e7e7ea; border-radius: 4px; padding: 0.1em 0.4em; font-size: 0.9em; }
+</style>
+</head>
+<body>
+<h1>⚓️ Anchored Auto Layout — Test Suite</h1>
+<p>
+  A WPT-style suite: every page below is a self-contained, real demo of one
+  feature (or a realistic combination of features) with live pass/fail
+  assertions rendered at the bottom of the page. Open any one directly in a
+  browser to both <strong>see how the feature works</strong> and
+  <strong>verify it isn't broken</strong>. Run <code>npm test</code> from the
+  repo root to check all of them headlessly (used for regressions as the
+  library changes).
+</p>
+<ol>
+  <li><a href="01-core-relationship.html">Core Relationship</a> — <code>data-⚓️-name</code> / <code>data-⚓️-to</code></li>
+  <li><a href="02-parent-pins.html">Parent Pins</a> — <code>data-⚓️-pin-*</code></li>
+  <li><a href="03-anchor-scoping.html">Anchor Scoping</a> — <code>data-⚓️-scope-name</code></li>
+  <li><a href="04-outside-edges.html">Outside Edges</a> — <code>data-⚓️-above/below/before/after</code> (plain + <code>[popover]</code>)</li>
+  <li><a href="05-inside-alignment.html">Inside Alignment</a> — <code>data-⚓️-align-top/bottom/leading/trailing</code> (plain + <code>[popover]</code>)</li>
+  <li><a href="06-anchor-stretching.html">Anchor Stretching</a> — <code>data-⚓️-stretch-x/y</code></li>
+  <li><a href="07-sizing-sync.html">Sizing Synchronization</a> — <code>data-⚓️-sync-width/height</code></li>
+  <li><a href="08-position-area-alignment.html">Position Area &amp; Alignment</a> — <code>data-⚓️-area</code>, <code>anchor-center</code>, <code>align-self</code></li>
+  <li><a href="09-collision-resolution.html">Collision Resolution</a> — <code>data-⚓️-try</code></li>
+  <li><a href="10-visibility-state.html">Visibility State</a> — <code>data-⚓️-visibility</code></li>
+  <li><a href="11-aim-morph.html">AIM (Anchor Interpolated Morphing)</a> — <code>data-⚓️-transition="morph"</code></li>
+  <li><a href="12-combinations.html">Feature Combinations</a> — realistic multi-attribute pairings</li>
+</ol>
+<p>
+  Known, documented browser-support gaps (not library bugs) are called out
+  inline on the relevant test page and in <a href="../SPEC.md">SPEC.md</a>'s
+  "Known Browser Limitations" section — those tests report their real,
+  current result rather than being hidden, so a future browser fix shows up
+  as a pass instead of staying silently broken.
+</p>
+</body>
+</html>

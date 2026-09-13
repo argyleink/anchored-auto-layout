@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Parent Pins — data-⚓️-pin-*</title>
+<link rel="stylesheet" href="../anchored-auto-layout.css">
+<link rel="stylesheet" href="support/harness.css">
+<style>
+  /* outline, not border: a border would inset the padding-edge (which is
+     what inset:0 pins against) from the border-box getBoundingClientRect()
+     reads, throwing off every assertion below by the border width. */
+  .pin-root { position: relative; width: 300px; height: 200px; outline: 2px solid #1e40af; background: #fafafa; margin-bottom: 1.5rem; }
+  .pin-root span { position: absolute; top: 4px; left: 4px; font-size: 0.7rem; color: #55585f; }
+  .chip { background: white; border: 1px solid #1e40af; border-radius: 4px; padding: 0.25rem 0.5rem; font-size: 0.75rem; }
+</style>
+</head>
+<body>
+<h1>Parent Pins <a href="index.html">← all tests</a></h1>
+<p class="description">
+  <code>data-⚓️-pin-*</code> pins a target to the edges of its own containing
+  block (the nearest positioned ancestor) — no anchor relationship involved,
+  just an ergonomic <code>inset</code> shorthand.
+</p>
+
+<div class="pin-root" id="root-all"><span>pin-all</span><div class="chip" data-⚓️-pin-all>corner to corner</div></div>
+<div class="pin-root" id="root-top"><span>pin-top</span><div class="chip" data-⚓️-pin-top>flush top</div></div>
+<div class="pin-root" id="root-bottom"><span>pin-bottom</span><div class="chip" data-⚓️-pin-bottom>flush bottom</div></div>
+<div class="pin-root" id="root-leading"><span>pin-leading</span><div class="chip" data-⚓️-pin-leading>flush left</div></div>
+<div class="pin-root" id="root-trailing"><span>pin-trailing</span><div class="chip" data-⚓️-pin-trailing>flush right</div></div>
+<div class="pin-root" id="root-x"><span>pin-x</span><div class="chip" data-⚓️-pin-x style="top:50%;">stretched full width</div></div>
+<div class="pin-root" id="root-y"><span>pin-y</span><div class="chip" data-⚓️-pin-y style="left:50%;">stretched full height</div></div>
+
+<script src="support/harness.js"></script>
+<script>
+window.addEventListener("load", () => {
+  function rootRect(id) { return document.getElementById(id).getBoundingClientRect(); }
+  function chipRect(id) { return document.getElementById(id).querySelector(".chip").getBoundingClientRect(); }
+
+  test(() => {
+    const r = rootRect("root-all"), c = chipRect("root-all");
+    assert_approx_equals(c.top, r.top, 1, "top");
+    assert_approx_equals(c.left, r.left, 1, "left");
+    assert_approx_equals(c.right, r.right, 1, "right");
+    assert_approx_equals(c.bottom, r.bottom, 1, "bottom");
+  }, "data-⚓️-pin-all pins all four edges");
+
+  test(() => {
+    const r = rootRect("root-top"), c = chipRect("root-top");
+    assert_approx_equals(c.top, r.top, 1, "top edge should match");
+  }, "data-⚓️-pin-top pins the top edge");
+
+  test(() => {
+    const r = rootRect("root-bottom"), c = chipRect("root-bottom");
+    assert_approx_equals(c.bottom, r.bottom, 1, "bottom edge should match");
+  }, "data-⚓️-pin-bottom pins the bottom edge");
+
+  test(() => {
+    const r = rootRect("root-leading"), c = chipRect("root-leading");
+    assert_approx_equals(c.left, r.left, 1, "left edge should match");
+  }, "data-⚓️-pin-leading pins the leading (left, in LTR) edge");
+
+  test(() => {
+    const r = rootRect("root-trailing"), c = chipRect("root-trailing");
+    assert_approx_equals(c.right, r.right, 1, "right edge should match");
+  }, "data-⚓️-pin-trailing pins the trailing (right, in LTR) edge");
+
+  test(() => {
+    const r = rootRect("root-x"), c = chipRect("root-x");
+    assert_approx_equals(c.left, r.left, 1, "left");
+    assert_approx_equals(c.right, r.right, 1, "right");
+  }, "data-⚓️-pin-x stretches across the full inline axis");
+
+  test(() => {
+    const r = rootRect("root-y"), c = chipRect("root-y");
+    assert_approx_equals(c.top, r.top, 1, "top");
+    assert_approx_equals(c.bottom, r.bottom, 1, "bottom");
+  }, "data-⚓️-pin-y stretches across the full block axis");
+
+  done();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Outside Edges — data-⚓️-above/below/before/after</title>
+<link rel="stylesheet" href="../anchored-auto-layout.css">
+<link rel="stylesheet" href="support/harness.css">
+<style>
+  .row { display: flex; gap: 4rem; flex-wrap: wrap; margin-bottom: 3rem; }
+  .cell { position: relative; }
+</style>
+</head>
+<body>
+<h1>Outside Edges <a href="index.html">← all tests</a></h1>
+<p class="description">
+  <code>data-⚓️-[above|below|before|after]</code> positions a target entirely
+  outside the anchor's edge, on plain absolutely-positioned elements <em>and</em>
+  on native <code>[popover]</code> top-layer elements — the two have a
+  documented, previously-confirmed browser-support gap (see SPEC.md), so both
+  get tested here as a regression guard.
+</p>
+
+<h2>Plain (non-popover) targets</h2>
+<div class="row">
+  <div class="cell"><button class="demo-anchor" data-⚓️-name="--a1">below</button><div class="demo-target" id="t-below" data-⚓️-to="--a1" data-⚓️-below>target</div></div>
+  <div class="cell" style="margin-top:4rem;"><button class="demo-anchor" data-⚓️-name="--a2">above</button><div class="demo-target" id="t-above" data-⚓️-to="--a2" data-⚓️-above>target</div></div>
+  <div class="cell"><button class="demo-anchor" data-⚓️-name="--a3">before</button><div class="demo-target" id="t-before" data-⚓️-to="--a3" data-⚓️-before>target</div></div>
+  <div class="cell"><button class="demo-anchor" data-⚓️-name="--a4">after</button><div class="demo-target" id="t-after" data-⚓️-to="--a4" data-⚓️-after>target</div></div>
+</div>
+
+<h2>Explicit (multi-anchor) form</h2>
+<div class="row">
+  <div class="cell"><button class="demo-anchor" data-⚓️-name="--a5">explicit below</button><div class="demo-target" id="t-explicit" data-⚓️-to="--a5" data-⚓️-below="--a5">target</div></div>
+</div>
+
+<h2><code>[popover]</code> targets</h2>
+<div class="row">
+  <div class="cell"><button class="demo-anchor" data-⚓️-name="--p1" id="btn-below">below</button><div class="demo-target" id="p-below" popover="manual" data-⚓️-to="--p1" data-⚓️-below>target</div></div>
+  <div class="cell" style="margin-top:4rem;"><button class="demo-anchor" data-⚓️-name="--p2" id="btn-above">above</button><div class="demo-target" id="p-above" popover="manual" data-⚓️-to="--p2" data-⚓️-above>target</div></div>
+  <div class="cell"><button class="demo-anchor" data-⚓️-name="--p3" id="btn-before">before</button><div class="demo-target" id="p-before" popover="manual" data-⚓️-to="--p3" data-⚓️-before>target</div></div>
+  <div class="cell"><button class="demo-anchor" data-⚓️-name="--p4" id="btn-after">after</button><div class="demo-target" id="p-after" popover="manual" data-⚓️-to="--p4" data-⚓️-after>target</div></div>
+</div>
+
+<script src="support/harness.js"></script>
+<script>
+window.addEventListener("load", () => {
+  test(() => {
+    const a = document.querySelector('[data-⚓️-name="--a1"]').getBoundingClientRect();
+    const t = document.getElementById("t-below").getBoundingClientRect();
+    assert_approx_equals(t.top, a.bottom, 1, "target top should equal anchor bottom");
+  }, "plain: data-⚓️-below positions below the anchor");
+
+  test(() => {
+    const a = document.querySelector('[data-⚓️-name="--a2"]').getBoundingClientRect();
+    const t = document.getElementById("t-above").getBoundingClientRect();
+    assert_approx_equals(t.bottom, a.top, 1, "target bottom should equal anchor top");
+  }, "plain: data-⚓️-above positions above the anchor");
+
+  test(() => {
+    const a = document.querySelector('[data-⚓️-name="--a3"]').getBoundingClientRect();
+    const t = document.getElementById("t-before").getBoundingClientRect();
+    assert_approx_equals(t.right, a.left, 1, "target right should equal anchor left");
+  }, "plain: data-⚓️-before positions before (left of) the anchor");
+
+  test(() => {
+    const a = document.querySelector('[data-⚓️-name="--a4"]').getBoundingClientRect();
+    const t = document.getElementById("t-after").getBoundingClientRect();
+    assert_approx_equals(t.left, a.right, 1, "target left should equal anchor right");
+  }, "plain: data-⚓️-after positions after (right of) the anchor");
+
+  test(() => {
+    const a = document.querySelector('[data-⚓️-name="--a5"]').getBoundingClientRect();
+    const t = document.getElementById("t-explicit").getBoundingClientRect();
+    assert_approx_equals(t.top, a.bottom, 1, 'target top should equal anchor bottom via data-⚓️-below="--a5"');
+  }, "plain: explicit named form works the same as the implicit/boolean form");
+
+  // Popover targets need to actually be open (top-layer) before they have a real box.
+  ["below", "above", "before", "after"].forEach((dir) => document.getElementById(`p-${dir}`).showPopover());
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    test(() => {
+      const a = document.getElementById("btn-below").getBoundingClientRect();
+      const t = document.getElementById("p-below").getBoundingClientRect();
+      assert_approx_equals(t.top, a.bottom, 1, "target top should equal anchor bottom");
+    }, "[popover]: data-⚓️-below positions below the anchor");
+
+    test(() => {
+      const a = document.getElementById("btn-above").getBoundingClientRect();
+      const t = document.getElementById("p-above").getBoundingClientRect();
+      assert_approx_equals(t.bottom, a.top, 1, "target bottom should equal anchor top (regression guard for the translate workaround)");
+    }, "[popover]: data-⚓️-above positions above the anchor");
+
+    test(() => {
+      const a = document.getElementById("btn-before").getBoundingClientRect();
+      const t = document.getElementById("p-before").getBoundingClientRect();
+      assert_approx_equals(t.right, a.left, 1, "target right should equal anchor left (regression guard for the translate workaround)");
+    }, "[popover]: data-⚓️-before positions before (left of) the anchor");
+
+    test(() => {
+      const a = document.getElementById("btn-after").getBoundingClientRect();
+      const t = document.getElementById("p-after").getBoundingClientRect();
+      assert_approx_equals(t.left, a.right, 1, "target left should equal anchor right");
+    }, "[popover]: data-⚓️-after positions after (right of) the anchor");
+
+    done();
+  }));
+});
+</script>
+</body>
+</html>

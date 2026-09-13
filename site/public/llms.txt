@@ -14,6 +14,10 @@ v1.0.0. Brand-new, unreleased library — read the linked files directly rather 
 - [/](/): Marketing home page — positioning, pitch, feature explanations, and a real live demo in the hero.
 - [/playground](/playground): A live Svelte-driven attribute configurator. Every control maps to a real `data-⚓️-*` attribute; the panel re-renders with the actual CSS applied, plus a code snippet of the current attribute combination.
 
+## Tests
+
+The repo (not this deployed site) has a `tests/` directory: a WPT-style suite, one self-contained static HTML file per feature, each a live demo *and* a set of real assertions. Run `npm test` from the repo root to check all of them headlessly — this is the actual regression guard for the CSS, not just documentation.
+
 ## Notes for LLMs assisting a developer with this library
 
 - Every attribute is namespaced under `data-⚓️-*`, using the literal ⚓️ (anchor) emoji as part of the attribute name — this is intentional (visual separation from styling classes like Tailwind), not a typo or placeholder to remove.

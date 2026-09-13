@@ -1,0 +1,13 @@
+{
+  "name": "anchored-auto-layout",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A zero-JS, HTML-first CSS utility library mapping CSS Anchor Positioning to an iOS Auto Layout-style data-⚓️-* attribute API.",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/run-tests.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.48.0"
+  }
+}

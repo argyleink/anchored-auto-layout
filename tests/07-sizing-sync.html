@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sizing Synchronization — data-⚓️-sync-width/height</title>
+<link rel="stylesheet" href="../anchored-auto-layout.css">
+<link rel="stylesheet" href="support/harness.css">
+<style>
+  .row { display: flex; gap: 4rem; flex-wrap: wrap; margin-bottom: 3rem; align-items: flex-start; }
+  .cell { position: relative; }
+  .sized-anchor { width: 12rem; height: 3rem; }
+</style>
+</head>
+<body>
+<h1>Sizing Synchronization <a href="index.html">← all tests</a></h1>
+<p class="description">
+  <code>data-⚓️-sync-[width|height]</code> sizes a target as
+  <code>(anchor size × multiplier) + offset</code>, using
+  <code>anchor-size()</code> and the <code>--⚓️-mult-*</code>/<code>--⚓️-offset-*</code>
+  CSS variables.
+</p>
+
+<div class="row">
+  <div class="cell">
+    <button class="demo-anchor sized-anchor" data-⚓️-name="--a1">192px wide anchor</button>
+    <div class="demo-target" id="t-implicit" data-⚓️-to="--a1" data-⚓️-below data-⚓️-sync-width>1:1 width sync</div>
+  </div>
+  <div class="cell">
+    <button class="demo-anchor sized-anchor" data-⚓️-name="--a2">192px wide anchor</button>
+    <div class="demo-target" id="t-half" data-⚓️-to="--a2" data-⚓️-below data-⚓️-sync-width style="--⚓️-mult-x: 0.5;">0.5× width sync</div>
+  </div>
+  <div class="cell">
+    <button class="demo-anchor sized-anchor" data-⚓️-name="--a3">192px wide anchor</button>
+    <div class="demo-target" id="t-offset" data-⚓️-to="--a3" data-⚓️-below data-⚓️-sync-width style="--⚓️-offset-x: -32px;">width sync − 32px</div>
+  </div>
+  <div class="cell">
+    <button class="demo-anchor sized-anchor" data-⚓️-name="--a4">48px tall anchor</button>
+    <div class="demo-target" id="t-height" data-⚓️-to="--a4" data-⚓️-after data-⚓️-sync-height style="--⚓️-mult-y: 2;">2× height sync</div>
+  </div>
+</div>
+
+<script src="support/harness.js"></script>
+<script>
+window.addEventListener("load", () => {
+  test(() => {
+    const a = document.querySelector('[data-⚓️-name="--a1"]').getBoundingClientRect();
+    const t = document.getElementById("t-implicit").getBoundingClientRect();
+    assert_approx_equals(t.width, a.width, 1, "target width should equal anchor width");
+  }, "data-⚓️-sync-width (implicit/boolean) matches the anchor's width 1:1");
+
+  test(() => {
+    const a = document.querySelector('[data-⚓️-name="--a2"]').getBoundingClientRect();
+    const t = document.getElementById("t-half").getBoundingClientRect();
+    assert_approx_equals(t.width, a.width * 0.5, 1, "target width should be half the anchor width");
+  }, "--⚓️-mult-x scales data-⚓️-sync-width");
+
+  test(() => {
+    const a = document.querySelector('[data-⚓️-name="--a3"]').getBoundingClientRect();
+    const t = document.getElementById("t-offset").getBoundingClientRect();
+    assert_approx_equals(t.width, a.width - 32, 1, "target width should be anchor width minus 32px");
+  }, "--⚓️-offset-x offsets data-⚓️-sync-width");
+
+  test(() => {
+    const a = document.querySelector('[data-⚓️-name="--a4"]').getBoundingClientRect();
+    const t = document.getElementById("t-height").getBoundingClientRect();
+    assert_approx_equals(t.height, a.height * 2, 1, "target height should be double the anchor height");
+  }, "--⚓️-mult-y scales data-⚓️-sync-height");
+
+  done();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AIM — Anchor Interpolated Morphing</title>
+<link rel="stylesheet" href="../anchored-auto-layout.css">
+<link rel="stylesheet" href="support/harness.css">
+</head>
+<body>
+<h1>AIM (Anchor Interpolated Morphing) <a href="index.html">← all tests</a></h1>
+<p class="description">
+  <code>data-⚓️-transition="morph"</code> + <code>data-⚓️-morph-from</code>
+  animate a <code>[popover]</code>/<code>&lt;dialog&gt;</code> in from
+  collapsed-inside-the-anchor to its resolved layout via native
+  <code>@starting-style</code>. Verifying an entry animation automatically is
+  inherently timing-sensitive, so this checks the two reliable signals: a
+  real transition actually starts when the popover opens, and the element
+  settles at the correct final position once it's done.
+</p>
+
+<div style="position:relative;">
+  <button class="demo-anchor" data-⚓️-name="--morph-anchor" id="morph-trigger">trigger</button>
+  <div
+    class="demo-target"
+    id="morph-panel"
+    popover
+    data-⚓️-to="--morph-anchor"
+    data-⚓️-below
+    data-⚓️-align-leading
+    data-⚓️-transition="morph"
+    data-⚓️-morph-from
+  >
+    morphs in from the trigger
+  </div>
+</div>
+
+<script src="support/harness.js"></script>
+<script>
+window.addEventListener("load", () => {
+  const trigger = document.getElementById("morph-trigger");
+  const panel = document.getElementById("morph-panel");
+
+  test(() => {
+    assert_equals(getComputedStyle(panel).getPropertyValue("interpolate-size"), "allow-keywords", "keyword interpolation should be enabled on the target");
+  }, "data-⚓️-to enables interpolate-size: allow-keywords");
+
+  test(() => {
+    const transition = getComputedStyle(panel).transitionProperty;
+    ["inset", "width", "height", "position-area", "opacity"].forEach((prop) => {
+      assert_true(transition.includes(prop), `transition-property should include ${prop}`);
+    });
+  }, 'data-⚓️-transition="morph" sets up the expected transition-property list');
+
+  panel.showPopover();
+
+  test(() => {
+    const animations = panel.getAnimations();
+    assert_true(animations.length > 0, "opening the popover should start at least one real CSS transition");
+  }, "showing the panel actually triggers a running transition (the morph plays, not just declared CSS)");
+
+  setTimeout(() => {
+    test(() => {
+      const a = trigger.getBoundingClientRect();
+      const p = panel.getBoundingClientRect();
+      assert_approx_equals(p.top, a.bottom, 1, "panel top should equal trigger bottom once settled");
+      assert_approx_equals(p.left, a.left, 1, "panel left should equal trigger left once settled");
+    }, "after the transition finishes, the panel settles at the correct anchored position");
+
+    test(() => {
+      assert_approx_equals(parseFloat(getComputedStyle(panel).opacity), 1, 0.01, "opacity should have settled back to 1");
+    }, "after the transition finishes, opacity has returned to 1 (not stuck at the collapsed 0 starting-style)");
+
+    done();
+  }, 650); // transition is 0.5s — give it a little headroom
+});
+</script>
+</body>
+</html>

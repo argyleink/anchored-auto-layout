@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Core Relationship — data-⚓️-name / data-⚓️-to</title>
+<link rel="stylesheet" href="../anchored-auto-layout.css">
+<link rel="stylesheet" href="support/harness.css">
+</head>
+<body>
+<h1>Core Relationship <a href="index.html">← all tests</a></h1>
+<p class="description">
+  <code>data-⚓️-name</code> defines an anchor. <code>data-⚓️-to</code> defines a
+  target and binds it to that anchor. Together on the same element, they also
+  set up a sub-menu context (<code>transform-style: preserve-3d</code>).
+</p>
+
+<div class="demo-stage" data-⚓️-root>
+  <button class="demo-anchor" data-⚓️-name="--core-anchor">Anchor</button>
+  <div class="demo-target" data-⚓️-to="--core-anchor" data-⚓️-below>Target</div>
+
+  <button class="demo-anchor" data-⚓️-to="--core-anchor" data-⚓️-name="--sub-anchor" data-⚓️-below data-⚓️-after style="margin-top:3rem;">
+    Sub-menu anchor (is both a target and a name)
+  </button>
+</div>
+
+<script src="support/harness.js"></script>
+<script>
+window.addEventListener("load", () => {
+  const anchor = document.querySelector('[data-⚓️-name="--core-anchor"]');
+  const target = document.querySelector('[data-⚓️-to="--core-anchor"]');
+  const subAnchor = document.querySelector('[data-⚓️-name="--sub-anchor"]');
+
+  test(() => {
+    assert_equals(getComputedStyle(anchor).getPropertyValue("anchor-name"), "--core-anchor", "anchor-name resolves from the attribute value");
+  }, "data-⚓️-name sets anchor-name via attr()");
+
+  test(() => {
+    assert_equals(getComputedStyle(target).getPropertyValue("position-anchor"), "--core-anchor", "position-anchor resolves from the attribute value");
+  }, "data-⚓️-to sets position-anchor via attr()");
+
+  test(() => {
+    assert_equals(getComputedStyle(target).getPropertyValue("container-type"), "anchored", "container-type should be anchored");
+  }, "data-⚓️-to establishes an anchored container");
+
+  test(() => {
+    assert_equals(getComputedStyle(target).position, "absolute", "target should be taken out of flow");
+  }, "data-⚓️-to removes the target from document flow");
+
+  test(() => {
+    assert_equals(getComputedStyle(subAnchor).transformStyle, "preserve-3d", "an element that is both a target and an anchor gets a 3D containing block");
+  }, "data-⚓️-to + data-⚓️-name together set transform-style: preserve-3d");
+
+  test(() => {
+    const rect = anchor.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+    assert_approx_equals(targetRect.top, rect.bottom, 1, "target should sit directly below its anchor");
+  }, "sanity check: the anchor relationship actually positions the target");
+
+  done();
+});
+</script>
+</body>
+</html>

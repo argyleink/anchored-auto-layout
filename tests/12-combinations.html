@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Feature Combinations</title>
+<link rel="stylesheet" href="../anchored-auto-layout.css">
+<link rel="stylesheet" href="support/harness.css">
+<style>
+  .row { display: flex; gap: 5rem; flex-wrap: wrap; margin-bottom: 4rem; }
+  .cell { position: relative; }
+  .wide-anchor { width: 12rem; height: 3rem; }
+  .tall-anchor { width: 8rem; height: 10rem; }
+</style>
+</head>
+<body>
+<h1>Feature Combinations <a href="index.html">← all tests</a></h1>
+<p class="description">
+  Realistic multi-attribute combos, not just single features in isolation —
+  including the one that motivated the <code>--⚓️-tx</code>/<code>--⚓️-ty</code>
+  composition variables: two different "end-only" attributes
+  (<code>above</code> + <code>align-trailing</code>) landing on the
+  <em>same</em> element, each needing to contribute its own axis of
+  <code>translate</code> without clobbering the other's.
+</p>
+
+<div class="row">
+  <div class="cell">
+    <button class="demo-anchor wide-anchor" data-⚓️-name="--a1">dropdown trigger</button>
+    <div class="demo-target" id="t-dropdown" data-⚓️-to="--a1" data-⚓️-below data-⚓️-align-leading data-⚓️-sync-width>
+      matches trigger width, flush below-left
+    </div>
+  </div>
+
+  <div class="cell">
+    <button class="demo-anchor" data-⚓️-name="--a2" id="btn-composed" popovertarget="p-composed">popover trigger</button>
+    <div class="demo-target" id="p-composed" popover data-⚓️-to="--a2" data-⚓️-above data-⚓️-align-trailing>
+      above + trailing composed
+    </div>
+  </div>
+
+  <div class="cell">
+    <button class="demo-anchor tall-anchor" data-⚓️-name="--a3">stretch + center</button>
+    <div class="demo-target" id="t-stretch-center" data-⚓️-to="--a3" data-⚓️-after data-⚓️-stretch-y data-⚓️-align-y="center" style="height:2rem;">
+      vertically centered within the stretch
+    </div>
+  </div>
+</div>
+
+<script src="support/harness.js"></script>
+<script>
+window.addEventListener("load", () => {
+  test(() => {
+    const a = document.querySelector('[data-⚓️-name="--a1"]').getBoundingClientRect();
+    const t = document.getElementById("t-dropdown").getBoundingClientRect();
+    assert_approx_equals(t.top, a.bottom, 1, "top should equal anchor bottom");
+    assert_approx_equals(t.left, a.left, 1, "left should equal anchor left");
+    assert_approx_equals(t.width, a.width, 1, "width should match the anchor's width");
+  }, "below + align-leading + sync-width composes into a real dropdown-menu layout");
+
+  document.getElementById("p-composed").showPopover();
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    test(() => {
+      const a = document.getElementById("btn-composed").getBoundingClientRect();
+      const t = document.getElementById("p-composed").getBoundingClientRect();
+      assert_approx_equals(t.bottom, a.top, 1, "target bottom should equal anchor top (the 'above' contribution, --⚓️-ty)");
+      assert_approx_equals(t.right, a.right, 1, "target right should equal anchor right (the 'align-trailing' contribution, --⚓️-tx)");
+    }, "above + align-trailing compose on one element without one translate axis clobbering the other");
+
+    test(() => {
+      // align-y="center" (anchor-center) intentionally overrides stretch-y's
+      // auto-sizing here, the same way align-self:center overrides
+      // align-items:stretch in flex/grid — the target keeps its own
+      // intrinsic/specified height and centers within the anchor's span,
+      // rather than being force-stretched to fill it. Confirmed live.
+      const a = document.querySelector('[data-⚓️-name="--a3"]').getBoundingClientRect();
+      const t = document.getElementById("t-stretch-center").getBoundingClientRect();
+      const anchorCenterY = a.top + a.height / 2;
+      const targetCenterY = t.top + t.height / 2;
+      assert_approx_equals(targetCenterY, anchorCenterY, 1, "target should be vertically centered on the anchor");
+      assert_true(t.height < a.height, "align-y=center should override stretch-y's sizing, not stretch to the anchor's full height");
+    }, "align-y=center composes with stretch-y by overriding its sizing, not fighting it");
+
+    done();
+  }));
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Anchor Stretching — data-⚓️-stretch-x/y</title>
+<link rel="stylesheet" href="../anchored-auto-layout.css">
+<link rel="stylesheet" href="support/harness.css">
+<style>
+  .row { display: flex; gap: 4rem; flex-wrap: wrap; margin-bottom: 3rem; }
+  .cell { position: relative; }
+  .tall-anchor { width: 8rem; height: 10rem; }
+  .wide-anchor { width: 14rem; height: 3rem; }
+</style>
+</head>
+<body>
+<h1>Anchor Stretching <a href="index.html">← all tests</a></h1>
+<p class="description">
+  <code>data-⚓️-stretch-[x|y]</code> spans the target across the anchor's full
+  axis by setting both opposing inset longhands at once.
+</p>
+
+<h2>Plain (non-popover) targets</h2>
+<div class="row">
+  <div class="cell"><button class="demo-anchor tall-anchor" data-⚓️-name="--a1">stretch-y anchor</button><div class="demo-target" id="t-y" data-⚓️-to="--a1" data-⚓️-stretch-y data-⚓️-after style="width:4rem;">target</div></div>
+  <div class="cell"><button class="demo-anchor wide-anchor" data-⚓️-name="--a2">stretch-x anchor</button><div class="demo-target" id="t-x" data-⚓️-to="--a2" data-⚓️-stretch-x data-⚓️-below style="height:2rem;">target</div></div>
+</div>
+
+<h2><code>[popover]</code> targets (known gap — see SPEC.md)</h2>
+<div class="row">
+  <div class="cell"><button class="demo-anchor tall-anchor" data-⚓️-name="--p1" id="btn-y">stretch-y anchor</button><div class="demo-target" id="p-y" popover data-⚓️-to="--p1" data-⚓️-stretch-y data-⚓️-after style="width:4rem;">target</div></div>
+</div>
+
+<script src="support/harness.js"></script>
+<script>
+window.addEventListener("load", () => {
+  test(() => {
+    const a = document.querySelector('[data-⚓️-name="--a1"]').getBoundingClientRect();
+    const t = document.getElementById("t-y").getBoundingClientRect();
+    assert_approx_equals(t.top, a.top, 1, "target top should equal anchor top");
+    assert_approx_equals(t.bottom, a.bottom, 1, "target bottom should equal anchor bottom");
+  }, "plain: data-⚓️-stretch-y spans the anchor's full block axis");
+
+  test(() => {
+    const a = document.querySelector('[data-⚓️-name="--a2"]').getBoundingClientRect();
+    const t = document.getElementById("t-x").getBoundingClientRect();
+    assert_approx_equals(t.left, a.left, 1, "target left should equal anchor left");
+    assert_approx_equals(t.right, a.right, 1, "target right should equal anchor right");
+  }, "plain: data-⚓️-stretch-x spans the anchor's full inline axis");
+
+  document.getElementById("p-y").showPopover();
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    // Documented known-gap probe (see SPEC.md), not a hard regression gate:
+    // test_known_issue keeps the real assertion running so a future browser
+    // fix shows up as a flagged XPASS instead of staying silently broken.
+    test_known_issue(() => {
+      const a = document.getElementById("btn-y").getBoundingClientRect();
+      const t = document.getElementById("p-y").getBoundingClientRect();
+      assert_approx_equals(t.top, a.top, 1, "target top should equal anchor top");
+      assert_approx_equals(t.bottom, a.bottom, 1, "target bottom should equal anchor bottom");
+    }, "[popover]: data-⚓️-stretch-y spans the anchor's full block axis (known browser gap — see SPEC.md)");
+
+    done();
+  }));
+});
+</script>
+</body>
+</html>

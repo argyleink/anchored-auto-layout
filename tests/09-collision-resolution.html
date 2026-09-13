@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Collision Resolution — data-⚓️-try</title>
+<link rel="stylesheet" href="../anchored-auto-layout.css">
+<link rel="stylesheet" href="support/harness.css">
+<style>
+  /* The anchors are position:fixed directly (bottom/right-anchored to the
+     viewport) rather than living inside a position:absolute *wrapper* div.
+     A wrapper would introduce an extra containing block between the target
+     and the viewport, which silently breaks position-try's own overflow
+     detection — confirmed live while building this test (the target just
+     rendered overflowing with no flip at all), not a library bug, but
+     worth this comment so it isn't reintroduced by accident. */
+  #bottom-anchor { position: fixed; bottom: 40px; left: 32px; }
+  #right-anchor { position: fixed; top: 64px; right: 100px; }
+</style>
+</head>
+<body>
+<h1>Collision Resolution <a href="index.html">← all tests</a></h1>
+<p class="description">
+  <code>data-⚓️-try</code> maps to <code>position-try-fallbacks</code>. Tested
+  on plain elements, where it's confirmed working. <strong>Not</strong> tested
+  on <code>[popover]</code>/<code>&lt;dialog&gt;</code> targets here — a
+  triggered flip on those currently re-introduces the same browser gap
+  documented in SPEC.md (the translate workaround only covers the
+  explicitly-authored direction, not a browser-triggered flip into it).
+</p>
+
+<button class="demo-anchor" id="bottom-anchor" data-⚓️-name="--bottom-anchor">anchor near viewport bottom</button>
+<div class="demo-target" id="t-flip-y" data-⚓️-to="--bottom-anchor" data-⚓️-below data-⚓️-try="flip-all" style="height:5rem;">
+  would overflow below — should flip above
+</div>
+
+<button class="demo-anchor" id="right-anchor" data-⚓️-name="--right-anchor">anchor near viewport right</button>
+<div class="demo-target" id="t-flip-x" data-⚓️-to="--right-anchor" data-⚓️-after data-⚓️-try="flip-all" style="width:12rem;">
+  would overflow right — should flip before
+</div>
+
+<script src="support/harness.js"></script>
+<script>
+window.addEventListener("load", () => {
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    test(() => {
+      const a = document.querySelector('[data-⚓️-name="--bottom-anchor"]').getBoundingClientRect();
+      const t = document.getElementById("t-flip-y").getBoundingClientRect();
+      assert_true(t.bottom <= window.innerHeight + 1, "target should have flipped and now fit inside the viewport");
+      assert_approx_equals(t.bottom, a.top, 1, "a flipped 'below' should land as 'above': target bottom should equal anchor top");
+    }, 'plain: data-⚓️-try="flip-all" flips an overflowing data-⚓️-below to render above instead');
+
+    test(() => {
+      const a = document.querySelector('[data-⚓️-name="--right-anchor"]').getBoundingClientRect();
+      const t = document.getElementById("t-flip-x").getBoundingClientRect();
+      assert_true(t.right <= window.innerWidth + 1, "target should have flipped and now fit inside the viewport");
+      assert_approx_equals(t.right, a.left, 1, "a flipped 'after' should land as 'before': target right should equal anchor left");
+    }, 'plain: data-⚓️-try="flip-all" flips an overflowing data-⚓️-after to render before instead');
+
+    done();
+  }));
+});
+</script>
+</body>
+</html>

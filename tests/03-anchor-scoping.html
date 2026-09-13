@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Anchor Scoping — data-⚓️-scope-name</title>
+<link rel="stylesheet" href="../anchored-auto-layout.css">
+<link rel="stylesheet" href="support/harness.css">
+<style>
+  .cards { display: flex; gap: 3rem; }
+  .card { position: relative; border: 2px dashed #d0d2d6; border-radius: 8px; padding: 3rem 1rem 1rem; }
+</style>
+</head>
+<body>
+<h1>Anchor Scoping <a href="index.html">← all tests</a></h1>
+<p class="description">
+  Both cards below reuse the identical anchor name <code>--trigger</code> —
+  a realistic case for a repeated component. <code>data-⚓️-scope-name</code>
+  fences each card's anchor so its own target binds to <em>its own</em>
+  trigger, not the other card's.
+</p>
+
+<div class="cards">
+  <div class="card" id="card-a" data-⚓️-scope-name="--trigger">
+    <button class="demo-anchor" data-⚓️-name="--trigger">Card A trigger</button>
+    <div class="demo-target" data-⚓️-to="--trigger" data-⚓️-below>Card A tooltip</div>
+  </div>
+  <div class="card" id="card-b" data-⚓️-scope-name="--trigger">
+    <button class="demo-anchor" data-⚓️-name="--trigger">Card B trigger</button>
+    <div class="demo-target" data-⚓️-to="--trigger" data-⚓️-below>Card B tooltip</div>
+  </div>
+</div>
+
+<script src="support/harness.js"></script>
+<script>
+window.addEventListener("load", () => {
+  const cardA = document.getElementById("card-a");
+  const cardB = document.getElementById("card-b");
+
+  test(() => {
+    assert_equals(getComputedStyle(cardA).getPropertyValue("anchor-scope"), "--trigger", "card A should scope --trigger");
+    assert_equals(getComputedStyle(cardB).getPropertyValue("anchor-scope"), "--trigger", "card B should scope --trigger");
+  }, "data-⚓️-scope-name sets anchor-scope via attr()");
+
+  test(() => {
+    const anchorA = cardA.querySelector('[data-⚓️-name]').getBoundingClientRect();
+    const targetA = cardA.querySelector('[data-⚓️-to]').getBoundingClientRect();
+    assert_approx_equals(targetA.top, anchorA.bottom, 1, "card A's tooltip should sit below card A's own trigger");
+    assert_approx_equals(targetA.left, anchorA.left, 1, "card A's tooltip should align to card A's own trigger, not card B's");
+  }, "target inside card A binds to card A's scoped anchor");
+
+  test(() => {
+    const anchorB = cardB.querySelector('[data-⚓️-name]').getBoundingClientRect();
+    const targetB = cardB.querySelector('[data-⚓️-to]').getBoundingClientRect();
+    assert_approx_equals(targetB.top, anchorB.bottom, 1, "card B's tooltip should sit below card B's own trigger");
+    assert_approx_equals(targetB.left, anchorB.left, 1, "card B's tooltip should align to card B's own trigger, not card A's");
+  }, "target inside card B binds to card B's scoped anchor (not leaked from card A)");
+
+  done();
+});
+</script>
+</body>
+</html>

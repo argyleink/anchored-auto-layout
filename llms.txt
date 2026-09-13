@@ -17,6 +17,10 @@ v1.0.0. Brand-new, unreleased, private repo (not yet on npm or a public URL) —
 
 - [site/](site/): Astro + Svelte demo/docs/playground site. Not yet deployed publicly. `/docs` renders SPEC.md, `/playground` is a live Svelte-driven attribute configurator, `/` is the marketing home page with a working live demo in the hero.
 
+## Tests
+
+- [tests/](tests/): A WPT-style test suite — one self-contained static HTML file per feature (plus realistic combinations), each a live, real demo *and* a set of assertions rendered at the bottom of the page. Open any file directly in a browser to see how a feature works; run `npm test` from the repo root to check all of them headlessly. Before changing `anchored-auto-layout.css`, run `npm test` first and after — this is the actual regression guard, not just documentation.
+
 ## Notes for LLMs assisting a developer with this library
 
 - Every attribute is namespaced under `data-⚓️-*`, using the literal ⚓️ (anchor) emoji as part of the attribute name — this is intentional (visual separation from styling classes like Tailwind), not a typo or placeholder to remove.
