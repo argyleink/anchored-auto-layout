@@ -83,7 +83,27 @@
    shift the box back by its own size with `translate`, which sidesteps the
    broken auto-resolution entirely. `--⚓️-tx`/`--⚓️-ty` let two of these
    compose on the same element (e.g. above + align-trailing) without one
-   `translate` declaration overwriting the other's axis. */
+   `translate` declaration overwriting the other's axis.
+
+   They're registered via @property (not just declared with var()) so a
+   data-⚓️-transition="morph" switching between, say, below and above
+   actually tweens smoothly instead of snapping — an unregistered custom
+   property's animation type is "discrete" (jumps at the 50% mark, never
+   interpolated) regardless of what transition-property lists; @property's
+   syntax descriptor is what makes a custom property a real, interpolable
+   <length-percentage> like any built-in one. Verified live. */
+@property --⚓️-tx {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --⚓️-ty {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 [data-⚓️-to] { translate: var(--⚓️-tx, 0) var(--⚓️-ty, 0); }
 
 /* Outside Edges */
@@ -208,6 +228,7 @@
     width 0.5s cubic-bezier(0.25, 1, 0.5, 1),
     height 0.5s cubic-bezier(0.25, 1, 0.5, 1),
     position-area 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+    translate 0.5s cubic-bezier(0.25, 1, 0.5, 1),
     opacity 0.4s ease;
 }
 
