@@ -24,7 +24,7 @@ A zero-JS, HTML-first constraint layout engine mapping CSS Anchor Positioning to
 | Stretch Bounds | `data-⚓️-stretch-[x\|y]` | Spans the target across the anchor's full axis. |
 | Sizing & Math | `data-⚓️-sync-[width\|height]` | Sizes via: `(Anchor * Multiplier) + Offset`. Controlled via CSS variables: `--⚓️-mult-[x\|y]` (default: `1`) and `--⚓️-offset-[x\|y]` (default: `0px`). |
 | Collisions | `data-⚓️-try="flip-[x\|y\|all]"`, `data-⚓️-try-order="most-[x\|y]"` | Flips on axis if colliding. Try-order actively hunts for the quadrant with the most available space. |
-| Visibility State | `data-⚓️-visibility="[valid\|visible\|all]"` | Hides target if anchor is removed from DOM or scrolls out of view. |
+| Visibility State | `data-⚓️-visibility="[always\|valid\|visible\|no-overflow\|valid-no-overflow\|visible-no-overflow\|all]"` | Maps to the CSS `position-visibility` property (spec: `always \|\| anchors-valid \|\| anchors-visible \|\| no-overflow`, default `anchors-visible`). `valid`/`visible`/`no-overflow` are independently combinable; `all` applies all three (strictest). `always` opts out entirely. |
 | Scoping | `data-⚓️-scope="[all\|name]"` | Fences anchor names to a subtree for component reuse. |
 
 ## Built-In Intelligence Layers

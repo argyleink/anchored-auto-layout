@@ -25,7 +25,7 @@ Web layout was built for documents, which is why building desktop-class applicat
 
 - **Implicit Boolean Routing:** If you specify a target (`data-⚓️-to="--btn"`), all subsequent attributes act as clean boolean flags (`data-⚓️-below`, `data-⚓️-sync-width`), stripping away repetitive boilerplate.
 - **Multi-Anchor Pinning:** A single element can pin its top to a header, its left to a sidebar, and its width to a completely separate container.
-- **State-Aware Visibility:** Add `data-⚓️-visibility="auto"` and your tooltip will automatically hide itself the moment its anchor trigger scrolls out of the user's viewport.
+- **State-Aware Visibility:** Add `data-⚓️-visibility="visible"` and your tooltip will automatically hide itself the moment its anchor trigger scrolls out of the user's viewport.
 - **Top-Layer Intelligence:** The library natively strips the aggressive default browser margins and constraints from `<dialog>` and `[popover]` elements, allowing the anchor engine to take total control.
 - **Anchored Container Queries:** Every target natively establishes `container-type: anchored`, allowing you to restyle the inside of your popover based on where the browser decided to render it on the outside.
 

@@ -156,7 +156,10 @@
 /* =========================================
    8. Visibility State
    ========================================= */
-[data-⚓️-visibility="valid"]       { position-visibility: anchors-valid; }
-[data-⚓️-visibility="visible"]     { position-visibility: anchors-visible; }
-[data-⚓️-visibility="no-overflow"] { position-visibility: no-overflow; }
-[data-⚓️-visibility="all"]         { position-visibility: anchors-valid anchors-visible; }
+[data-⚓️-visibility="always"]              { position-visibility: always; }
+[data-⚓️-visibility="valid"]               { position-visibility: anchors-valid; }
+[data-⚓️-visibility="visible"]             { position-visibility: anchors-visible; }
+[data-⚓️-visibility="no-overflow"]         { position-visibility: no-overflow; }
+[data-⚓️-visibility="valid-no-overflow"]   { position-visibility: anchors-valid no-overflow; }
+[data-⚓️-visibility="visible-no-overflow"] { position-visibility: anchors-visible no-overflow; }
+[data-⚓️-visibility="all"]                 { position-visibility: anchors-valid anchors-visible no-overflow; }
