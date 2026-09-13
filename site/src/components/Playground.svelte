@@ -125,10 +125,35 @@
     lines.push({ tokens: [{ t: "punct", v: ">" }] });
     return lines;
   });
+
+  // popover="auto" light-dismisses on ANY outside interaction — including
+  // our own controls, which live outside the panel by design, so it used
+  // to close the instant you changed a radio/checkbox. The obvious fix
+  // (intercept the browser's own light-dismiss via the cancelable
+  // beforetoggle event) doesn't actually work: confirmed live that a
+  // light-dismiss-triggered "open"->"closed" beforetoggle has
+  // cancelable === false in this browser, so preventDefault() on it is a
+  // silent no-op. So this is popover="manual" (no native light-dismiss at
+  // all) plus a real, explicit backdrop-click handler: hide the panel only
+  // if the click landed outside the panel, the controls, AND the trigger.
+  let panelEl;
+  let controlsEl;
+  let triggerEl;
+
+  function handleDocumentPointerDown(e) {
+    if (!panelEl?.matches(":popover-open")) return;
+    const target = e.target;
+    if (panelEl.contains(target) || controlsEl?.contains(target) || triggerEl?.contains(target)) {
+      return;
+    }
+    panelEl.hidePopover();
+  }
 </script>
 
+<svelte:document onpointerdown={handleDocumentPointerDown} />
+
 <div class="playground">
-  <div class="controls">
+  <div class="controls" bind:this={controlsEl}>
     <fieldset>
       <legend>Block axis</legend>
       {#each blockAxisOptions as o}
@@ -257,23 +282,23 @@
       type="button"
       data-⚓️-name="--playground-trigger"
       popovertarget="playground-panel"
+      bind:this={triggerEl}
     >
       Toggle panel
     </button>
 
-    <!-- popover="manual", not "auto": an auto popover light-dismisses on any
-         outside interaction, and every control here lives outside the panel
-         by design — so changing a radio/checkbox while the panel was open
-         closed it instantly, before the new attributes ever rendered. -->
     <div
       id="playground-panel"
       popover="manual"
       class="panel"
       style={panelStyle}
+      bind:this={panelEl}
       {...panelAttrs}
     >
-      <p>Anchored panel</p>
-      <p class="hint">Reopen the panel after changing a control to see it re-render.</p>
+      <div class="panel-inner">
+        <p>Anchored panel</p>
+        <p class="hint">Changing a control re-renders this live. Click the backdrop to close.</p>
+      </div>
     </div>
   </div>
 
@@ -388,6 +413,20 @@
     min-width: 5rem;
     max-width: 20rem;
     box-sizing: border-box;
+  }
+
+  /* The AIM morph animates width/height from the anchor's collapsed size up
+     to the panel's real size. Without this, the paragraph text (which can't
+     itself compress) just overflows the shrinking box every frame — visible,
+     unclipped overflow that made the page's scrollable area flicker/resize
+     during the transition. width/height: 100% (not auto) keeps this wrapper
+     locked to the panel's CURRENT animating size every frame, and
+     overflow: clip masks anything that doesn't fit yet — a reveal, not a
+     squish-then-pop-in. */
+  .panel-inner {
+    width: 100%;
+    height: 100%;
+    overflow: clip;
   }
 
   .panel .hint {
