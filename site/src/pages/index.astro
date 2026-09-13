@@ -47,8 +47,10 @@ import Layout from "../layouts/Layout.astro";
         data-⚓️-transition="morph"
         data-⚓️-morph-from
       >
-        <code>data-⚓️-below data-⚓️-try="flip-all"</code>
-        <p>This tooltip is real CSS, anchored to the button above.</p>
+        <div class="demo-tooltip-inner">
+          <code>data-⚓️-below data-⚓️-try="flip-all"</code>
+          <p>This tooltip is real CSS, anchored to the button above.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -226,6 +228,17 @@ import Layout from "../layouts/Layout.astro";
     box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.18);
     padding: var(--space-4);
     width: 18rem;
+  }
+
+  /* Same fix as the playground panel: the AIM morph animates width/height
+     from the trigger's collapsed size up to full size, and the text inside
+     can't itself compress — without this, it overflowed the shrinking box
+     every frame, visibly changing the page's scrollable area mid-transition
+     instead of just being masked by it. */
+  .demo-tooltip-inner {
+    width: 100%;
+    height: 100%;
+    overflow: clip;
   }
 
   .demo-tooltip code {
