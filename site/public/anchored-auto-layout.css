@@ -18,9 +18,14 @@
 }
 
 /* Native Top-Layer Reset */
+/* No `inset` shorthand here on purpose: :is(dialog, [popover])[data-⚓️-to]
+   has higher specificity (0,2,0) than every single-attribute positioning
+   rule below it (0,1,0), so an `inset: auto` here would silently win the
+   cascade and null out every anchor()-driven inset-* longhand regardless
+   of source order. Margin/max-width/max-height don't collide with
+   anything else, so they're safe to reset directly. */
 :is(dialog, [popover])[data-⚓️-to] {
   margin: 0;
-  inset: auto;
   max-width: none;
   max-height: none;
 }
@@ -61,15 +66,28 @@
 /* =========================================
    4. Anchor Edge Bindings
    ========================================= */
+/* Composed shift for the "end-only" attributes below. Real browsers currently
+   fail to resolve the opposite (start-side) inset as `auto` on `[popover]`/
+   `<dialog>` top-layer targets when only one inset-block/inline longhand is
+   set (verified live: works fine on plain absolutely-positioned elements,
+   breaks specifically once promoted to the top layer) — so instead of
+   `inset-*-end: anchor(...)` alone (which silently renders at 0,0 on
+   popovers/dialogs), those attributes pin the *start* edge to the anchor and
+   shift the box back by its own size with `translate`, which sidesteps the
+   broken auto-resolution entirely. `--⚓️-tx`/`--⚓️-ty` let two of these
+   compose on the same element (e.g. above + align-trailing) without one
+   `translate` declaration overwriting the other's axis. */
+[data-⚓️-to] { translate: var(--⚓️-tx, 0) var(--⚓️-ty, 0); }
+
 /* Outside Edges */
-[data-⚓️-above^="--"]  { inset-block-end: anchor(attr(data-⚓️-above type(<custom-ident>)) start); }
-[data-⚓️-above=""]     { inset-block-end: anchor(start); }
+[data-⚓️-above^="--"]  { inset-block-start: anchor(attr(data-⚓️-above type(<custom-ident>)) start); --⚓️-ty: -100%; }
+[data-⚓️-above=""]     { inset-block-start: anchor(start); --⚓️-ty: -100%; }
 
 [data-⚓️-below^="--"]  { inset-block-start: anchor(attr(data-⚓️-below type(<custom-ident>)) end); }
 [data-⚓️-below=""]     { inset-block-start: anchor(end); }
 
-[data-⚓️-before^="--"] { inset-inline-end: anchor(attr(data-⚓️-before type(<custom-ident>)) start); }
-[data-⚓️-before=""]    { inset-inline-end: anchor(start); }
+[data-⚓️-before^="--"] { inset-inline-start: anchor(attr(data-⚓️-before type(<custom-ident>)) start); --⚓️-tx: -100%; }
+[data-⚓️-before=""]    { inset-inline-start: anchor(start); --⚓️-tx: -100%; }
 
 [data-⚓️-after^="--"]  { inset-inline-start: anchor(attr(data-⚓️-after type(<custom-ident>)) end); }
 [data-⚓️-after=""]     { inset-inline-start: anchor(end); }
@@ -78,14 +96,14 @@
 [data-⚓️-align-top^="--"]     { inset-block-start: anchor(attr(data-⚓️-align-top type(<custom-ident>)) start); }
 [data-⚓️-align-top=""]        { inset-block-start: anchor(start); }
 
-[data-⚓️-align-bottom^="--"]  { inset-block-end: anchor(attr(data-⚓️-align-bottom type(<custom-ident>)) end); }
-[data-⚓️-align-bottom=""]     { inset-block-end: anchor(end); }
+[data-⚓️-align-bottom^="--"]  { inset-block-start: anchor(attr(data-⚓️-align-bottom type(<custom-ident>)) end); --⚓️-ty: -100%; }
+[data-⚓️-align-bottom=""]     { inset-block-start: anchor(end); --⚓️-ty: -100%; }
 
 [data-⚓️-align-leading^="--"] { inset-inline-start: anchor(attr(data-⚓️-align-leading type(<custom-ident>)) start); }
 [data-⚓️-align-leading=""]    { inset-inline-start: anchor(start); }
 
-[data-⚓️-align-trailing^="--"]{ inset-inline-end: anchor(attr(data-⚓️-align-trailing type(<custom-ident>)) end); }
-[data-⚓️-align-trailing=""]   { inset-inline-end: anchor(end); }
+[data-⚓️-align-trailing^="--"]{ inset-inline-start: anchor(attr(data-⚓️-align-trailing type(<custom-ident>)) end); --⚓️-tx: -100%; }
+[data-⚓️-align-trailing=""]   { inset-inline-start: anchor(end); --⚓️-tx: -100%; }
 
 /* Anchor Stretching */
 [data-⚓️-stretch-y^="--"] {
