@@ -45,8 +45,17 @@ import Layout from "../layouts/Layout.astro";
 
   <section class="wrap">
     <p class="eyebrow">Inspirations</p>
-    <div class="columns">
-      <div class="column">
+    <!--
+      This row's layout is the library, not a grid: card 1 stays in normal
+      flow (it's the row's height/width reference); cards 2 and 3 are each
+      anchored data-⚓️-after the previous card, data-⚓️-align-top to stay on
+      one line, and data-⚓️-sync-width="--insp-1" to match card 1's width.
+      Falls back to plain block stacking under 720px (see the media query
+      below) — anchor positioning doesn't wrap, so a real responsive layout
+      still needs a breakpoint, same as it would with flex/grid.
+    -->
+    <div class="anchor-row row-3" data-⚓️-root>
+      <div class="column" data-⚓️-name="--insp-1">
         <h3>iOS Auto Layout</h3>
         <p>
           The philosophy of defining layout through relationships
@@ -54,14 +63,29 @@ import Layout from "../layouts/Layout.astro";
           rather than nested document flow.
         </p>
       </div>
-      <div class="column">
+      <div
+        class="column"
+        data-⚓️-to="--insp-1"
+        data-⚓️-name="--insp-2"
+        data-⚓️-after
+        data-⚓️-align-top
+        data-⚓️-sync-width="--insp-1"
+        data-⚓️-sync-height="--insp-1"
+      >
         <h3>Tailwind CSS</h3>
         <p>
           The ergonomic, HTML-first developer experience of keeping styling
           logic co-located with markup.
         </p>
       </div>
-      <div class="column">
+      <div
+        class="column"
+        data-⚓️-to="--insp-2"
+        data-⚓️-after
+        data-⚓️-align-top
+        data-⚓️-sync-width="--insp-1"
+        data-⚓️-sync-height="--insp-1"
+      >
         <h3>Logical Properties</h3>
         <p>
           Natively embracing <code>start</code> and <code>end</code> to make
@@ -73,8 +97,8 @@ import Layout from "../layouts/Layout.astro";
 
   <section class="wrap">
     <p class="eyebrow">Why you need this</p>
-    <div class="columns">
-      <div class="column">
+    <div class="anchor-row row-4" data-⚓️-root>
+      <div class="column" data-⚓️-name="--why-1">
         <h3>The end of z-index wars</h3>
         <p>
           Combine it with the native <code>popover</code> attribute to hoist
@@ -82,7 +106,15 @@ import Layout from "../layouts/Layout.astro";
           DOM, geometrically tethered to its trigger.
         </p>
       </div>
-      <div class="column">
+      <div
+        class="column"
+        data-⚓️-to="--why-1"
+        data-⚓️-name="--why-2"
+        data-⚓️-after
+        data-⚓️-align-top
+        data-⚓️-sync-width="--why-1"
+        data-⚓️-sync-height="--why-1"
+      >
         <h3>Zero-JavaScript math</h3>
         <p>
           Need a sidebar exactly 50% of the viewport minus 32px? Use the
@@ -90,14 +122,29 @@ import Layout from "../layouts/Layout.astro";
           <code>calc()</code> handles the rest at 60fps.
         </p>
       </div>
-      <div class="column">
+      <div
+        class="column"
+        data-⚓️-to="--why-2"
+        data-⚓️-name="--why-3"
+        data-⚓️-after
+        data-⚓️-align-top
+        data-⚓️-sync-width="--why-1"
+        data-⚓️-sync-height="--why-1"
+      >
         <h3>Automated collision resolution</h3>
         <p>
           Add <code>data-⚓️-try="flip-y"</code> and the browser's native
           engine flips the element automatically when it hits the viewport edge.
         </p>
       </div>
-      <div class="column">
+      <div
+        class="column"
+        data-⚓️-to="--why-3"
+        data-⚓️-after
+        data-⚓️-align-top
+        data-⚓️-sync-width="--why-1"
+        data-⚓️-sync-height="--why-1"
+      >
         <h3>Visual grouping via emoji</h3>
         <p>
           The <code>⚓️</code> namespace instantly separates structural
@@ -178,5 +225,46 @@ import Layout from "../layouts/Layout.astro";
   .demo-tooltip p {
     font-size: 0.88rem;
     margin: 0;
+  }
+
+  /* Card rows built with the library instead of grid/flex — see the HTML
+     comment above the first row. data-⚓️-root just gives the row a
+     positioned containing block; everything else is data-⚓️-* attributes. */
+  .anchor-row {
+    min-height: 1px; /* height comes from card 1, the only in-flow child */
+  }
+
+  .anchor-row .column:first-child {
+    box-sizing: border-box;
+  }
+
+  .row-3 .column:first-child {
+    width: calc((100% - var(--space-8) * 2) / 3);
+  }
+
+  .row-4 .column:first-child {
+    width: calc((100% - var(--space-8) * 3) / 4);
+  }
+
+  .anchor-row [data-⚓️-after] {
+    margin-inline-start: var(--space-8);
+  }
+
+  /* Anchor positioning doesn't wrap — same as it would with flex/grid,
+     a real responsive layout still needs an explicit breakpoint. Below it,
+     drop every chained card back into normal block flow. */
+  @media (max-width: 720px) {
+    .anchor-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+
+    .anchor-row .column {
+      position: static;
+      width: auto;
+      height: auto;
+      margin-inline-start: 0;
+    }
   }
 </style>
