@@ -1,0 +1,40 @@
+# Specification: Anchored Auto Layout ⚓️ (v1.0.0)
+
+A zero-JS, HTML-first constraint layout engine mapping CSS Anchor Positioning to an iOS Auto Layout-style DOM API.
+
+## Core Principles
+
+- **Relational & Extrinsic:** Position relative to any element, breaking strict DOM hierarchy.
+- **Zero-JS Execution:** Math, collisions, and visibility handled entirely by the browser's C++ engine.
+- **HTML-First & Distinct:** Layout logic lives in markup. The `data-⚓️-*` namespace visually separates constraints from styling classes.
+- **i18n-Native:** Driven by CSS logical properties for automatic RTL layout mirroring.
+
+## Syntax & Routing
+
+- **Explicit (Multi-Anchor):** String values target specific anchors (e.g., `data-⚓️-below="--header"`).
+- **Implicit (Boolean):** Setting `data-⚓️-to="--btn"` allows modifiers to act as booleans (e.g., `data-⚓️-below`, `data-⚓️-sync-width`).
+
+## API Reference
+
+| Category | Attributes | Details |
+|---|---|---|
+| Parent Pins | `data-⚓️-pin-[top\|bottom\|leading\|trailing\|x\|y\|all]` | Pins target to its relative containing block. |
+| Outside Edges | `data-⚓️-[above\|below\|before\|after]` | Positions target entirely outside the anchor's edge. |
+| Inside Align | `data-⚓️-align-[top\|bottom\|leading\|trailing]` | Flushes target to the inside edge of the anchor. |
+| Stretch Bounds | `data-⚓️-stretch-[x\|y]` | Spans the target across the anchor's full axis. |
+| Sizing & Math | `data-⚓️-sync-[width\|height]` | Sizes via: `(Anchor * Multiplier) + Offset`. Controlled via CSS variables: `--⚓️-mult-[x\|y]` (default: `1`) and `--⚓️-offset-[x\|y]` (default: `0px`). |
+| Collisions | `data-⚓️-try="flip-[x\|y\|all]"`, `data-⚓️-try-order="most-[x\|y]"` | Flips on axis if colliding. Try-order actively hunts for the quadrant with the most available space. |
+| Visibility State | `data-⚓️-visibility="[valid\|visible\|all]"` | Hides target if anchor is removed from DOM or scrolls out of view. |
+| Scoping | `data-⚓️-scope="[all\|name]"` | Fences anchor names to a subtree for component reuse. |
+
+## Built-In Intelligence Layers
+
+- **Top-Layer Reset:** Applying a target to `<dialog>` or `[popover]` natively strips the browser's aggressive User-Agent centering margins.
+- **Sub-Menu Contexts:** Elements acting as both target and anchor automatically establish a pristine 3D containing block (`preserve-3d`) for nested dropdowns.
+- **Anchored Container Queries:** Targets automatically inject `container-type: anchored`, allowing internal elements to restyle themselves based on fallback collision flips.
+
+## Trade-offs & Constraints
+
+- **Extrinsic Handling:** Elements are `position: absolute`. Internal text overflow must be handled manually (`overflow: auto`).
+- **Unidirectional:** Circular dependencies (A ↔ B) are ignored by the browser.
+- **Prefix Required:** HTML string values must explicitly include double dashes (e.g., `"--header"`).
