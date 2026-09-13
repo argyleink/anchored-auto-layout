@@ -9,7 +9,12 @@ const specMarkdown = readFileSync(specPath, "utf-8");
 const specHtml = marked.parse(specMarkdown, { async: false }) as string;
 ---
 
-<Layout title="Docs" description="Full API reference for Anchored Auto Layout.">
+<Layout
+  title="Docs"
+  description="Full API reference for Anchored Auto Layout."
+  bodyHeightDesktop="3900px"
+  bodyHeightMobile="8150px"
+>
   <section class="wrap docs">
     <Fragment set:html={specHtml} />
   </section>

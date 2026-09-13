@@ -4,11 +4,23 @@ import "../styles/global.css";
 interface Props {
   title: string;
   description?: string;
+  // The macro layout (header/main/footer) is chained through the library:
+  // main's height is naturally content-driven (position:absolute doesn't
+  // change how a box's OWN auto-height is computed from ITS OWN children —
+  // only <body> is affected, since ALL of its children become abspos,
+  // leaving nothing to drive its own auto height). <body> needs an
+  // explicit min-height so the page has anywhere to scroll — content-
+  // dependent, so each page passes its own real, measured value (desktop
+  // vs. the <720px breakpoint, where content stacks taller).
+  bodyHeightDesktop?: string;
+  bodyHeightMobile?: string;
 }
 
 const {
   title,
   description = "The zero-JS constraint layout engine for the modern web.",
+  bodyHeightDesktop = "100vh",
+  bodyHeightMobile = "100vh",
 } = Astro.props;
 
 const currentPath = new URL(Astro.request.url).pathname;
@@ -24,10 +36,23 @@ const currentPath = new URL(Astro.request.url).pathname;
     <link rel="stylesheet" href="/anchored-auto-layout.css" />
     <title>{title} · Anchored Auto Layout ⚓️</title>
   </head>
-  <body>
-    <header class="site-nav">
+  <!--
+    The macro layout is the library: body is a data-⚓️-root, header is
+    pinned to its top+full-width, main is anchored data-⚓️-below header
+    (also pinned full-width), and footer is anchored data-⚓️-below main.
+    Known, disclosed trade-off: header used to be position:sticky (stays
+    visible while scrolling). Anchor positioning's pin-* is a one-time
+    absolute placement, not scroll-tracking — a fundamentally different CSS
+    feature — so the header no longer sticks. Chaining it through the
+    library cost that behavior; flagging it rather than silently dropping it.
+  -->
+  <body
+    data-⚓️-root
+    style={`--body-h-desktop:${bodyHeightDesktop};--body-h-mobile:${bodyHeightMobile};`}
+  >
+    <header class="site-nav" data-⚓️-name="--header" data-⚓️-pin-top data-⚓️-pin-x>
       <!--
-        The nav bar's own macro layout is the library: .wrap is a
+        The nav bar's own macro layout is the library too: .wrap is a
         data-⚓️-root (a positioned containing block), the wordmark stays in
         normal flow (it's what actually gives the header its height), and
         <nav> is pinned to the root's trailing edge and full block-axis
@@ -49,11 +74,11 @@ const currentPath = new URL(Astro.request.url).pathname;
       </div>
     </header>
 
-    <main>
+    <main data-⚓️-to="--header" data-⚓️-name="--main" data-⚓️-below data-⚓️-pin-x>
       <slot />
     </main>
 
-    <footer class="site-footer">
+    <footer class="site-footer" data-⚓️-to="--main" data-⚓️-below data-⚓️-pin-x>
       <div class="wrap">
         v1.0.0 · zero-JS, HTML-first, powered by CSS Anchor Positioning
       </div>

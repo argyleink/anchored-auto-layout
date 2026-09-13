@@ -99,13 +99,29 @@
 }
 
 @layer components {
+  /* Was position: sticky. Now data-⚓️-pin-top/pin-x (see Layout.astro) — a
+     one-time absolute placement, not scroll-tracking, so it no longer
+     stays visible on scroll. z-index kept for when it's in view. */
   .site-nav {
-    position: sticky;
-    top: 0;
     z-index: 10;
     background: color-mix(in oklab, var(--paper) 92%, transparent);
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--line);
+  }
+
+  /* body's own auto height would collapse to ~0 once header/main/footer are
+     all data-⚓️-* positioned (removed from flow) — min-height is the one
+     truly necessary explicit height (see Layout.astro props), content-
+     dependent per page, with a 720px-breakpoint mobile variant matching
+     the same breakpoint used elsewhere on the site. */
+  body[data-⚓️-root] {
+    min-height: var(--body-h-desktop, 100vh);
+  }
+
+  @media (max-width: 720px) {
+    body[data-⚓️-root] {
+      min-height: var(--body-h-mobile, 100vh);
+    }
   }
 
   .site-nav .wrap {
