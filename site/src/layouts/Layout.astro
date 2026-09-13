@@ -1,0 +1,52 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = "The zero-JS constraint layout engine for the modern web.",
+} = Astro.props;
+
+const currentPath = new URL(Astro.request.url).pathname;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚓️</text></svg>" />
+    <link rel="stylesheet" href="/anchored-auto-layout.css" />
+    <title>{title} · Anchored Auto Layout ⚓️</title>
+  </head>
+  <body>
+    <header class="site-nav">
+      <div class="wrap">
+        <a class="wordmark" href="/">
+          <span aria-hidden="true">⚓️</span>
+          <span>Anchored Auto Layout</span>
+        </a>
+        <nav>
+          <a href="/" aria-current={currentPath === "/" ? "page" : undefined}>Home</a>
+          <a href="/docs" aria-current={currentPath === "/docs" ? "page" : undefined}>Docs</a>
+          <a href="/playground" aria-current={currentPath === "/playground" ? "page" : undefined}>Playground</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        v1.0.0 · zero-JS, HTML-first, powered by CSS Anchor Positioning
+      </div>
+    </footer>
+  </body>
+</html>

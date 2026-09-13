@@ -1,0 +1,229 @@
+@layer reset, tokens, base, layout, components;
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  img, svg { display: block; max-width: 100%; }
+}
+
+@layer tokens {
+  :root {
+    --ink: #0a0a0a;
+    --ink-soft: #55585f;
+    --ink-faint: #9a9ea6;
+    --paper: #ffffff;
+    --paper-dim: #fafafa;
+    --line: #e7e7ea;
+    --accent: #1e40af;
+    --accent-soft: #eef2ff;
+
+    --font-sans: -apple-system, "Inter", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-12: 3rem;
+    --space-16: 4rem;
+    --space-24: 6rem;
+    --space-32: 8rem;
+
+    --content-width: 72rem;
+    --radius: 10px;
+  }
+}
+
+@layer base {
+  html, body {
+    height: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    color: var(--ink);
+    background: var(--paper);
+    line-height: 1.5;
+    font-size: 16px;
+  }
+
+  h1, h2, h3 {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  p {
+    color: var(--ink-soft);
+  }
+
+  a {
+    color: inherit;
+  }
+
+  code, pre {
+    font-family: var(--font-mono);
+  }
+
+  code {
+    background: var(--paper-dim);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 0.1em 0.4em;
+    font-size: 0.85em;
+  }
+}
+
+@layer layout {
+  .wrap {
+    max-width: var(--content-width);
+    margin-inline: auto;
+    padding-inline: var(--space-6);
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+  }
+
+  section {
+    padding-block: var(--space-24);
+  }
+
+  section + section {
+    border-top: 1px solid var(--line);
+  }
+}
+
+@layer components {
+  .site-nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: color-mix(in oklab, var(--paper) 92%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .site-nav .wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: var(--space-4);
+  }
+
+  .site-nav .wordmark {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: 600;
+    font-size: 1rem;
+    text-decoration: none;
+  }
+
+  .site-nav nav {
+    display: flex;
+    gap: var(--space-8);
+  }
+
+  .site-nav nav a {
+    text-decoration: none;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+  }
+
+  .site-nav nav a:hover,
+  .site-nav nav a[aria-current="page"] {
+    color: var(--ink);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-6);
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+    border: 1px solid var(--line);
+  }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: var(--space-8);
+  }
+
+  .column {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: var(--space-6);
+    background: var(--paper-dim);
+  }
+
+  .column h3 {
+    font-size: 1rem;
+    margin-bottom: var(--space-2);
+  }
+
+  .column p {
+    font-size: 0.92rem;
+  }
+
+  .eyebrow {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  table.api {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+
+  table.api th,
+  table.api td {
+    text-align: left;
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+
+  table.api th {
+    color: var(--ink-faint);
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+  }
+
+  table.api td:first-child {
+    white-space: nowrap;
+    color: var(--ink-soft);
+  }
+
+  .site-footer {
+    border-top: 1px solid var(--line);
+    padding-block: var(--space-12);
+    color: var(--ink-faint);
+    font-size: 0.85rem;
+  }
+}

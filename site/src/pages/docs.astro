@@ -1,0 +1,76 @@
+---
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { marked } from "marked";
+import Layout from "../layouts/Layout.astro";
+
+const specPath = path.resolve(process.cwd(), "..", "SPEC.md");
+const specMarkdown = readFileSync(specPath, "utf-8");
+const specHtml = marked.parse(specMarkdown, { async: false }) as string;
+---
+
+<Layout title="Docs" description="Full API reference for Anchored Auto Layout.">
+  <section class="wrap docs">
+    <Fragment set:html={specHtml} />
+  </section>
+</Layout>
+
+<style>
+  .docs {
+    max-width: 52rem;
+  }
+
+  .docs :global(h1) {
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    margin-bottom: var(--space-4);
+  }
+
+  .docs :global(h2) {
+    font-size: 1.4rem;
+    margin-top: var(--space-16);
+    margin-bottom: var(--space-4);
+  }
+
+  .docs :global(ul) {
+    padding-left: 1.25em;
+    color: var(--ink-soft);
+  }
+
+  .docs :global(li) {
+    margin-bottom: var(--space-2);
+  }
+
+  .docs :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    margin-block: var(--space-6);
+  }
+
+  .docs :global(th),
+  .docs :global(td) {
+    text-align: left;
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+
+  .docs :global(th) {
+    color: var(--ink-faint);
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+  }
+
+  .docs :global(td:first-child) {
+    white-space: nowrap;
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+  }
+
+  .docs :global(p) {
+    margin-bottom: var(--space-4);
+  }
+</style>

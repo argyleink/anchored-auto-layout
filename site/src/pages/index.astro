@@ -1,0 +1,174 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Home">
+  <section class="hero wrap">
+    <p class="eyebrow">Zero-JS constraint layout</p>
+    <h1>Anchored Auto Layout</h1>
+    <p class="lede">
+      A declarative, Auto&nbsp;Layout&#8209;inspired CSS utility library powered by the
+      CSS Anchor Positioning API. Bind elements to one another across completely
+      different DOM trees &mdash; no ResizeObservers, no z&#8209;index wars, no portals.
+    </p>
+    <div class="cta">
+      <a class="btn btn-primary" href="/playground">Try the playground</a>
+      <a class="btn btn-ghost" href="/docs">Read the docs</a>
+    </div>
+
+    <div class="hero-demo">
+      <button
+        class="btn btn-ghost demo-trigger"
+        data-⚓️-name="--hero-trigger"
+        popovertarget="hero-tooltip"
+        type="button"
+      >
+        Click this button
+      </button>
+      <div
+        id="hero-tooltip"
+        popover="hint"
+        class="demo-tooltip"
+        data-⚓️-to="--hero-trigger"
+        data-⚓️-below
+        data-⚓️-align-leading
+        data-⚓️-try="flip-all"
+        data-⚓️-transition="morph"
+        data-⚓️-morph-from
+      >
+        <code>data-⚓️-below data-⚓️-try="flip-all"</code>
+        <p>This tooltip is real CSS, anchored to the button above.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <p class="eyebrow">Inspirations</p>
+    <div class="columns">
+      <div class="column">
+        <h3>iOS Auto Layout</h3>
+        <p>
+          The philosophy of defining layout through relationships
+          (&ldquo;View A's leading edge equals View B's trailing edge&rdquo;)
+          rather than nested document flow.
+        </p>
+      </div>
+      <div class="column">
+        <h3>Tailwind CSS</h3>
+        <p>
+          The ergonomic, HTML-first developer experience of keeping styling
+          logic co-located with markup.
+        </p>
+      </div>
+      <div class="column">
+        <h3>Logical Properties</h3>
+        <p>
+          Natively embracing <code>start</code> and <code>end</code> to make
+          every layout automatically RTL and i18n-friendly.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <p class="eyebrow">Why you need this</p>
+    <div class="columns">
+      <div class="column">
+        <h3>The end of z-index wars</h3>
+        <p>
+          Combine it with the native <code>popover</code> attribute to hoist
+          elements to the browser's Top Layer &mdash; physically above the
+          DOM, geometrically tethered to its trigger.
+        </p>
+      </div>
+      <div class="column">
+        <h3>Zero-JavaScript math</h3>
+        <p>
+          Need a sidebar exactly 50% of the viewport minus 32px? Use the
+          built-in multiplier and offset variables in your HTML.
+          <code>calc()</code> handles the rest at 60fps.
+        </p>
+      </div>
+      <div class="column">
+        <h3>Automated collision resolution</h3>
+        <p>
+          Add <code>data-⚓️-try="flip-y"</code> and the browser's native
+          engine flips the element automatically when it hits the viewport edge.
+        </p>
+      </div>
+      <div class="column">
+        <h3>Visual grouping via emoji</h3>
+        <p>
+          The <code>⚓️</code> namespace instantly separates structural
+          constraint attributes from styling classes like Tailwind.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <p class="eyebrow">Gotchas &amp; limitations</p>
+    <div class="column" style="max-width: 40rem;">
+      <h3>Extrinsic vs. intrinsic sizing</h3>
+      <p>
+        This library pulls elements out of normal document flow
+        (<code>position: absolute</code>). Elements won't push siblings down
+        when their text wraps &mdash; design components to handle internal
+        overflow (<code>overflow-y: auto</code>) if they hold dynamic content.
+      </p>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .hero {
+    padding-block: var(--space-24) var(--space-16);
+  }
+
+  .hero h1 {
+    font-size: clamp(2.5rem, 5vw, 4.25rem);
+    margin-block: var(--space-4);
+  }
+
+  .lede {
+    max-width: 40rem;
+    font-size: 1.15rem;
+  }
+
+  .cta {
+    display: flex;
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+  }
+
+  .hero-demo {
+    margin-top: var(--space-24);
+    padding-top: var(--space-16);
+  }
+
+  .demo-trigger {
+    cursor: pointer;
+    font: inherit;
+  }
+
+  .demo-tooltip {
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+    box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.18);
+    padding: var(--space-4);
+    width: 18rem;
+  }
+
+  .demo-tooltip code {
+    display: inline-block;
+    margin-bottom: var(--space-2);
+    font-size: 0.72rem;
+  }
+
+  .demo-tooltip p {
+    font-size: 0.88rem;
+    margin: 0;
+  }
+</style>
