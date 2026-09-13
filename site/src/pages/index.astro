@@ -11,9 +11,19 @@ import Layout from "../layouts/Layout.astro";
       CSS Anchor Positioning API. Bind elements to one another across completely
       different DOM trees &mdash; no ResizeObservers, no z&#8209;index wars, no portals.
     </p>
-    <div class="cta">
-      <a class="btn btn-primary" href="/playground">Try the playground</a>
-      <a class="btn btn-ghost" href="/docs">Read the docs</a>
+    <!-- Another high-level container using the library: "Read the docs"
+         is data-⚓️-after "Try the playground", not a flex row. -->
+    <div class="cta" data-⚓️-root>
+      <a class="btn btn-primary" href="/playground" data-⚓️-name="--cta-primary">Try the playground</a>
+      <a
+        class="btn btn-ghost"
+        href="/docs"
+        data-⚓️-to="--cta-primary"
+        data-⚓️-after
+        data-⚓️-align-top
+      >
+        Read the docs
+      </a>
     </div>
 
     <div class="hero-demo">
@@ -184,9 +194,11 @@ import Layout from "../layouts/Layout.astro";
   }
 
   .cta {
-    display: flex;
-    gap: var(--space-4);
     margin-top: var(--space-8);
+  }
+
+  .cta [data-⚓️-after] {
+    margin-inline-start: var(--space-4);
   }
 
   .hero-demo {

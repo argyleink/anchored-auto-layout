@@ -146,7 +146,11 @@
       Toggle panel
     </button>
 
-    <div id="playground-panel" popover="auto" class="panel" {...panelAttrs}>
+    <!-- popover="manual", not "auto": an auto popover light-dismisses on any
+         outside interaction, and every control here lives outside the panel
+         by design — so changing a radio/checkbox while the panel was open
+         closed it instantly, before the new attributes ever rendered. -->
+    <div id="playground-panel" popover="manual" class="panel" {...panelAttrs}>
       <p>Anchored panel</p>
       <p class="hint">Reopen the panel after changing a control to see it re-render.</p>
     </div>

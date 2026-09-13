@@ -26,12 +26,22 @@ const currentPath = new URL(Astro.request.url).pathname;
   </head>
   <body>
     <header class="site-nav">
-      <div class="wrap">
+      <!--
+        The nav bar's own macro layout is the library: .wrap is a
+        data-⚓️-root (a positioned containing block), the wordmark stays in
+        normal flow (it's what actually gives the header its height), and
+        <nav> is pinned to the root's trailing edge and full block-axis
+        height with data-⚓️-pin-trailing/data-⚓️-pin-y — no anchor-name
+        needed, pin-* is relative to the containing block itself. The 3 nav
+        links inside stay a plain flex row; that's a trivial sibling-list
+        detail, not a spatial relationship worth anchoring.
+      -->
+      <div class="wrap" data-⚓️-root>
         <a class="wordmark" href="/">
           <span aria-hidden="true">⚓️</span>
           <span>Anchored Auto Layout</span>
         </a>
-        <nav>
+        <nav data-⚓️-pin-trailing data-⚓️-pin-y>
           <a href="/" aria-current={currentPath === "/" ? "page" : undefined}>Home</a>
           <a href="/docs" aria-current={currentPath === "/docs" ? "page" : undefined}>Docs</a>
           <a href="/playground" aria-current={currentPath === "/playground" ? "page" : undefined}>Playground</a>

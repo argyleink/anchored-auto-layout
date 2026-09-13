@@ -109,14 +109,14 @@
   }
 
   .site-nav .wrap {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
     padding-block: var(--space-4);
   }
 
   .site-nav .wordmark {
-    display: flex;
+    /* inline-flex, not flex: .wrap is no longer itself a flex container
+       (that was what used to shrink this to content width as a flex item),
+       so a block-level flex would stretch to fill the whole header row. */
+    display: inline-flex;
     align-items: center;
     gap: var(--space-2);
     font-weight: 600;
@@ -126,6 +126,7 @@
 
   .site-nav nav {
     display: flex;
+    align-items: center;
     gap: var(--space-8);
   }
 
@@ -138,6 +139,17 @@
   .site-nav nav a:hover,
   .site-nav nav a[aria-current="page"] {
     color: var(--ink);
+  }
+
+  /* data-⚓️-pin-trailing takes nav out of flow, so — unlike the old flex
+     row, where nav and the wordmark were siblings that could squeeze each
+     other — the wordmark no longer yields it any space automatically.
+     Reserve room for it explicitly so long wordmark text wraps instead of
+     running underneath the pinned nav links. */
+  @media (max-width: 720px) {
+    .site-nav .wordmark {
+      max-width: calc(100% - 13rem);
+    }
   }
 
   .btn {
