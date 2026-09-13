@@ -1,42 +1,50 @@
 <script>
-  let position = $state("below");
-  // The align axis has to be perpendicular to the position axis, or the two
-  // attributes fight over the same inset property (e.g. "below" + "align-top"
-  // both want inset-block-start). Tracked as two independent, always-valid
-  // states (rather than one shared value reset by an effect) so panelAttrs
-  // can never read a stale, colliding combination mid-render.
-  let alignInline = $state("leading");
-  let alignBlock = $state("top");
-  let sizing = $state("none");
-  // Defaults to "none", not "flip-all": with the default "below" position,
-  // the trigger sits low enough on the page (below all the controls) that
-  // it commonly overflows a normal-height viewport, which triggers the
-  // documented flip+translate browser gap (SPEC.md) right out of the box —
-  // a first-time visitor would see the panel snap to (0,0) before touching
-  // anything, looking like the whole library is broken. "None" guarantees
-  // the default state always demonstrates correct, working behavior.
-  let tryFallback = $state("none");
-  let visibility = $state("visible");
-  let morph = $state(true);
-
-  const positions = ["below", "above", "before", "after"];
-  const blockPositions = new Set(["below", "above"]);
-  let aligns = $derived(
-    blockPositions.has(position) ? ["leading", "trailing"] : ["top", "bottom"]
-  );
-  let align = $derived(blockPositions.has(position) ? alignInline : alignBlock);
-
-  const sizings = [
+  // Each axis (block/inline) gets ONE mutually-exclusive control, matching
+  // how the CSS actually works — every option below maps to a single real
+  // inset/alignment attribute on that axis, so there's no same-axis
+  // collision to guard against by construction (unlike position/align being
+  // split into two separate fieldsets, which needed its own reconciliation
+  // logic before).
+  const blockAxisOptions = [
     { value: "none", label: "None" },
-    { value: "width", label: "Sync width" },
-    { value: "height", label: "Sync height" },
+    { value: "below", label: "below (outside)", attr: "data-⚓️-below" },
+    { value: "above", label: "above (outside)", attr: "data-⚓️-above" },
+    { value: "align-top", label: "align-top (inside)", attr: "data-⚓️-align-top" },
+    { value: "align-bottom", label: "align-bottom (inside)", attr: "data-⚓️-align-bottom" },
+    { value: "stretch-y", label: "stretch-y", attr: "data-⚓️-stretch-y" },
+    { value: "center-y", label: "align-y=center", attr: "data-⚓️-align-y", attrValue: "center" },
   ];
+
+  const inlineAxisOptions = [
+    { value: "none", label: "None" },
+    { value: "after", label: "after (outside)", attr: "data-⚓️-after" },
+    { value: "before", label: "before (outside)", attr: "data-⚓️-before" },
+    { value: "align-leading", label: "align-leading (inside)", attr: "data-⚓️-align-leading" },
+    { value: "align-trailing", label: "align-trailing (inside)", attr: "data-⚓️-align-trailing" },
+    { value: "stretch-x", label: "stretch-x", attr: "data-⚓️-stretch-x" },
+    { value: "center-x", label: "align-x=center", attr: "data-⚓️-align-x", attrValue: "center" },
+  ];
+
+  const alignSelfOptions = [
+    { value: "none", label: "None" },
+    { value: "center", label: "center" },
+    { value: "start", label: "start" },
+    { value: "end", label: "end" },
+  ];
+
   const tryFallbacks = [
     { value: "none", label: "None" },
     { value: "flip-x", label: "flip-x" },
     { value: "flip-y", label: "flip-y" },
     { value: "flip-all", label: "flip-all" },
   ];
+
+  const tryOrders = [
+    { value: "none", label: "None" },
+    { value: "most-x", label: "most-x" },
+    { value: "most-y", label: "most-y" },
+  ];
+
   const visibilities = [
     "always",
     "valid",
@@ -47,65 +55,146 @@
     "all",
   ];
 
-  let panelAttrs = $derived({
-    "data-⚓️-to": "--playground-trigger",
-    ["data-⚓️-" + position]: "",
-    ["data-⚓️-align-" + align]: "",
-    "data-⚓️-sync-width": sizing === "width" ? "" : undefined,
-    "data-⚓️-sync-height": sizing === "height" ? "" : undefined,
-    "data-⚓️-try": tryFallback === "none" ? undefined : tryFallback,
-    "data-⚓️-visibility": visibility,
-    "data-⚓️-transition": morph ? "morph" : undefined,
-    "data-⚓️-morph-from": morph ? "" : undefined,
+  let blockAxis = $state("below");
+  let inlineAxis = $state("align-leading");
+  // align-self (margin-based) only means anything paired with stretch-x —
+  // it's the "content alignment within the stretched span" knob from
+  // SPEC.md's Position Area & Alignment section.
+  let alignSelf = $state("none");
+  let syncWidth = $state(false);
+  let syncWidthMult = $state(1);
+  let syncWidthOffset = $state(0);
+  let syncHeight = $state(false);
+  let syncHeightMult = $state(1);
+  let syncHeightOffset = $state(0);
+  let centerAll = $state(false);
+  // Defaults to "none", not "flip-all": with a "below" default, the trigger
+  // sits low enough on the page that it commonly overflows a normal-height
+  // viewport, which triggers the documented flip+translate browser gap
+  // (SPEC.md) right out of the box — a first-time visitor would see the
+  // panel snap to (0,0) before touching anything. "None" guarantees the
+  // default state always demonstrates correct, working behavior.
+  let tryFallback = $state("none");
+  let tryOrder = $state("none");
+  let visibility = $state("visible");
+  let morph = $state(true);
+
+  function findOption(options, value) {
+    return options.find((o) => o.value === value);
+  }
+
+  let panelAttrs = $derived.by(() => {
+    const block = findOption(blockAxisOptions, blockAxis);
+    const inline = findOption(inlineAxisOptions, inlineAxis);
+    const attrs = {
+      "data-⚓️-to": "--playground-trigger",
+      "data-⚓️-visibility": visibility,
+      "data-⚓️-transition": morph ? "morph" : undefined,
+      "data-⚓️-morph-from": morph ? "" : undefined,
+      "data-⚓️-sync-width": syncWidth ? "" : undefined,
+      "data-⚓️-sync-height": syncHeight ? "" : undefined,
+      "data-⚓️-try": tryFallback === "none" ? undefined : tryFallback,
+      "data-⚓️-try-order": tryOrder === "none" ? undefined : tryOrder,
+      "data-⚓️-center-all": centerAll ? "" : undefined,
+    };
+    if (block?.attr) attrs[block.attr] = block.attrValue ?? "";
+    if (inline?.attr) attrs[inline.attr] = inline.attrValue ?? "";
+    if (inlineAxis === "stretch-x" && alignSelf !== "none") {
+      attrs["data-⚓️-align-self"] = alignSelf;
+    }
+    return attrs;
   });
 
-  let snippet = $derived(
-    Object.entries(panelAttrs)
-      .filter(([, v]) => v !== undefined)
-      .map(([k, v]) => (v === "" ? k : `${k}="${v}"`))
-      .join(" ")
+  let panelStyle = $derived(
+    `--⚓️-mult-x:${syncWidthMult};--⚓️-offset-x:${syncWidthOffset}px;` +
+      `--⚓️-mult-y:${syncHeightMult};--⚓️-offset-y:${syncHeightOffset}px;`
   );
+
+  // Tokenized (not a plain string) so the markup can syntax-highlight it —
+  // one {type, text} per token, rendered as <span class="tok-{type}">.
+  let snippetLines = $derived.by(() => {
+    const lines = [{ tokens: [{ t: "punct", v: "<div" }] }];
+    for (const [key, value] of Object.entries(panelAttrs)) {
+      if (value === undefined) continue;
+      const tokens = [{ t: "attr", v: key }];
+      if (value !== "") {
+        tokens.push({ t: "punct", v: "=" }, { t: "string", v: `"${value}"` });
+      }
+      lines.push({ tokens, indent: true });
+    }
+    lines.push({ tokens: [{ t: "punct", v: ">" }] });
+    return lines;
+  });
 </script>
 
 <div class="playground">
   <div class="controls">
     <fieldset>
-      <legend>Outside edge</legend>
-      {#each positions as p}
+      <legend>Block axis</legend>
+      {#each blockAxisOptions as o}
         <label>
-          <input type="radio" name="position" value={p} bind:group={position} />
-          {p}
+          <input type="radio" name="block-axis" value={o.value} bind:group={blockAxis} />
+          {o.label}
         </label>
       {/each}
     </fieldset>
 
     <fieldset>
-      <legend>Inside alignment</legend>
-      {#each aligns as a}
+      <legend>Inline axis</legend>
+      {#each inlineAxisOptions as o}
         <label>
-          <input
-            type="radio"
-            name="align"
-            value={a}
-            checked={align === a}
-            onchange={() => {
-              if (blockPositions.has(position)) alignInline = a;
-              else alignBlock = a;
-            }}
-          />
-          {a}
+          <input type="radio" name="inline-axis" value={o.value} bind:group={inlineAxis} />
+          {o.label}
         </label>
       {/each}
     </fieldset>
+
+    {#if inlineAxis === "stretch-x"}
+      <fieldset>
+        <legend>Align-self (within stretch-x)</legend>
+        {#each alignSelfOptions as o}
+          <label>
+            <input type="radio" name="align-self" value={o.value} bind:group={alignSelf} />
+            {o.label}
+          </label>
+        {/each}
+      </fieldset>
+    {/if}
 
     <fieldset>
       <legend>Sizing sync</legend>
-      {#each sizings as s}
-        <label>
-          <input type="radio" name="sizing" value={s.value} bind:group={sizing} />
-          {s.label}
-        </label>
-      {/each}
+      <label>
+        <input type="checkbox" bind:checked={syncWidth} />
+        Sync width
+      </label>
+      {#if syncWidth}
+        <div class="sub-controls">
+          <label class="numeric">
+            mult-x
+            <input type="number" step="0.1" bind:value={syncWidthMult} />
+          </label>
+          <label class="numeric">
+            offset-x (px)
+            <input type="number" step="4" bind:value={syncWidthOffset} />
+          </label>
+        </div>
+      {/if}
+      <label>
+        <input type="checkbox" bind:checked={syncHeight} />
+        Sync height
+      </label>
+      {#if syncHeight}
+        <div class="sub-controls">
+          <label class="numeric">
+            mult-y
+            <input type="number" step="0.1" bind:value={syncHeightMult} />
+          </label>
+          <label class="numeric">
+            offset-y (px)
+            <input type="number" step="4" bind:value={syncHeightOffset} />
+          </label>
+        </div>
+      {/if}
     </fieldset>
 
     <fieldset>
@@ -113,6 +202,16 @@
       {#each tryFallbacks as t}
         <label>
           <input type="radio" name="try" value={t.value} bind:group={tryFallback} />
+          {t.label}
+        </label>
+      {/each}
+    </fieldset>
+
+    <fieldset>
+      <legend>Try-order</legend>
+      {#each tryOrders as t}
+        <label>
+          <input type="radio" name="try-order" value={t.value} bind:group={tryOrder} />
           {t.label}
         </label>
       {/each}
@@ -128,6 +227,14 @@
     </fieldset>
 
     <fieldset>
+      <legend>Center-all (overrides both axes)</legend>
+      <label>
+        <input type="checkbox" bind:checked={centerAll} />
+        data-⚓️-center-all
+      </label>
+    </fieldset>
+
+    <fieldset>
       <legend>Entry morph (AIM)</legend>
       <label>
         <input type="checkbox" bind:checked={morph} />
@@ -135,6 +242,14 @@
       </label>
     </fieldset>
   </div>
+
+  <p class="scope-note">
+    Parent pins (<code>data-⚓️-pin-*</code>) and anchor scoping
+    (<code>data-⚓️-scope-name</code>) aren't in this playground — they're a
+    different relationship (parent-relative, not anchor-relative) and are
+    already covered live in <code>tests/02-parent-pins.html</code> and
+    <code>tests/03-anchor-scoping.html</code>.
+  </p>
 
   <div class="stage">
     <button
@@ -150,13 +265,20 @@
          outside interaction, and every control here lives outside the panel
          by design — so changing a radio/checkbox while the panel was open
          closed it instantly, before the new attributes ever rendered. -->
-    <div id="playground-panel" popover="manual" class="panel" {...panelAttrs}>
+    <div
+      id="playground-panel"
+      popover="manual"
+      class="panel"
+      style={panelStyle}
+      {...panelAttrs}
+    >
       <p>Anchored panel</p>
       <p class="hint">Reopen the panel after changing a control to see it re-render.</p>
     </div>
   </div>
 
-  <pre class="snippet"><code>&lt;div {snippet}&gt;</code></pre>
+  <pre class="snippet"><code>{#each snippetLines as line, i}{#if line.indent}  {/if}{#each line.tokens as tok}<span class="tok-{tok.t}">{tok.v}</span>{/each}{#if i < snippetLines.length - 1}
+{/if}{/each}</code></pre>
 </div>
 
 <style>
@@ -193,12 +315,41 @@
     padding-block: var(--space-1);
   }
 
+  .sub-controls {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-inline-start: var(--space-6);
+    margin-bottom: var(--space-2);
+  }
+
+  label.numeric {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+  }
+
+  label.numeric input {
+    width: 4.5rem;
+    font: inherit;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 0.15rem 0.4rem;
+  }
+
   select {
     width: 100%;
     padding: var(--space-2);
     border-radius: 6px;
     border: 1px solid var(--line);
     font: inherit;
+  }
+
+  .scope-note {
+    font-size: 0.82rem;
+    color: var(--ink-faint);
+    max-width: 42rem;
   }
 
   .stage {
@@ -228,7 +379,15 @@
     background: var(--paper);
     box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.18);
     padding: var(--space-4) var(--space-6);
-    width: 14rem;
+    /* min/max-width, not width: an explicit width would silently win over
+       stretch-x/sync-width's computed width (the same over-constrained
+       trade-off SPEC.md documents for the library itself) — min/max just
+       clamp whatever width the active attributes actually compute. Kept
+       deliberately narrow (the trigger button is ~140px) so the min-width
+       floor doesn't itself mask a real stretch-x/sync-width result. */
+    min-width: 5rem;
+    max-width: 20rem;
+    box-sizing: border-box;
   }
 
   .panel .hint {
@@ -244,5 +403,36 @@
     border-radius: var(--radius);
     overflow-x: auto;
     font-size: 0.8rem;
+    line-height: 1.6;
+    white-space: pre;
+  }
+
+  /* global.css styles bare <code> as an inline "chip" (background, border,
+     padding, radius) for prose. This <code> wraps multi-line content, and
+     an inline element's background/border render per line-fragment when it
+     wraps — without this reset, every attribute line got its own pale
+     rounded chip behind it instead of one clean block. */
+  .snippet code {
+    background: none;
+    border: none;
+    padding: 0;
+    border-radius: 0;
+    font-size: inherit;
+  }
+
+  /* Minimal hand-rolled highlighting tuned to this exact snippet's grammar
+     (tag punctuation / data-⚓️-* attribute names / quoted values) — not a
+     generic highlighter dependency, since nothing else on the site needs
+     one and a generic tokenizer wouldn't know to treat data-⚓️-* as a unit. */
+  .tok-punct {
+    color: var(--ink-faint);
+  }
+
+  .tok-attr {
+    color: #7dd3fc;
+  }
+
+  .tok-string {
+    color: #fbbf7a;
   }
 </style>
