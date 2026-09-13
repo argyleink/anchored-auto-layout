@@ -17,6 +17,7 @@ import Layout from "../layouts/Layout.astro";
     </div>
 
     <div class="hero-demo">
+      <p>This isn't a mockup — click it</p>
       <button
         class="btn btn-ghost demo-trigger"
         data-⚓️-name="--hero-trigger"
@@ -142,8 +143,15 @@ import Layout from "../layouts/Layout.astro";
   }
 
   .hero-demo {
-    margin-top: var(--space-24);
-    padding-top: var(--space-16);
+    margin-top: var(--space-12);
+  }
+
+  .hero-demo p {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+    margin-bottom: var(--space-3);
   }
 
   .demo-trigger {
