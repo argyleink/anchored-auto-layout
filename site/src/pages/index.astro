@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import LayoutSwitcher from "../components/LayoutSwitcher.svelte";
+import PowerExamples from "../components/PowerExamples.svelte";
 ---
 
 <Layout title="Home" bodyHeightDesktop="2850px" bodyHeightMobile="5250px">
@@ -194,6 +195,16 @@ import LayoutSwitcher from "../components/LayoutSwitcher.svelte";
         </p>
       </div>
     </div>
+  </section>
+
+  <section class="wrap">
+    <p class="eyebrow">What this actually enables</p>
+    <h2>Not "possible with CSS." Actually good with it.</h2>
+    <p class="lede">
+      Five real UI patterns, two lifted straight from iOS Auto Layout &mdash;
+      every one of them anchor-positioned, live, right here.
+    </p>
+    <PowerExamples client:load />
   </section>
 
   <section class="wrap">
