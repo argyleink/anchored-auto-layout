@@ -148,12 +148,61 @@
     }
     panelEl.hidePopover();
   }
+
+  // Below 720px (the site's standing mobile breakpoint) the two-column
+  // layout can't fit, so the controls move into a real popover — a bottom
+  // sheet, opened by a floating trigger. [popover] is display:none until
+  // shown, so it can't just be the same always-visible right column with a
+  // media query: the popover attribute itself has to come and go with the
+  // breakpoint, or it'd force the desktop column to render as a closed
+  // (invisible) sheet too.
+  let isMobile = $state(false);
+
+  $effect(() => {
+    const mq = matchMedia("(max-width: 720px)");
+    const sync = () => {
+      // hide first, while the OLD mode's semantics (and hide behavior)
+      // still apply, so a mobile-open sheet doesn't get stranded in the
+      // top layer the instant it stops being a popover.
+      if (controlsEl?.matches?.(":popover-open")) controlsEl.hidePopover();
+      isMobile = mq.matches;
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  });
+
+  // The library gives every [data-⚓️-to] target `container-type: anchored`
+  // (see anchored-auto-layout.css section 1) so its own descendants can
+  // container-query against its fallback state — but that also makes it a
+  // containing block for position:fixed, same as any other non-normal
+  // container-type value. <main> is itself a target (data-⚓️-to="--header"),
+  // so a plain position:fixed button anywhere in a page's content is
+  // contained within <main>'s own box, not the true viewport. Confirmed
+  // live: the "Controls" FAB rendered ~180px below the visible viewport on
+  // a 800px-tall screen, exactly matching <main>'s own (shorter) rendered
+  // height. Portaling it to a real body-level sibling of <main> is the
+  // fix — same technique any modal/tooltip library uses to escape a
+  // parent's stacking/containment context, just needed here for a
+  // structural CSS reason instead of a z-index one.
+  let controlsTriggerEl;
+  $effect(() => {
+    if (!controlsTriggerEl) return;
+    document.body.appendChild(controlsTriggerEl);
+    return () => controlsTriggerEl.remove();
+  });
 </script>
 
 <svelte:document onpointerdown={handleDocumentPointerDown} />
 
 <div class="playground">
-  <div class="controls" bind:this={controlsEl}>
+  <div
+    id="playground-controls-sheet"
+    class="controls"
+    class:sheet={isMobile}
+    bind:this={controlsEl}
+    popover={isMobile ? "manual" : undefined}
+  >
     <fieldset>
       <legend>Block axis</legend>
       {#each blockAxisOptions as o}
@@ -266,17 +315,27 @@
         Morph in from trigger
       </label>
     </fieldset>
+
+    <p class="scope-note">
+      Parent pins (<code>data-⚓️-pin-*</code>) and anchor scoping
+      (<code>data-⚓️-scope-name</code>) aren't in this playground — they're a
+      different relationship (parent-relative, not anchor-relative) and are
+      already covered live in <code>tests/02-parent-pins.html</code> and
+      <code>tests/03-anchor-scoping.html</code>.
+    </p>
   </div>
 
-  <p class="scope-note">
-    Parent pins (<code>data-⚓️-pin-*</code>) and anchor scoping
-    (<code>data-⚓️-scope-name</code>) aren't in this playground — they're a
-    different relationship (parent-relative, not anchor-relative) and are
-    already covered live in <code>tests/02-parent-pins.html</code> and
-    <code>tests/03-anchor-scoping.html</code>.
-  </p>
+  <button
+    class="controls-trigger"
+    type="button"
+    popovertarget="playground-controls-sheet"
+    bind:this={controlsTriggerEl}
+  >
+    Controls
+  </button>
 
-  <div class="stage">
+  <div class="demo-column">
+    <div class="stage">
     <button
       class="trigger"
       type="button"
@@ -302,20 +361,133 @@
     </div>
   </div>
 
-  <pre class="snippet"><code>{#each snippetLines as line, i}{#if line.indent}  {/if}{#each line.tokens as tok}<span class="tok-{tok.t}">{tok.v}</span>{/each}{#if i < snippetLines.length - 1}
+    <pre class="snippet"><code>{#each snippetLines as line, i}{#if line.indent}  {/if}{#each line.tokens as tok}<span class="tok-{tok.t}">{tok.v}</span>{/each}{#if i < snippetLines.length - 1}
 {/if}{/each}</code></pre>
+  </div>
 </div>
 
 <style>
+  /* Desktop: demo column (stage + snippet) on the left, sticky so it stays
+     in view the whole time the controls column scrolls past on the right —
+     the point being you should never have to scroll back up to see the
+     effect of a control you just changed. Below 720px there's no room for
+     two columns, and .controls itself switches to a real [popover] bottom
+     sheet (see the JS above) instead — that's a display:contents column
+     here rather than display:none, since a hidden popover still needs to
+     be *reachable* in the layout for its own positioning to work when open. */
   .playground {
     display: grid;
     gap: var(--space-8);
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 721px) {
+    .playground {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+      align-items: start;
+    }
+
+    .controls-trigger {
+      display: none;
+    }
+
+    /* Desktop: the whole column (stage + snippet) sticks together as one
+       unit — there's room for both to stay in view at once. */
+    .demo-column {
+      position: sticky;
+      top: var(--space-6);
+    }
+
+    .stage {
+      position: static;
+    }
+  }
+
+  .demo-column {
+    display: grid;
+    gap: var(--space-6);
+    /* .controls comes first in DOM (sensible reading/tab order: configure,
+       then see the result), but visually needs to land in the *first*
+       (wide) grid track, not the 20rem one .controls is sized for —
+       confirmed live without this, auto-placement filled tracks in DOM
+       order and handed the wide track to .controls instead, squeezing the
+       whole demo into 20rem. order re-sequences placement without
+       touching DOM/reading order. */
+    order: 1;
+  }
+
+  /* Mobile (below 721px, the default here): only the demo itself stays
+     pinned, not the snippet underneath it — bundling both into one sticky
+     unit on a short viewport would starve the snippet of any way to
+     scroll into view at all once the demo alone fills the screen. The
+     snippet is left in normal flow instead: reachable by scrolling past
+     the pinned demo, exactly as asked for. */
+  .stage {
+    position: sticky;
+    top: var(--space-6);
   }
 
   .controls {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
     gap: var(--space-6);
+    align-content: start;
+    order: 2;
+    /* a grid item's default min-width is auto (its content's min-content
+       size, not 0), which can let the auto-fit/minmax columns size
+       against intrinsic content width instead of staying clamped to the
+       20rem track — belt-and-suspenders alongside the `order` fix above. */
+    min-width: 0;
+  }
+
+  /* Mobile bottom sheet. A real [popover], so it gets light-dismiss-free
+     top-layer stacking and its own ::backdrop for free — just repositioned
+     from "wherever it'd fall in flow" (irrelevant, [popover] resets that)
+     to a fixed panel pinned to the bottom edge, sized to the safe area. */
+  /* [popover] is display:none-unless-shown by default, but that default is
+     just a plain UA-stylesheet rule — author CSS beats it, and .controls'
+     own unconditional `display: grid` above (needed for the desktop
+     column, which isn't a popover at all) was overriding it, so the sheet
+     stayed visible even closed. Confirmed live. Re-declaring display:none
+     here and only lifting it on :popover-open restores the real
+     open/closed behavior for the mobile variant specifically. */
+  .controls.sheet {
+    display: none;
+    position: fixed;
+    inset: auto 0 0 0;
+    margin: 0;
+    max-height: min(80vh, 32rem);
+    overflow-y: auto;
+    grid-template-columns: 1fr;
+    border: 1px solid var(--line);
+    border-bottom: none;
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: var(--paper);
+    box-shadow: 0 -12px 32px -12px rgb(0 0 0 / 0.24);
+    padding: var(--space-6) var(--space-6) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .controls.sheet:popover-open {
+    display: grid;
+  }
+
+  .controls.sheet::backdrop {
+    background: rgb(0 0 0 / 0.32);
+  }
+
+  .controls-trigger {
+    position: fixed;
+    inset-block-end: var(--space-6);
+    inset-inline-end: var(--space-6);
+    z-index: 5;
+    font: inherit;
+    padding: var(--space-3) var(--space-6);
+    border-radius: 999px;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    cursor: pointer;
+    box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.32);
   }
 
   fieldset {
@@ -377,8 +549,10 @@
     max-width: 42rem;
   }
 
+  /* position (sticky on mobile, overridden to static on desktop where the
+     whole .demo-column sticks instead) is set earlier alongside the rest
+     of the breakpoint logic - kept there rather than duplicated here. */
   .stage {
-    position: relative;
     min-height: 20rem;
     border: 1px dashed var(--line);
     border-radius: var(--radius);
