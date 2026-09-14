@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import { ClientRouter } from "astro:transitions";
 
 interface Props {
   title: string;
@@ -35,6 +36,7 @@ const currentPath = new URL(Astro.request.url).pathname;
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚓️</text></svg>" />
     <link rel="stylesheet" href="/anchored-auto-layout.css" />
     <title>{title} · Anchored Auto Layout ⚓️</title>
+    <ClientRouter />
   </head>
   <!--
     The macro layout is the library: body is a data-⚓️-root, header is
@@ -50,7 +52,17 @@ const currentPath = new URL(Astro.request.url).pathname;
     data-⚓️-root
     style={`--body-h-desktop:${bodyHeightDesktop};--body-h-mobile:${bodyHeightMobile};`}
   >
-    <header class="site-nav" data-⚓️-name="--header" data-⚓️-pin-top data-⚓️-pin-x>
+    <!--
+      transition:persist on header/footer: they're pixel-identical across
+      every page on this site (same wordmark, same nav, same footer line —
+      only aria-current differs), so the correct view-transitions
+      treatment is to keep the same DOM node in place across navigations
+      rather than cross-fade a "new" copy in — no flicker, no flash of
+      unstyled nav, exactly the "above the fold shared element" case
+      transition:persist exists for. <main>'s content still gets Astro's
+      default cross-fade automatically, no attribute needed.
+    -->
+    <header class="site-nav" data-⚓️-name="--header" data-⚓️-pin-top data-⚓️-pin-x transition:persist="site-header">
       <!--
         The nav bar's own macro layout is the library too: .wrap is a
         data-⚓️-root (a positioned containing block), the wordmark stays in
@@ -74,11 +86,28 @@ const currentPath = new URL(Astro.request.url).pathname;
       </div>
     </header>
 
+    <script>
+      // Persisting the header (see the comment above it) means client-side
+      // navigations reuse the SAME DOM node instead of rendering a fresh
+      // one — so the nav's server-rendered aria-current (baked in from
+      // currentPath at render time) would otherwise stay stuck on the
+      // page you navigated FROM. Registered once; astro:after-swap keeps
+      // firing on every later transition since this module itself
+      // persists across client-side navigation same as the header does.
+      document.addEventListener("astro:after-swap", () => {
+        const path = location.pathname;
+        document.querySelectorAll(".site-nav nav a").forEach((a) => {
+          if (new URL(a.href).pathname === path) a.setAttribute("aria-current", "page");
+          else a.removeAttribute("aria-current");
+        });
+      });
+    </script>
+
     <main data-⚓️-to="--header" data-⚓️-name="--main" data-⚓️-below data-⚓️-pin-x>
       <slot />
     </main>
 
-    <footer class="site-footer" data-⚓️-to="--main" data-⚓️-below data-⚓️-pin-x>
+    <footer class="site-footer" data-⚓️-to="--main" data-⚓️-below data-⚓️-pin-x transition:persist="site-footer">
       <div class="wrap">
         v1.0.0 · zero-JS, HTML-first, powered by CSS Anchor Positioning
       </div>
