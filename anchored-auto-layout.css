@@ -107,14 +107,42 @@
 [data-⚓️-to] { translate: var(--⚓️-tx, 0) var(--⚓️-ty, 0); }
 
 /* Outside Edges */
+/* above/before default to the anchor()+translate technique every other
+   end-only shape uses, same as before — that's what makes the base case
+   correct for ANY containing block size, popover or plain. The leftover
+   translate it leaves behind is what blocks their flip fallback (see
+   section 7), and removing it means switching to position-area — but
+   position-area's "area" is clipped to the element's containing block,
+   and confirmed live: when a plain absolutely-positioned target sits in a
+   containing block that tightly wraps just the anchor (e.g. the common
+   .cell { position: relative } pattern, where the anchor is the only
+   in-flow content sizing that box), the block-start/inline-start area
+   collapses to zero size and the box renders overlapping the anchor
+   instead of outside it. [popover]/<dialog> targets don't have this
+   problem — their containing block is the viewport (top layer), always
+   generously sized — so only THOSE get rebuilt on position-area, still
+   implicit/boolean form only (position-area only resolves against the
+   element's own position-anchor, so the explicit named form, which can
+   target an anchor other than data-⚓️-to, keeps translate and still can't
+   flip, same as before). */
 [data-⚓️-above^="--"]  { inset-block-start: anchor(attr(data-⚓️-above type(<custom-ident>)) start); --⚓️-ty: -100%; }
 [data-⚓️-above=""]     { inset-block-start: anchor(start); --⚓️-ty: -100%; }
+:is(dialog, [popover])[data-⚓️-above=""] {
+  inset-block-start: auto;
+  --⚓️-ty: 0px;
+  position-area: block-start;
+}
 
 [data-⚓️-below^="--"]  { inset-block-start: anchor(attr(data-⚓️-below type(<custom-ident>)) end); }
 [data-⚓️-below=""]     { inset-block-start: anchor(end); }
 
 [data-⚓️-before^="--"] { inset-inline-start: anchor(attr(data-⚓️-before type(<custom-ident>)) start); --⚓️-tx: -100%; }
 [data-⚓️-before=""]    { inset-inline-start: anchor(start); --⚓️-tx: -100%; }
+:is(dialog, [popover])[data-⚓️-before=""] {
+  inset-inline-start: auto;
+  --⚓️-tx: 0px;
+  position-area: inline-start;
+}
 
 [data-⚓️-after^="--"]  { inset-inline-start: anchor(attr(data-⚓️-after type(<custom-ident>)) end); }
 [data-⚓️-after=""]     { inset-inline-start: anchor(end); }
@@ -214,9 +242,21 @@
    from the base declaration silently wins over position-area on the same
    axis otherwise, and the fallback visually does nothing.
 
-   This only covers below->above and after->before, not the reverse
-   (above->below, before->after) — see the note below the fallback rules
-   for why those two remain a real, open gap. */
+   This covers below->above and after->before with a dedicated try block,
+   and above->below / before->after too (see the pair of rules right
+   after) for [popover]/<dialog> targets, now that THEIR base declaration
+   (implicit form only) was rebuilt on position-area instead of translate
+   — that was the actual blocker: a leftover --⚓️-tx/--⚓️-ty from the base
+   declaration can't be reset inside an @position-try block (custom
+   properties are silently dropped there, confirmed live), so as long as
+   above/before's base case still used translate, ANY fallback would land
+   corrupted by that leftover value regardless of what the fallback itself
+   did. Moving the base declaration off translate entirely removes the
+   leftover at the source — but position-area only works safely on
+   [popover]/<dialog> (viewport-sized containing block); it breaks plain
+   elements (see section 4), so plain above/before flipping is still an
+   open gap, same as the explicit named form (still translate-based on
+   every target type — see the note above section 4). */
 @position-try --⚓️-flip-to-above {
   inset-block-start: auto;
   inset-block-end: auto;
@@ -227,6 +267,19 @@
   inset-inline-end: auto;
   position-area: inline-start;
 }
+@position-try --⚓️-flip-to-below {
+  /* confirmed live: default self-alignment for a block-end area doesn't
+     lean toward the anchor the way block-start's does (that direction
+     already happens to land flush) — without an explicit align-self this
+     renders flush to the far/bottom edge of the viewport instead of
+     flush to the anchor's own bottom edge. */
+  align-self: start;
+  position-area: block-end;
+}
+@position-try --⚓️-flip-to-after {
+  justify-self: start;
+  position-area: inline-end;
+}
 
 [data-⚓️-below][data-⚓️-try="flip-y"],
 [data-⚓️-below][data-⚓️-try="flip-all"] {
@@ -236,25 +289,22 @@
 [data-⚓️-after][data-⚓️-try="flip-all"] {
   position-try-fallbacks: --⚓️-flip-to-before;
 }
+:is(dialog, [popover])[data-⚓️-above=""][data-⚓️-try="flip-y"],
+:is(dialog, [popover])[data-⚓️-above=""][data-⚓️-try="flip-all"] {
+  position-try-fallbacks: --⚓️-flip-to-below;
+}
+:is(dialog, [popover])[data-⚓️-before=""][data-⚓️-try="flip-x"],
+:is(dialog, [popover])[data-⚓️-before=""][data-⚓️-try="flip-all"] {
+  position-try-fallbacks: --⚓️-flip-to-after;
+}
 
-/* Everything else falls through to the built-in keywords, still affected by
-   the popover bug above in two distinct ways:
-   1. data-⚓️-above/data-⚓️-before flipping (flip-y/flip-x on those specific
-      attributes) can't use the position-area fix above: their OWN base
-      declaration already sets --⚓️-ty/--⚓️-tx to -100% (the translate
-      workaround, since above/before are themselves one of the "end-only"
-      shapes needing it — see section 4). Confirmed live: that leftover
-      -100% translate still applies on top of the fallback's position-area
-      result (custom properties aren't reset by a try-block activating,
-      only the properties it explicitly sets), corrupting the position by
-      roughly one box-dimension. No fix within this architecture — would
-      need above/before themselves rebuilt on position-area instead of
-      translate to remove the leftover value at the source, which is a
-      bigger change than this pass. Flagged, not silently shipped broken.
-   2. align-*/stretch-*/center combined with try/flip: flipping an
-      alignment/stretch/center attribute isn't a well-defined "opposite"
-      the way below<->above is, so these were never covered by the fix
-      above regardless — same native-keyword behavior as before. */
+/* Everything else falls through to the built-in keywords: plain (non
+   popover/dialog) above/before, the explicit named form of above/before
+   (still translate-based on every target type, see section 4), and
+   align-*/stretch-*/center combined with try/flip — flipping an
+   alignment/stretch/center attribute isn't a well-defined "opposite" the
+   way below<->above is, so these were never covered by the fix above
+   regardless — same native-keyword behavior as before. */
 [data-⚓️-try="flip-y"]   { position-try-fallbacks: flip-block; }
 [data-⚓️-try="flip-x"]   { position-try-fallbacks: flip-inline; }
 [data-⚓️-try="flip-all"] { position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
