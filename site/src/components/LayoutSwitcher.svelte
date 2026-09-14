@@ -1,33 +1,71 @@
 <script>
-  // Same 4 elements, 3 real spatial relationships — only the attributes on
-  // cards 2-4 change between modes; card 1 always stays put as the anchor
-  // reference. data-⚓️-transition="morph" is on every chained card so
-  // switching modes tweens instead of snapping (no morph-from/starting-style
-  // needed here — these cards are already visible, this is just borrowing
-  // the same transition list AIM uses for entry).
+  // A miniature page: one nav + three content sections, same shape as this
+  // site's own real macro layout (Layout.astro: header pinned top/full-
+  // width, main below it, footer below main) — not an abstract demo. Each
+  // mode re-anchors nav+sections into a completely different macro layout
+  // using only real data-⚓️-* attributes; data-⚓️-transition="morph" on
+  // every chained element means switching modes tweens the whole page
+  // into its new shape instead of snapping.
   const modes = [
-    { value: "row", label: "Row", attrs: () => ["data-⚓️-after", "data-⚓️-align-top"] },
-    { value: "stack", label: "Stack", attrs: () => ["data-⚓️-below", "data-⚓️-align-leading"] },
-    { value: "cascade", label: "Cascade", attrs: () => ["data-⚓️-after", "data-⚓️-below"] },
+    {
+      value: "topnav",
+      label: "Topnav",
+      navAttrs: () => ["data-⚓️-pin-top", "data-⚓️-pin-x"],
+      // section 1: below nav, full width. sections 2/3: below the
+      // previous section, full width. Exactly Layout.astro's own
+      // header->main->footer chain.
+      sectionAttrs: (i) => (i === 1 ? ["data-⚓️-below", "data-⚓️-pin-x"] : ["data-⚓️-below", "data-⚓️-pin-x"]),
+    },
+    {
+      value: "sidenav",
+      label: "Sidenav",
+      navAttrs: () => ["data-⚓️-pin-leading", "data-⚓️-pin-y"],
+      // section 1: after nav (to its right), top-aligned. sections 2/3:
+      // below the previous section, leading-aligned to stay in that
+      // same column instead of drifting under nav.
+      sectionAttrs: (i) => (i === 1 ? ["data-⚓️-after", "data-⚓️-align-top"] : ["data-⚓️-below", "data-⚓️-align-leading"]),
+    },
+    {
+      value: "columns",
+      label: "Columns",
+      navAttrs: () => ["data-⚓️-pin-top", "data-⚓️-pin-x"],
+      // section 1: below nav, leading-aligned (first column). sections
+      // 2/3: after the previous section, top-aligned — tweetdeck-style,
+      // each section becomes its own column instead of a stacked row.
+      sectionAttrs: (i) => (i === 1 ? ["data-⚓️-below", "data-⚓️-align-leading"] : ["data-⚓️-after", "data-⚓️-align-top"]),
+    },
   ];
 
-  let mode = $state("row");
+  let mode = $state("topnav");
 
-  function chainedAttrs(index) {
-    const m = modes.find((m) => m.value === mode);
+  function currentMode() {
+    return modes.find((m) => m.value === mode);
+  }
+
+  function navAttrs() {
     const attrs = {
-      "data-⚓️-to": `--ls-${index - 1}`,
+      "data-⚓️-name": "--ls-nav",
       "data-⚓️-transition": "morph",
     };
-    for (const a of m.attrs()) attrs[a] = "";
-    if (index < 4) attrs["data-⚓️-name"] = `--ls-${index}`;
+    for (const a of currentMode().navAttrs()) attrs[a] = "";
+    return attrs;
+  }
+
+  function sectionAttrs(i) {
+    const anchor = i === 1 ? "--ls-nav" : `--ls-sec-${i - 1}`;
+    const attrs = {
+      "data-⚓️-to": anchor,
+      "data-⚓️-transition": "morph",
+    };
+    for (const a of currentMode().sectionAttrs(i)) attrs[a] = "";
+    if (i < 3) attrs["data-⚓️-name"] = `--ls-sec-${i}`;
     return attrs;
   }
 </script>
 
 <div class="layout-switcher">
   <fieldset class="mode-picker">
-    <legend>Same 4 elements. One attribute change.</legend>
+    <legend>Same nav + 3 sections. One attribute change per mode.</legend>
     {#each modes as m}
       <label>
         <input type="radio" name="ls-mode" value={m.value} bind:group={mode} />
@@ -36,11 +74,11 @@
     {/each}
   </fieldset>
 
-  <div class="ls-stage" data-⚓️-root>
-    <div class="ls-card" data-⚓️-name="--ls-1">1</div>
-    <div class="ls-card" {...chainedAttrs(2)}>2</div>
-    <div class="ls-card" {...chainedAttrs(3)}>3</div>
-    <div class="ls-card" {...chainedAttrs(4)}>4</div>
+  <div class="ls-stage" class:mode-sidenav={mode === "sidenav"} class:mode-columns={mode === "columns"} data-⚓️-root>
+    <div class="ls-nav" {...navAttrs()}>nav</div>
+    <div class="ls-section" {...sectionAttrs(1)}>Section A</div>
+    <div class="ls-section" {...sectionAttrs(2)}>Section B</div>
+    <div class="ls-section" {...sectionAttrs(3)}>Section C</div>
   </div>
 </div>
 
@@ -77,47 +115,98 @@
     cursor: pointer;
   }
 
+  /* The stage is a fixed-size "mini viewport" so nav/sections have real
+     room to be pinned/stretched within, same as a real page's viewport
+     gives Layout.astro's header/main/footer somewhere to pin against. */
   .ls-stage {
-    min-height: 26rem;
+    position: relative;
+    height: 26rem;
     border: 1px dashed var(--line);
     border-radius: var(--radius);
     background: var(--paper-dim);
-    padding: var(--space-6);
+    overflow: clip;
   }
 
-  .ls-card {
-    width: 5.5rem;
-    height: 5.5rem;
+  .ls-nav {
     display: grid;
     place-items: center;
     background: var(--ink);
     color: var(--paper);
     font-weight: 600;
-    font-size: 1.1rem;
-    border-radius: var(--radius);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
   }
 
-  .ls-stage [data-⚓️-after] {
+  .ls-section {
+    display: grid;
+    place-items: center;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    font-weight: 500;
+    font-size: 0.85rem;
+    box-sizing: border-box;
+  }
+
+  /* Topnav (default): nav is a slim full-width bar, sections stack full-
+     width below it — same shape as this site's own real header/main. */
+  .ls-nav {
+    height: 3rem;
+  }
+
+  .ls-section {
+    height: 6rem;
+    margin-block-start: var(--space-3);
+  }
+
+  /* Sidenav: nav becomes a full-height rail on the left; sections shrink
+     to a column's worth of width and stack to its right. */
+  .mode-sidenav .ls-nav {
+    width: 6rem;
+    height: 100%;
+  }
+
+  .mode-sidenav .ls-section {
+    width: 14rem;
+    height: 5.5rem;
     margin-inline-start: var(--space-4);
   }
 
-  .ls-stage [data-⚓️-below] {
-    margin-block-start: var(--space-4);
+  .mode-sidenav .ls-section[data-⚓️-below] {
+    margin-inline-start: 0;
+    margin-block-start: var(--space-3);
   }
 
-  /* Cascade combines both — needs both margins at once, which the two
-     rules above already give it for free since they target the attribute,
-     not the mode. */
+  /* Columns (tweetdeck-style): nav stays a slim top bar, but each section
+     becomes its own full-height column instead of a stacked row. */
+  .mode-columns .ls-nav {
+    height: 3rem;
+  }
+
+  .mode-columns .ls-section {
+    width: 7rem;
+    height: 19rem;
+    margin-block-start: var(--space-3);
+  }
+
+  .mode-columns .ls-section[data-⚓️-after] {
+    margin-block-start: 0;
+    margin-inline-start: var(--space-3);
+  }
 
   @media (max-width: 720px) {
     .ls-stage {
-      min-height: 22rem;
+      height: 30rem;
     }
 
-    .ls-card {
-      width: 4.25rem;
-      height: 4.25rem;
-      font-size: 1rem;
+    .mode-sidenav .ls-section {
+      width: 10rem;
+    }
+
+    .mode-columns .ls-section {
+      width: 5.5rem;
+      height: 16rem;
     }
   }
 </style>

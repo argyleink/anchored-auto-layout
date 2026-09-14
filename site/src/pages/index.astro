@@ -73,11 +73,14 @@ import LayoutSwitcher from "../components/LayoutSwitcher.svelte";
 
   <section class="wrap">
     <p class="eyebrow">See it move</p>
-    <h2>Switch the layout. Nothing else changes.</h2>
+    <h2>This is a real macro layout, not a toy.</h2>
     <p class="lede switcher-lede">
-      Four boxes, one relationship attribute swapped per mode &mdash; the
-      browser's own anchor engine recomputes and animates every position.
-      No JavaScript layout code anywhere in this demo.
+      A nav and three sections &mdash; same shape as this page's own
+      header/main/footer. Flip the topnav into a sidenav, or turn each
+      section into its own tweetdeck-style column: one attribute change per
+      element, and the browser's anchor engine re-anchors and animates
+      everything into its new spot. No JavaScript layout code anywhere in
+      this demo.
     </p>
     <LayoutSwitcher client:load />
   </section>
