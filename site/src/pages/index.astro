@@ -1,8 +1,9 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import LayoutSwitcher from "../components/LayoutSwitcher.svelte";
 ---
 
-<Layout title="Home" bodyHeightDesktop="1970px" bodyHeightMobile="4300px">
+<Layout title="Home" bodyHeightDesktop="2850px" bodyHeightMobile="5250px">
   <section class="hero wrap">
     <p class="eyebrow">Zero-JS constraint layout</p>
     <h1>Anchored Auto Layout</h1>
@@ -53,6 +54,17 @@ import Layout from "../layouts/Layout.astro";
         </div>
       </div>
     </div>
+  </section>
+
+  <section class="wrap">
+    <p class="eyebrow">See it move</p>
+    <h2>Switch the layout. Nothing else changes.</h2>
+    <p class="lede switcher-lede">
+      Four boxes, one relationship attribute swapped per mode &mdash; the
+      browser's own anchor engine recomputes and animates every position.
+      No JavaScript layout code anywhere in this demo.
+    </p>
+    <LayoutSwitcher client:load />
   </section>
 
   <section class="wrap">
@@ -188,6 +200,15 @@ import Layout from "../layouts/Layout.astro";
   .hero h1 {
     font-size: clamp(2.5rem, 5vw, 4.25rem);
     margin-block: var(--space-4);
+  }
+
+  .switcher-lede.lede {
+    max-width: 34rem;
+  }
+
+  section h2 {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    margin-block: var(--space-2) var(--space-4);
   }
 
   .lede {
