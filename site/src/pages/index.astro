@@ -27,6 +27,21 @@ import LayoutSwitcher from "../components/LayoutSwitcher.svelte";
       </a>
     </div>
 
+    <!--
+      A pure-CSS "x-ray" toggle: this checkbox drives body:has(#anchor-
+      reveal:checked) below, outlining every anchor (data-⚓️-name) and
+      target (data-⚓️-to) on the page and labeling it via content:attr() —
+      no JS, same zero-JS constraint the library itself holds to. Point:
+      the nav, the CTA row, the inspiration/"why" cards below all LOOK
+      like plain flex/grid, and this proves every one of them is actually
+      anchor-positioned under the hood.
+    -->
+    <label class="reveal-toggle">
+      <input type="checkbox" id="anchor-reveal" />
+      <span>⚓️ Reveal the anchors</span>
+      <span class="reveal-toggle-hint">— everything outlined below is anchor-positioned, not flex or grid</span>
+    </label>
+
     <div class="hero-demo">
       <p>This isn't a mockup — click it</p>
       <button
@@ -236,6 +251,87 @@ import LayoutSwitcher from "../components/LayoutSwitcher.svelte";
     margin-bottom: var(--space-3);
   }
 
+  .reveal-toggle {
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-6);
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    cursor: pointer;
+  }
+
+  .reveal-toggle input {
+    accent-color: var(--accent);
+  }
+
+  .reveal-toggle span:first-of-type {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .reveal-toggle-hint {
+    color: var(--ink-faint);
+  }
+
+  @media (max-width: 720px) {
+    .reveal-toggle-hint {
+      display: none;
+    }
+  }
+
+  /* The reveal itself: outline every anchor (data-⚓️-name, the "provider")
+     and target (data-⚓️-to, the "consumer") on the homepage and label it
+     via content:attr() — pure CSS, driven by :has(), same zero-JS
+     constraint the library itself holds to. Two different outline colors
+     + corner labels so you can trace which relationship is which, since
+     several elements here (main sections aside) are BOTH an anchor for
+     one relationship and a target of another. */
+  body:has(#anchor-reveal:checked) [data-⚓️-name] {
+    outline: 2px dashed var(--accent);
+    outline-offset: 3px;
+  }
+
+  body:has(#anchor-reveal:checked) [data-⚓️-to] {
+    outline: 2px dashed #c2410c;
+    outline-offset: 3px;
+  }
+
+  body:has(#anchor-reveal:checked) [data-⚓️-name]::after {
+    content: "⚓️ " attr(data-⚓️-name);
+    position: absolute;
+    inset-block-start: -1.6rem;
+    inset-inline-start: -2px;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--paper);
+    background: var(--accent);
+    padding: 3px 6px;
+    border-radius: 4px;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  body:has(#anchor-reveal:checked) [data-⚓️-to]::before {
+    content: "→ " attr(data-⚓️-to);
+    position: absolute;
+    inset-block-end: -1.6rem;
+    inset-inline-start: -2px;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--paper);
+    background: #c2410c;
+    padding: 3px 6px;
+    border-radius: 4px;
+    pointer-events: none;
+    z-index: 20;
+  }
+
   .demo-trigger {
     cursor: pointer;
     font: inherit;
@@ -278,6 +374,13 @@ import LayoutSwitcher from "../components/LayoutSwitcher.svelte";
      positioned containing block; everything else is data-⚓️-* attributes. */
   .anchor-row {
     min-height: 1px; /* height comes from card 1, the only in-flow child */
+  }
+
+  /* the reveal's anchor-name labels sit just above each card's top edge —
+     without extra clearance here they collide with the eyebrow heading
+     right above the row. */
+  body:has(#anchor-reveal:checked) .anchor-row {
+    margin-top: var(--space-8);
   }
 
   .anchor-row .column:first-child {
