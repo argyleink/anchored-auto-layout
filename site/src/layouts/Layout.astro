@@ -114,3 +114,68 @@ const currentPath = new URL(Astro.request.url).pathname;
     </footer>
   </body>
 </html>
+
+<style>
+  /* Same reveal toggle as the homepage's #anchor-reveal (index.astro) —
+     duplicated here, not shared, because Astro scopes component styles
+     per-file: a selector written in index.astro's <style> block can only
+     ever match elements index.astro itself rendered, never header/main/
+     footer, which belong to THIS file. body:has(#anchor-reveal:checked)
+     still works fine across that boundary (:has()'s argument is a plain
+     ID selector, unaffected by scoping), so the same checkbox drives
+     both halves — the real nav/main/footer chain is exactly the kind of
+     "looks like normal page chrome" case Adam wants proven, not just the
+     homepage's own card rows. */
+  body:has(#anchor-reveal:checked) [data-⚓️-name] {
+    outline: 2px dashed var(--accent);
+    outline-offset: 3px;
+  }
+
+  body:has(#anchor-reveal:checked) [data-⚓️-to] {
+    outline: 2px dashed #c2410c;
+    outline-offset: 3px;
+  }
+
+  body:has(#anchor-reveal:checked) [data-⚓️-name]::after {
+    content: "⚓️ " attr(data-⚓️-name);
+    position: absolute;
+    inset-block-start: -1.6rem;
+    inset-inline-start: -2px;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--paper);
+    background: var(--accent);
+    padding: 3px 6px;
+    border-radius: 4px;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  body:has(#anchor-reveal:checked) [data-⚓️-to]::before {
+    content: "→ " attr(data-⚓️-to);
+    position: absolute;
+    inset-block-end: -1.6rem;
+    inset-inline-start: -2px;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--paper);
+    background: #c2410c;
+    padding: 3px 6px;
+    border-radius: 4px;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  /* header's own label would collide with the fixed-top header bar itself
+     (it's pinned to the very top edge, no room above it) — push it down
+     just inside the header instead of floating off past the viewport. */
+  body:has(#anchor-reveal:checked) header[data-⚓️-name]::after {
+    inset-block-start: 2px;
+    inset-inline-start: auto;
+    inset-inline-end: 2px;
+  }
+</style>
