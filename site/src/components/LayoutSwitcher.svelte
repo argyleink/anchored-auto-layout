@@ -1,71 +1,92 @@
 <script>
-  // A miniature page: one nav + three content sections, same shape as this
-  // site's own real macro layout (Layout.astro: header pinned top/full-
-  // width, main below it, footer below main) — not an abstract demo. Each
-  // mode re-anchors nav+sections into a completely different macro layout
-  // using only real data-⚓️-* attributes; data-⚓️-transition="morph" on
-  // every chained element means switching modes tweens the whole page
-  // into its new shape instead of snapping.
+  // This used to drive a self-contained miniature nav+3-section stage.
+  // Adam's call: that's a toy, and undersells the point — this now
+  // reaches out and re-anchors the REAL page's real header and real
+  // <main> content, live. Same data-⚓️-* attributes, just applied to
+  // document.querySelector("header")/("main") instead of a demo div.
+  // JS only decides WHICH attributes are present on which elements
+  // (identical to how a checkbox toggling classes works) - the CSS
+  // anchor engine still computes every position, same as everywhere
+  // else on this site.
   const modes = [
-    {
-      value: "topnav",
-      label: "Topnav",
-      navAttrs: () => ["data-⚓️-pin-top", "data-⚓️-pin-x"],
-      // section 1: below nav, full width. sections 2/3: below the
-      // previous section, full width. Exactly Layout.astro's own
-      // header->main->footer chain.
-      sectionAttrs: (i) => (i === 1 ? ["data-⚓️-below", "data-⚓️-pin-x"] : ["data-⚓️-below", "data-⚓️-pin-x"]),
-    },
-    {
-      value: "sidenav",
-      label: "Sidenav",
-      navAttrs: () => ["data-⚓️-pin-leading", "data-⚓️-pin-y"],
-      // section 1: after nav (to its right), top-aligned. sections 2/3:
-      // below the previous section, leading-aligned to stay in that
-      // same column instead of drifting under nav.
-      sectionAttrs: (i) => (i === 1 ? ["data-⚓️-after", "data-⚓️-align-top"] : ["data-⚓️-below", "data-⚓️-align-leading"]),
-    },
-    {
-      value: "columns",
-      label: "Columns",
-      navAttrs: () => ["data-⚓️-pin-top", "data-⚓️-pin-x"],
-      // section 1: below nav, leading-aligned (first column). sections
-      // 2/3: after the previous section, top-aligned — tweetdeck-style,
-      // each section becomes its own column instead of a stacked row.
-      sectionAttrs: (i) => (i === 1 ? ["data-⚓️-below", "data-⚓️-align-leading"] : ["data-⚓️-after", "data-⚓️-align-top"]),
-    },
+    { value: "topnav", label: "Topnav" },
+    { value: "sidenav", label: "Sidenav" },
+    { value: "columns", label: "Columns" },
   ];
 
   let mode = $state("topnav");
 
-  function currentMode() {
-    return modes.find((m) => m.value === mode);
+  function applyMode(m) {
+    const header = document.querySelector("header.site-nav");
+    const nav = header?.querySelector("nav");
+    const main = document.querySelector("main");
+    const sections = main ? [...main.children].filter((el) => el.tagName === "SECTION") : [];
+    if (!header || !main) return;
+
+    // Reset every attribute any mode might have touched, then apply only
+    // this mode's set - simpler and more robust than diffing from
+    // whatever the previous mode left behind.
+    for (const attr of ["data-⚓️-pin-top", "data-⚓️-pin-x", "data-⚓️-pin-leading", "data-⚓️-pin-y"]) header.removeAttribute(attr);
+    for (const attr of ["data-⚓️-pin-trailing", "data-⚓️-pin-y"]) nav?.removeAttribute(attr);
+    for (const attr of ["data-⚓️-below", "data-⚓️-after", "data-⚓️-pin-x", "data-⚓️-pin-trailing", "data-⚓️-pin-y"]) main.removeAttribute(attr);
+    header.setAttribute("data-⚓️-transition", "morph");
+    main.setAttribute("data-⚓️-transition", "morph");
+    for (const s of sections) {
+      s.removeAttribute("data-⚓️-to");
+      s.removeAttribute("data-⚓️-name");
+      s.removeAttribute("data-⚓️-after");
+      s.removeAttribute("data-⚓️-align-top");
+      s.removeAttribute("data-⚓️-transition");
+    }
+
+    document.body.dataset.macroMode = m;
+
+    if (m === "topnav") {
+      header.setAttribute("data-⚓️-pin-top", "");
+      header.setAttribute("data-⚓️-pin-x", "");
+      nav?.setAttribute("data-⚓️-pin-trailing", "");
+      nav?.setAttribute("data-⚓️-pin-y", "");
+      main.setAttribute("data-⚓️-below", "");
+      main.setAttribute("data-⚓️-pin-x", "");
+    } else if (m === "sidenav") {
+      header.setAttribute("data-⚓️-pin-leading", "");
+      header.setAttribute("data-⚓️-pin-y", "");
+      main.setAttribute("data-⚓️-after", "");
+      main.setAttribute("data-⚓️-pin-trailing", "");
+      main.setAttribute("data-⚓️-pin-y", "");
+    } else if (m === "columns") {
+      header.setAttribute("data-⚓️-pin-top", "");
+      header.setAttribute("data-⚓️-pin-x", "");
+      nav?.setAttribute("data-⚓️-pin-trailing", "");
+      nav?.setAttribute("data-⚓️-pin-y", "");
+      main.setAttribute("data-⚓️-below", "");
+      main.setAttribute("data-⚓️-pin-x", "");
+      sections.forEach((s, i) => {
+        s.setAttribute("data-⚓️-transition", "morph");
+        if (i === 0) {
+          s.setAttribute("data-⚓️-name", "--macro-col-0");
+        } else {
+          s.setAttribute("data-⚓️-to", `--macro-col-${i - 1}`);
+          s.setAttribute("data-⚓️-after", "");
+          s.setAttribute("data-⚓️-align-top", "");
+          if (i < sections.length - 1) s.setAttribute("data-⚓️-name", `--macro-col-${i}`);
+        }
+      });
+    }
   }
 
-  function navAttrs() {
-    const attrs = {
-      "data-⚓️-name": "--ls-nav",
-      "data-⚓️-transition": "morph",
-    };
-    for (const a of currentMode().navAttrs()) attrs[a] = "";
-    return attrs;
-  }
-
-  function sectionAttrs(i) {
-    const anchor = i === 1 ? "--ls-nav" : `--ls-sec-${i - 1}`;
-    const attrs = {
-      "data-⚓️-to": anchor,
-      "data-⚓️-transition": "morph",
-    };
-    for (const a of currentMode().sectionAttrs(i)) attrs[a] = "";
-    if (i < 3) attrs["data-⚓️-name"] = `--ls-sec-${i}`;
-    return attrs;
-  }
+  $effect(() => {
+    applyMode(mode);
+    // Revert to the real, permanent topnav layout if this component ever
+    // unmounts - it's manipulating elements it doesn't own, so it
+    // shouldn't leave them in a temporary demo state.
+    return () => applyMode("topnav");
+  });
 </script>
 
 <div class="layout-switcher">
   <fieldset class="mode-picker">
-    <legend>Same nav + 3 sections. One attribute change per mode.</legend>
+    <legend>This controls the real page above — not a demo box</legend>
     {#each modes as m}
       <label>
         <input type="radio" name="ls-mode" value={m.value} bind:group={mode} />
@@ -73,19 +94,17 @@
       </label>
     {/each}
   </fieldset>
-
-  <div class="ls-stage" class:mode-sidenav={mode === "sidenav"} class:mode-columns={mode === "columns"} data-⚓️-root>
-    <div class="ls-nav" {...navAttrs()}>nav</div>
-    <div class="ls-section" {...sectionAttrs(1)}>Section A</div>
-    <div class="ls-section" {...sectionAttrs(2)}>Section B</div>
-    <div class="ls-section" {...sectionAttrs(3)}>Section C</div>
-  </div>
+  <p class="mode-note">
+    Scroll up to see the real nav and real page content re-anchor. Columns
+    mode turns every section on this page into its own independently
+    scrollable column.
+  </p>
 </div>
 
 <style>
   .layout-switcher {
     display: grid;
-    gap: var(--space-8);
+    gap: var(--space-4);
   }
 
   .mode-picker {
@@ -115,98 +134,9 @@
     cursor: pointer;
   }
 
-  /* The stage is a fixed-size "mini viewport" so nav/sections have real
-     room to be pinned/stretched within, same as a real page's viewport
-     gives Layout.astro's header/main/footer somewhere to pin against. */
-  .ls-stage {
-    position: relative;
-    height: 26rem;
-    border: 1px dashed var(--line);
-    border-radius: var(--radius);
-    background: var(--paper-dim);
-    overflow: clip;
-  }
-
-  .ls-nav {
-    display: grid;
-    place-items: center;
-    background: var(--ink);
-    color: var(--paper);
-    font-weight: 600;
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-
-  .ls-section {
-    display: grid;
-    place-items: center;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    color: var(--ink-soft);
-    font-weight: 500;
-    font-size: 0.85rem;
-    box-sizing: border-box;
-  }
-
-  /* Topnav (default): nav is a slim full-width bar, sections stack full-
-     width below it — same shape as this site's own real header/main. */
-  .ls-nav {
-    height: 3rem;
-  }
-
-  .ls-section {
-    height: 6rem;
-    margin-block-start: var(--space-3);
-  }
-
-  /* Sidenav: nav becomes a full-height rail on the left; sections shrink
-     to a column's worth of width and stack to its right. */
-  .mode-sidenav .ls-nav {
-    width: 6rem;
-    height: 100%;
-  }
-
-  .mode-sidenav .ls-section {
-    width: 14rem;
-    height: 5.5rem;
-    margin-inline-start: var(--space-4);
-  }
-
-  .mode-sidenav .ls-section[data-⚓️-below] {
-    margin-inline-start: 0;
-    margin-block-start: var(--space-3);
-  }
-
-  /* Columns (tweetdeck-style): nav stays a slim top bar, but each section
-     becomes its own full-height column instead of a stacked row. */
-  .mode-columns .ls-nav {
-    height: 3rem;
-  }
-
-  .mode-columns .ls-section {
-    width: 7rem;
-    height: 19rem;
-    margin-block-start: var(--space-3);
-  }
-
-  .mode-columns .ls-section[data-⚓️-after] {
-    margin-block-start: 0;
-    margin-inline-start: var(--space-3);
-  }
-
-  @media (max-width: 720px) {
-    .ls-stage {
-      height: 30rem;
-    }
-
-    .mode-sidenav .ls-section {
-      width: 10rem;
-    }
-
-    .mode-columns .ls-section {
-      width: 5.5rem;
-      height: 16rem;
-    }
+  .mode-note {
+    font-size: 0.82rem;
+    color: var(--ink-faint);
+    max-width: 32rem;
   }
 </style>

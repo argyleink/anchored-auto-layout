@@ -74,14 +74,13 @@ import PowerExamples from "../components/PowerExamples.svelte";
 
   <section class="wrap">
     <p class="eyebrow">See it move</p>
-    <h2>This is a real macro layout, not a toy.</h2>
+    <h2>This isn't a demo box. It's this actual page.</h2>
     <p class="lede switcher-lede">
-      A nav and three sections &mdash; same shape as this page's own
-      header/main/footer. Flip the topnav into a sidenav, or turn each
-      section into its own tweetdeck-style column: one attribute change per
-      element, and the browser's anchor engine re-anchors and animates
-      everything into its new spot. No JavaScript layout code anywhere in
-      this demo.
+      The controls below re-anchor the real header and the real content
+      you're reading &mdash; not a miniature stand-in. Flip the topnav into a
+      sidenav, or turn every section on this page into its own
+      tweetdeck-style scrolling column. The same attributes doing it
+      everywhere else on this site, just pointed at the real thing.
     </p>
     <LayoutSwitcher client:load />
   </section>
@@ -222,6 +221,28 @@ import PowerExamples from "../components/PowerExamples.svelte";
 </Layout>
 
 <style>
+  /* Columns mode (LayoutSwitcher.svelte, driven by document.body's
+     data-macro-mode) - every real section on this page becomes an
+     anchor-chained, independently scrollable column instead of a
+     stacked row. :global() is needed for the body[data-macro-mode]
+     part specifically: body belongs to Layout.astro, not this file,
+     and Astro scopes each component's styles to elements it rendered
+     itself - section (this file's own element) stays normally scoped. */
+  :global(body[data-macro-mode="columns"]) section {
+    width: 20rem;
+    max-width: 82vw;
+    flex: none;
+    height: 100%;
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding-block: var(--space-8);
+    /* .wrap's own margin-inline: auto (real centering, fine for normal-
+       flow use) fights an abspos box with a definite width and only one
+       inset set - confirmed live it introduced a large unwanted gap
+       between columns instead of a flush chain. */
+    margin-inline: 0;
+  }
+
   .hero {
     padding-block: var(--space-24) var(--space-16);
   }

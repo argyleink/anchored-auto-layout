@@ -178,4 +178,54 @@ const currentPath = new URL(Astro.request.url).pathname;
     inset-inline-start: auto;
     inset-inline-end: 2px;
   }
+
+  /* Sidenav mode (LayoutSwitcher.svelte re-anchors the real header/main
+     into this shape) — the header box itself becomes a narrow rail via
+     data-⚓️-pin-leading/pin-y (handled by the library), but its INTERNAL
+     content still assumes a wide horizontal bar: the wordmark+nav row
+     needs to become a column, and nav's own pin-trailing/pin-y (a
+     horizontal-bar assumption - pin to the trailing edge, full height)
+     no longer means anything sensible in a vertical rail, so JS drops
+     those attributes for this mode and nav just flows normally instead,
+     stacked via flex-direction:column here. */
+  [data-macro-mode="sidenav"] header.site-nav {
+    width: 14rem;
+    max-width: 40vw;
+  }
+
+  [data-macro-mode="sidenav"] header.site-nav .wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-6);
+    height: 100%;
+    box-sizing: border-box;
+  }
+
+  [data-macro-mode="sidenav"] header.site-nav nav {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+
+  /* Columns mode — main's own auto-height would collapse toward zero
+     once every section inside it becomes position:absolute (same reason
+     <body> needs an explicit min-height elsewhere in this file: an
+     abspos box's own auto-height comes from ITS OWN children, and
+     abspos children don't contribute to a parent's auto-height the way
+     in-flow ones do). A fixed height turns main into a real "viewport"
+     for the columns to live in, with each column scrolling internally. */
+  [data-macro-mode="columns"] main {
+    height: 34rem;
+  }
+
+  @media (max-width: 720px) {
+    [data-macro-mode="sidenav"] header.site-nav {
+      width: 11rem;
+    }
+
+    [data-macro-mode="columns"] main {
+      height: 28rem;
+    }
+  }
 </style>
