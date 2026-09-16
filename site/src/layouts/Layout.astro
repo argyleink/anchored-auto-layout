@@ -193,6 +193,20 @@ const currentPath = new URL(Astro.request.url).pathname;
     max-width: 40vw;
   }
 
+  /* Confirmed live on a 375px mobile viewport: the 11rem rail (see the
+     mobile override below) leaves main only ~200px wide, and real
+     homepage content - the hero's data-⚓️-after CTA row, the tour
+     demo's 3-icon toolbar - doesn't reflow to fit that on its own.
+     Anchor positioning doesn't wrap the way flex does (a documented
+     trade-off elsewhere on this page already), so this isn't something
+     content can just absorb at every width. Scoping the overflow to
+     main (same technique as columns mode) keeps it contained instead of
+     producing a whole-document horizontal scrollbar with the header
+     dragged along with it. */
+  [data-macro-mode="sidenav"] main {
+    overflow-x: auto;
+  }
+
   [data-macro-mode="sidenav"] header.site-nav .wrap {
     display: flex;
     flex-direction: column;
@@ -214,9 +228,18 @@ const currentPath = new URL(Astro.request.url).pathname;
      abspos box's own auto-height comes from ITS OWN children, and
      abspos children don't contribute to a parent's auto-height the way
      in-flow ones do). A fixed height turns main into a real "viewport"
-     for the columns to live in, with each column scrolling internally. */
+     for the columns to live in, with each column scrolling internally.
+
+     overflow-x is NOT optional here — confirmed live this was a real,
+     persistent bug (not just a transition artifact): 6 real sections at
+     20rem each chain out to 1920px, comfortably wider than most
+     viewports, and without this the overflow wasn't contained to main
+     at all, it bubbled all the way up to the page, producing an ugly
+     whole-document horizontal scrollbar (header/nav included) instead
+     of a real tweetdeck-style "the columns scroll, the chrome doesn't". */
   [data-macro-mode="columns"] main {
     height: 34rem;
+    overflow-x: auto;
   }
 
   @media (max-width: 720px) {

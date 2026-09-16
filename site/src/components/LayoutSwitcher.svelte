@@ -62,7 +62,16 @@
       main.setAttribute("data-⚓️-below", "");
       main.setAttribute("data-⚓️-pin-x", "");
       sections.forEach((s, i) => {
-        s.setAttribute("data-⚓️-transition", "morph");
+        // NOT data-⚓️-transition="morph" here, on purpose: sections have
+        // zero data-⚓️-* attributes at all outside columns mode (normal
+        // document flow, position:static), so entering/leaving columns
+        // mode always crosses the static<->absolute boundary. Confirmed
+        // live: a CSS transition can't interpolate across that boundary
+        // at all, and trying to produced a genuinely broken intermediate
+        // frame wide enough to force a real horizontal scrollbar for the
+        // whole page mid-transition. header/main don't have this problem
+        // (they stay data-⚓️-to-anchored, hence position:absolute, in
+        // every mode) - their morph transition is verified clean.
         if (i === 0) {
           s.setAttribute("data-⚓️-name", "--macro-col-0");
         } else {

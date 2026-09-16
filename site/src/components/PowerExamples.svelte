@@ -79,13 +79,59 @@
   ];
   let tourStep = $state(-1);
   let tourOpen = $derived(tourStep >= 0);
+  // Which real, working attribute the tooltip uses (data-⚓️-below or
+  // data-⚓️-above) - decided in JS, not by data-⚓️-try. Confirmed live
+  // (see SPEC.md, "position-try-fallbacks does not re-evaluate on
+  // scroll"): the browser's own fallback logic only ever checks overflow
+  // against the anchor's UNSCROLLED position, so it silently never
+  // triggers once the page has scrolled at all - which is the normal
+  // case for a demo this far down the page. There's no CSS-only
+  // workaround (confirmed: neither re-showing the element nor toggling
+  // the data-⚓️-try attribute forces a fresh, scroll-aware check either).
+  // This still uses the library's real anchor()-based below/above CSS
+  // for the actual positioning math - JS only decides which one, via a
+  // real getBoundingClientRect() check, same as any floating-ui-style
+  // library has to when a browser's native collision API falls short.
+  let tourSide = $state("below");
+  let tourTooltipEl;
+
+  function checkTourFlip() {
+    if (!tourTooltipEl) return;
+    const r = tourTooltipEl.getBoundingClientRect();
+    const overflowsBottom = r.bottom > window.innerHeight;
+    const overflowsTop = r.top < 0;
+    if (tourSide === "below" && overflowsBottom) tourSide = "above";
+    else if (tourSide === "above" && overflowsTop) tourSide = "below";
+  }
 
   function tourStart() {
     tourStep = 0;
+    tourSide = "below";
   }
   function tourNext() {
     tourStep = tourStep + 1 >= tourStops.length ? -1 : tourStep + 1;
+    tourSide = "below";
   }
+
+  $effect(() => {
+    // reading tourStep (not just tourOpen) keeps this effect re-running
+    // on every "Next" click too, not just the initial open - each step
+    // retargets to a new anchor and needs its own fresh check.
+    void tourStep;
+    if (!tourOpen) return;
+    // Every retarget re-triggers data-⚓️-transition="morph" (inset/width/
+    // height/position-area/translate, all 0.5s - anchored-auto-layout.css
+    // section 9), so the tooltip's geometry is still animating for half a
+    // second after this effect fires. Checking on the very next frame
+    // (confirmed live) catches a mid-transition, not-yet-settled rect and
+    // makes the wrong call. 550ms clears the transition first.
+    const settleTimer = setTimeout(checkTourFlip, 550);
+    window.addEventListener("scroll", checkTourFlip, { passive: true });
+    return () => {
+      clearTimeout(settleTimer);
+      window.removeEventListener("scroll", checkTourFlip);
+    };
+  });
 </script>
 
 <div class="power-examples">
@@ -205,10 +251,11 @@
       {#if tourOpen}
         <div
           class="tour-tooltip"
+          bind:this={tourTooltipEl}
           data-⚓️-to={tourStops[tourStep].target}
-          data-⚓️-below
+          data-⚓️-below={tourSide === "below" ? "" : undefined}
+          data-⚓️-above={tourSide === "above" ? "" : undefined}
           data-⚓️-align-x="center"
-          data-⚓️-try="flip-all"
           data-⚓️-transition="morph"
           data-⚓️-morph-from
         >
@@ -226,8 +273,16 @@
 <style>
   .power-examples {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+    /* min(20rem, 100%), not a bare 20rem: a bare minmax floor can't
+       shrink below itself even when the real container is narrower -
+       confirmed live this overflowed 320px cards well past a 199px-wide
+       main in sidenav mode on mobile (real nav rail eating into the
+       width, not just a narrow viewport a media query could catch).
+       min() makes the floor track whatever space is actually available
+       instead of only ever reacting to viewport width. */
+    grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
     gap: var(--space-8);
+    min-width: 0;
   }
 
   .example {
