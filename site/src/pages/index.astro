@@ -86,6 +86,43 @@ import PowerExamples from "../components/PowerExamples.svelte";
   </section>
 
   <section class="wrap">
+    <p class="eyebrow">Watch it reflow</p>
+    <h2>A grid that never jumps.</h2>
+    <p class="lede switcher-lede">
+      Drag the corner to resize. Every tile is anchored to its own grid
+      cell (<code>anchor-scope</code> keeps 24 identical anchor names from
+      colliding) and stretched to fill it with
+      <code>data-⚓️-fill</code>. The grid itself
+      still reflows instantly, the way grids always have &mdash; it's the
+      anchored content riding along that animates, interruptible
+      mid-flight, no JavaScript, no View Transitions.
+    </p>
+    <!--
+      Recreates bramus's "Animating CSS Grid Layouts with CSS Anchor
+      Positioning" technique (bram.us, 2026-09-07 / codepen.io/bramus/pen/
+      ogBYjgm) using this library's own attributes instead of hand-rolled
+      CSS. Each .grid-tile is invisible structure only (it's what actually
+      occupies a grid track and reflows with the grid) - the visible,
+      numbered box is .grid-tile-content, a separate anchor-positioned
+      layer stretched to fill its own tile via data-⚓️-fill. The
+      grid reflows the invisible tiles instantly (that's just grid doing
+      grid things); the visible content is what has a transition, so it's
+      the only part that visibly animates into its new spot.
+    -->
+    <div class="grid-reflow-demo">
+      <div class="grid-reflow-grid" data-⚓️-root>
+        {Array.from({ length: 24 }, (_, i) => i + 1).map((n) => (
+          <div class="grid-tile" data-⚓️-name="--grid-tile" data-⚓️-scope-name="--grid-tile">
+            <div class="grid-tile-content" data-⚓️-to="--grid-tile" data-⚓️-fill>
+              {n}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
     <p class="eyebrow">Inspirations</p>
     <!--
       This row's layout is the library, not a grid: card 1 stays in normal
@@ -402,6 +439,59 @@ import PowerExamples from "../components/PowerExamples.svelte";
   .demo-tooltip p {
     font-size: 0.88rem;
     margin: 0;
+  }
+
+  /* Grid reflow demo. .grid-tile is a plain, unstyled grid item — it's
+     the thing that actually occupies a track and reflows with the grid
+     (instantly, same as any grid always has). .grid-tile-content is the
+     only visible box, anchor-positioned to fill its own tile via
+     data-⚓️-fill and given its own transition — it's the only
+     layer that animates, which is what makes the *content* look like it
+     glides into its new spot while the grid itself just does normal
+     grid things underneath it. */
+  .grid-reflow-demo {
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+    background: var(--paper-dim);
+    padding: var(--space-6);
+    /* the whole point: let visitors resize this directly instead of
+       requiring they resize their actual browser window to see it. */
+    resize: horizontal;
+    overflow: auto;
+    max-width: 100%;
+    min-width: 16rem;
+  }
+
+  .grid-reflow-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 4.5rem);
+    gap: var(--space-3);
+  }
+
+  .grid-tile {
+    aspect-ratio: 1;
+    height: auto;
+  }
+
+  .grid-tile-content {
+    display: grid;
+    place-items: center;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: var(--radius);
+    font-weight: 600;
+    font-size: 0.9rem;
+    box-sizing: border-box;
+    /* width/height matching the tile's own size (see the grid's
+       auto-fill track size below) are NOT redundant with data-⚓️-fill's
+       inset: anchor(inside) — confirmed live, without them this
+       visibly collapses to ~0px width partway through every reflow
+       transition, even though the size never actually needed to
+       change (only the position). See SPEC.md, Known Browser
+       Limitations. */
+    width: 4.5rem;
+    height: 4.5rem;
+    transition: inset 0.2s ease;
   }
 
   /* Card rows built with the library instead of grid/flex — see the HTML

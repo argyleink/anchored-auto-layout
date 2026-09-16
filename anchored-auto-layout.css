@@ -42,7 +42,7 @@
 [data-⚓️-pin-all], [data-⚓️-pin-x], [data-⚓️-pin-y], [data-⚓️-pin-top], [data-⚓️-pin-bottom], [data-⚓️-pin-leading], [data-⚓️-pin-trailing],
 [data-⚓️-above], [data-⚓️-below], [data-⚓️-before], [data-⚓️-after],
 [data-⚓️-align-top], [data-⚓️-align-bottom], [data-⚓️-align-leading], [data-⚓️-align-trailing],
-[data-⚓️-stretch-y], [data-⚓️-stretch-x], [data-⚓️-area],
+[data-⚓️-stretch-y], [data-⚓️-stretch-x], [data-⚓️-fill], [data-⚓️-area],
 [data-⚓️-sync-width], [data-⚓️-sync-height],
 [data-⚓️-align-x], [data-⚓️-align-y], [data-⚓️-center-all] {
   position: absolute;
@@ -178,6 +178,36 @@
   inset-inline-start: anchor(start);
   inset-inline-end: anchor(end);
 }
+
+/* Anchor Fill — both axes at once, via the single `inset: anchor(inside)`
+   form rather than data-⚓️-stretch-x + data-⚓️-stretch-y combined. Looks
+   redundant with that combo (same static result: fills the anchor's
+   box) but isn't interchangeable: confirmed live that transitioning 4
+   independent longhand insets (stretch-x's 2 + stretch-y's 2, each with
+   its own separate anchor() call) desyncs during a fast reflow — e.g. a
+   CSS grid's tiles re-anchoring as the grid's own column count changes
+   — producing a real, visible collapse-to-zero-width glitch before
+   snapping to the correct size, even when the old and new widths are
+   identical and only the position actually needed to move. The single
+   `inset: anchor(inside)` shorthand does not have this problem (verified
+   against the same reflow scenario) — the browser can treat it as one
+   atomic interpolation instead of 4 independently-animating longhands
+   that can arrive at their targets at slightly different times. Use this
+   whenever the target needs to both fill its anchor AND participate in a
+   transition/morph across a reflow; stretch-x + stretch-y are still fine
+   for a non-animated fill, or one animated on only one axis.
+
+   Second gotcha, also confirmed live: even with the single-shorthand
+   form, a target relying PURELY on the 4 insets for its size (no
+   explicit width/height) still shows the same zero-collapse glitch
+   while animating — the browser seems to derive the used width/height
+   from momentarily-desynced interpolated inset values rather than
+   computing it as one atomic box. Pairing data-⚓️-fill with an explicit
+   width/height (matching whatever size the anchor is expected to be)
+   fixes it: the box's size is then authoritative and fixed, only its
+   position is left for the transition to actually animate. */
+[data-⚓️-fill^="--"] { inset: anchor(attr(data-⚓️-fill type(<custom-ident>)) inside); }
+[data-⚓️-fill=""]    { inset: anchor(inside); }
 
 
 /* =========================================
