@@ -346,13 +346,21 @@
 /* =========================================
    8. Visibility State
    ========================================= */
+/* The CSSWG renamed the plural keywords to singular (anchors-visible ->
+   anchor-visible, anchors-valid -> anchor-valid) and Chrome 157 ships the
+   singular names, keeping the plurals as deprecated aliases; anchor-valid
+   itself is brand new there (the old plural anchors-valid was never
+   shippable). Each value therefore declares the plural first and the
+   singular second: a browser that doesn't know a keyword drops that whole
+   declaration at parse time, so older engines keep the plural (where it
+   exists) and newer ones take the singular, with no @supports needed. */
 [data-⚓️-visibility="always"]              { position-visibility: always; }
-[data-⚓️-visibility="valid"]               { position-visibility: anchors-valid; }
-[data-⚓️-visibility="visible"]             { position-visibility: anchors-visible; }
+[data-⚓️-visibility="valid"]               { position-visibility: anchors-valid; position-visibility: anchor-valid; }
+[data-⚓️-visibility="visible"]             { position-visibility: anchors-visible; position-visibility: anchor-visible; }
 [data-⚓️-visibility="no-overflow"]         { position-visibility: no-overflow; }
-[data-⚓️-visibility="valid-no-overflow"]   { position-visibility: anchors-valid no-overflow; }
-[data-⚓️-visibility="visible-no-overflow"] { position-visibility: anchors-visible no-overflow; }
-[data-⚓️-visibility="all"]                 { position-visibility: anchors-valid anchors-visible no-overflow; }
+[data-⚓️-visibility="valid-no-overflow"]   { position-visibility: anchors-valid no-overflow; position-visibility: anchor-valid no-overflow; }
+[data-⚓️-visibility="visible-no-overflow"] { position-visibility: anchors-visible no-overflow; position-visibility: anchor-visible no-overflow; }
+[data-⚓️-visibility="all"]                 { position-visibility: anchors-valid anchors-visible no-overflow; position-visibility: anchor-valid anchor-visible no-overflow; }
 
 
 /* =========================================

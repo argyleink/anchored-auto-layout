@@ -44,23 +44,40 @@
 <script src="support/harness.js"></script>
 <script>
 window.addEventListener("load", () => {
-  const expected = {
-    "v-always": "always",
-    "v-valid": "anchors-valid",
-    "v-visible": "anchors-visible",
-    "v-no-overflow": "no-overflow",
-    "v-valid-no-overflow": "anchors-valid no-overflow",
-    "v-visible-no-overflow": "anchors-visible no-overflow",
-    "v-all": "anchors-valid anchors-visible no-overflow",
+  // Each value has a plural (anchors-*, older engines) and singular (anchor-*,
+  // Chrome 157+) spelling; the CSS declares both and the browser keeps the
+  // last one it understands. Expected computed value therefore depends on
+  // what this engine supports.
+  const sup = (v) => CSS.supports("position-visibility", v);
+  const singularOK = sup("anchor-visible");
+  const validSingularOK = sup("anchor-valid");
+  const validPluralOK = sup("anchors-valid");
+
+  const pick = (tokens) => tokens.map((t) => {
+    if (t === "visible") return singularOK ? "anchor-visible" : "anchors-visible";
+    if (t === "valid") return validSingularOK ? "anchor-valid" : "anchors-valid";
+    return t;
+  }).join(" ");
+
+  const cases = {
+    "v-always": ["always"],
+    "v-valid": ["valid"],
+    "v-visible": ["visible"],
+    "v-no-overflow": ["no-overflow"],
+    "v-valid-no-overflow": ["valid", "no-overflow"],
+    "v-visible-no-overflow": ["visible", "no-overflow"],
+    "v-all": ["valid", "visible", "no-overflow"],
   };
 
-  // "anchors-valid" is not supported at all in the current browser (see
-  // SPEC.md's Known Browser Limitations) — any value that includes it is a
-  // documented known-gap probe, not a hard regression gate.
-  const knownGapIds = new Set(["v-valid", "v-valid-no-overflow", "v-all"]);
+  // Any value including "valid" only resolves in engines with anchor-valid
+  // (Chrome 157+) or the old plural; elsewhere it silently falls back to the
+  // initial value — a documented known gap, not a regression gate.
+  const needsValid = (id) => cases[id].includes("valid");
+  const validSupported = validSingularOK || validPluralOK;
 
-  Object.entries(expected).forEach(([id, expectedValue]) => {
-    const runner = knownGapIds.has(id) ? test_known_issue : test;
+  Object.entries(cases).forEach(([id, tokens]) => {
+    const runner = needsValid(id) && !validSupported ? test_known_issue : test;
+    const expectedValue = pick(tokens);
     runner(() => {
       const actual = getComputedStyle(document.getElementById(id)).getPropertyValue("position-visibility").trim();
       assert_equals(actual, expectedValue, `data-⚓️-visibility="${id.replace("v-", "")}"`);

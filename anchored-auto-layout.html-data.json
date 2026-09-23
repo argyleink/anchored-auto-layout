@@ -129,15 +129,15 @@
     },
     {
       "name": "data-⚓️-visibility",
-      "description": "Maps to the real `position-visibility` CSS property (default anchors-visible). Note: `anchors-valid` (and any value including \"valid\") is not supported in all current browsers — see SPEC.md's Known Browser Limitations.",
+      "description": "Maps to the real `position-visibility` CSS property (default anchor-visible; the deprecated plural anchors-* spellings are declared first as a fallback for older engines). Note: `anchor-valid` (and any value including \"valid\") needs Chrome 157+ — see SPEC.md's Known Browser Limitations.",
       "values": [
         { "name": "always", "description": "position-visibility: always" },
-        { "name": "valid", "description": "position-visibility: anchors-valid" },
-        { "name": "visible", "description": "position-visibility: anchors-visible (the default)" },
+        { "name": "valid", "description": "position-visibility: anchor-valid" },
+        { "name": "visible", "description": "position-visibility: anchor-visible (the default)" },
         { "name": "no-overflow", "description": "position-visibility: no-overflow" },
-        { "name": "valid-no-overflow", "description": "position-visibility: anchors-valid no-overflow" },
-        { "name": "visible-no-overflow", "description": "position-visibility: anchors-visible no-overflow" },
-        { "name": "all", "description": "position-visibility: anchors-valid anchors-visible no-overflow (strictest)" }
+        { "name": "valid-no-overflow", "description": "position-visibility: anchor-valid no-overflow" },
+        { "name": "visible-no-overflow", "description": "position-visibility: anchor-visible no-overflow" },
+        { "name": "all", "description": "position-visibility: anchor-valid anchor-visible no-overflow (strictest)" }
       ]
     },
     {
