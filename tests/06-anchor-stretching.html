@@ -25,7 +25,7 @@
   <div class="cell"><button class="demo-anchor wide-anchor" data-⚓️-name="--a2">stretch-x anchor</button><div class="demo-target" id="t-x" data-⚓️-to="--a2" data-⚓️-stretch-x data-⚓️-below style="height:2rem;">target</div></div>
 </div>
 
-<h2><code>[popover]</code> targets (known gap — see SPEC.md)</h2>
+<h2><code>[popover]</code> targets</h2>
 <div class="row">
   <div class="cell"><button class="demo-anchor tall-anchor" data-⚓️-name="--p1" id="btn-y">stretch-y anchor</button><div class="demo-target" id="p-y" popover data-⚓️-to="--p1" data-⚓️-stretch-y data-⚓️-after style="width:4rem;">target</div></div>
 </div>
@@ -50,15 +50,15 @@ window.addEventListener("load", () => {
   document.getElementById("p-y").showPopover();
 
   requestAnimationFrame(() => requestAnimationFrame(() => {
-    // Documented known-gap probe (see SPEC.md), not a hard regression gate:
-    // test_known_issue keeps the real assertion running so a future browser
-    // fix shows up as a flagged XPASS instead of staying silently broken.
-    test_known_issue(() => {
+    // Was a documented known gap: the UA popover styles (inset: 0, fit-content
+    // sizing) over-constrained the stretch. Fixed by the zero-specificity
+    // top-layer reset in section 1 — now a real regression guard.
+    test(() => {
       const a = document.getElementById("btn-y").getBoundingClientRect();
       const t = document.getElementById("p-y").getBoundingClientRect();
       assert_approx_equals(t.top, a.top, 1, "target top should equal anchor top");
       assert_approx_equals(t.bottom, a.bottom, 1, "target bottom should equal anchor bottom");
-    }, "[popover]: data-⚓️-stretch-y spans the anchor's full block axis (known browser gap — see SPEC.md)");
+    }, "[popover]: data-⚓️-stretch-y spans the anchor's full block axis ");
 
     done();
   }));

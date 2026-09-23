@@ -19,7 +19,7 @@
     },
     {
       "name": "data-⚓️-scope",
-      "description": "Anchor scoping shorthand.",
+      "description": "Anchor scoping shorthand: `all`, or a dashed-ident (`--name`) to scope just that anchor name (same as data-⚓️-scope-name).",
       "values": [{ "name": "all", "description": "Scopes all anchor names within this subtree — sets `anchor-scope: all`." }]
     },
     { "name": "data-⚓️-pin-all", "description": "Pins the target to all four edges of its containing block." },
@@ -68,6 +68,10 @@
     {
       "name": "data-⚓️-stretch-y",
       "description": "Spans the target across the anchor's full block axis."
+    },
+    {
+      "name": "data-⚓️-fill",
+      "description": "Fills the anchor's full box on both axes (`inset: anchor(inside)`). Use instead of stretch-x + stretch-y when the target also transitions; pair with an explicit width/height so it doesn't collapse mid-animation."
     },
     {
       "name": "data-⚓️-sync-width",

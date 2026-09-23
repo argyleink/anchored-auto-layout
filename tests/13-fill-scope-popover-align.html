@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fill, named scope, popover align-self</title>
+<link rel="stylesheet" href="../anchored-auto-layout.css">
+<link rel="stylesheet" href="support/harness.css">
+<style>
+  .cell { position: relative; height: 60px; }
+  .anc { position: absolute; left: 100px; top: 20px; width: 120px; height: 30px; }
+</style>
+</head>
+<body>
+<h1>Fill / named scope / popover align-self <a href="index.html">← all tests</a></h1>
+<p class="description">
+  Regression guards: <code>data-⚓️-fill</code> covers its anchor's box,
+  <code>data-⚓️-scope="--name"</code> (the documented named form) isolates a
+  repeated anchor name, and the zero-specificity top-layer reset lets
+  <code>data-⚓️-align-self</code> work on a <code>[popover]</code> exactly as on a
+  plain element.
+</p>
+
+<div class="cell" data-⚓️-root>
+  <button class="anc" data-⚓️-name="--f">anchor</button>
+  <div id="fill" data-⚓️-to="--f" data-⚓️-fill style="background:#333"></div>
+</div>
+
+<div class="cell" data-⚓️-scope="--tile" data-⚓️-name="--tile" style="position:relative">
+  <span id="scoped" data-⚓️-to="--tile" data-⚓️-fill></span>
+</div>
+<div class="cell" data-⚓️-scope="--tile" data-⚓️-name="--tile" style="position:relative;margin-top:2rem">
+  <span id="scoped2" data-⚓️-to="--tile" data-⚓️-fill></span>
+</div>
+
+<div class="cell" data-⚓️-root style="margin-top:3rem">
+  <button class="anc" id="ba" data-⚓️-name="--p">anchor</button>
+  <div id="plain" data-⚓️-to="--p" data-⚓️-stretch-x data-⚓️-align-self="center" style="width:20px;height:10px"></div>
+  <div id="pop" popover="manual" data-⚓️-to="--p" data-⚓️-stretch-x data-⚓️-align-self="center" style="width:20px;height:10px"></div>
+</div>
+
+<div id="try-y" data-⚓️-try="flip-y"></div>
+<div id="try-x" data-⚓️-try="flip-x"></div>
+<div id="try-all" data-⚓️-try="flip-all"></div>
+
+<script src="support/harness.js"></script>
+<script>
+window.addEventListener("load", () => {
+  document.getElementById("pop").showPopover();
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const R = (id) => document.getElementById(id).getBoundingClientRect();
+    test(() => {
+      const a = R("fill").width, b = document.querySelector('[data-⚓️-name="--f"]').getBoundingClientRect();
+      const f = R("fill");
+      assert_approx_equals(f.left, b.left, 1); assert_approx_equals(f.right, b.right, 1);
+      assert_approx_equals(f.top, b.top, 1); assert_approx_equals(f.bottom, b.bottom, 1);
+    }, "data-⚓️-fill covers the anchor's whole box");
+
+    test(() => {
+      const t1 = document.getElementById("scoped").parentElement.getBoundingClientRect();
+      const t2 = document.getElementById("scoped2").parentElement.getBoundingClientRect();
+      const s1 = R("scoped"), s2 = R("scoped2");
+      assert_approx_equals(s1.top, t1.top, 1, "first tile's fill sits on the first tile");
+      assert_approx_equals(s2.top, t2.top, 1, "second tile's fill sits on the second tile, not the first");
+    }, 'data-⚓️-scope="--name" isolates repeated anchor names');
+
+    test(() => {
+      const anchor = R("ba"), p = R("plain"), q = R("pop");
+      assert_approx_equals(q.left, p.left, 1, "popover align-self=center matches plain element");
+      assert_approx_equals(q.left, anchor.left + (anchor.width - 20) / 2, 1, "and is centered in the stretch");
+    }, "[popover]: data-⚓️-align-self works like on a plain element");
+    test(() => {
+      const f = (id) => getComputedStyle(document.getElementById(id)).positionTryFallbacks;
+      assert_equals(f("try-y"), "flip-block");
+      assert_equals(f("try-x"), "flip-inline");
+      assert_equals(f("try-all"), "flip-block, flip-inline, flip-block flip-inline");
+    }, "bare data-⚓️-try flip-y/x/all rules resolve (an unterminated comment once swallowed flip-y)");
+    done();
+  }));
+});
+</script>
+</body>
+</html>

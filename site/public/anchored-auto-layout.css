@@ -25,14 +25,21 @@
 }
 
 /* Native Top-Layer Reset */
-/* No `inset` shorthand here on purpose: :is(dialog, [popover])[data-⚓️-to]
-   has higher specificity (0,2,0) than every single-attribute positioning
-   rule below it (0,1,0), so an `inset: auto` here would silently win the
-   cascade and null out every anchor()-driven inset-* longhand regardless
-   of source order. Margin/max-width/max-height don't collide with
-   anything else, so they're safe to reset directly. */
-:is(dialog, [popover])[data-⚓️-to] {
+/* [popover]/<dialog> ship UA styles (margin auto, inset: 0, fit-content
+   sizing, max-size caps) that over-constrain anchor-positioned boxes. The
+   whole selector is wrapped in :where() so it has ZERO specificity: it
+   loses to every attribute rule below (margin: 0 used to sit at (0,2,0)
+   and silently beat data-⚓️-align-self's margins on popovers) and to any
+   author class, yet still beats the UA sheet, which is all it needs to do.
+   inset/width/height are safe to reset now for the same reason — a
+   zero-specificity `inset: auto` can no longer null out the anchor()
+   longhands. Confirmed live: this alone makes data-⚓️-stretch-y size a
+   popover correctly (it used to render ~20% short). */
+:where(:is(dialog, [popover])[data-⚓️-to]) {
   margin: 0;
+  inset: auto;
+  width: auto;
+  height: auto;
   max-width: none;
   max-height: none;
 }
@@ -55,6 +62,7 @@
    2. Anchor Scoping (Component Isolation)
    ========================================= */
 [data-⚓️-scope="all"] { anchor-scope: all; }
+[data-⚓️-scope^="--"] { anchor-scope: attr(data-⚓️-scope type(<custom-ident>)); }
 [data-⚓️-scope-name]  { anchor-scope: attr(data-⚓️-scope-name type(<custom-ident>)); }
 
 
@@ -195,7 +203,17 @@
    that can arrive at their targets at slightly different times. Use this
    whenever the target needs to both fill its anchor AND participate in a
    transition/morph across a reflow; stretch-x + stretch-y are still fine
-   for a non-animated fill, or one animated on only one axis. */
+   for a non-animated fill, or one animated on only one axis.
+
+   Second gotcha, also confirmed live: even with the single-shorthand
+   form, a target relying PURELY on the 4 insets for its size (no
+   explicit width/height) still shows the same zero-collapse glitch
+   while animating — the browser seems to derive the used width/height
+   from momentarily-desynced interpolated inset values rather than
+   computing it as one atomic box. Pairing data-⚓️-fill with an explicit
+   width/height (matching whatever size the anchor is expected to be)
+   fixes it: the box's size is then authoritative and fixed, only its
+   position is left for the transition to actually animate. */
 [data-⚓️-fill^="--"] { inset: anchor(attr(data-⚓️-fill type(<custom-ident>)) inside); }
 [data-⚓️-fill=""]    { inset: anchor(inside); }
 
@@ -301,12 +319,12 @@
   position-area: inline-end;
 }
 
-[data-⚓️-below][data-⚓️-try="flip-y"],
-[data-⚓️-below][data-⚓️-try="flip-all"] {
+[data-⚓️-below=""][data-⚓️-try="flip-y"],
+[data-⚓️-below=""][data-⚓️-try="flip-all"] {
   position-try-fallbacks: --⚓️-flip-to-above;
 }
-[data-⚓️-after][data-⚓️-try="flip-x"],
-[data-⚓️-after][data-⚓️-try="flip-all"] {
+[data-⚓️-after=""][data-⚓️-try="flip-x"],
+[data-⚓️-after=""][data-⚓️-try="flip-all"] {
   position-try-fallbacks: --⚓️-flip-to-before;
 }
 :is(dialog, [popover])[data-⚓️-above=""][data-⚓️-try="flip-y"],
@@ -321,7 +339,7 @@
 /* Everything else falls through to the built-in keywords: plain (non
    popover/dialog) above/before, the explicit named form of above/before
    (still translate-based on every target type, see section 4), and
-   align-*/stretch-*/center combined with try/flip — flipping an
+   align, stretch and center combined with try/flip — flipping an
    alignment/stretch/center attribute isn't a well-defined "opposite" the
    way below<->above is, so these were never covered by the fix above
    regardless — same native-keyword behavior as before. */
@@ -336,13 +354,21 @@
 /* =========================================
    8. Visibility State
    ========================================= */
+/* The CSSWG renamed the plural keywords to singular (anchors-visible ->
+   anchor-visible, anchors-valid -> anchor-valid) and Chrome 157 ships the
+   singular names, keeping the plurals as deprecated aliases; anchor-valid
+   itself is brand new there (the old plural anchors-valid was never
+   shippable). Each value therefore declares the plural first and the
+   singular second: a browser that doesn't know a keyword drops that whole
+   declaration at parse time, so older engines keep the plural (where it
+   exists) and newer ones take the singular, with no @supports needed. */
 [data-⚓️-visibility="always"]              { position-visibility: always; }
-[data-⚓️-visibility="valid"]               { position-visibility: anchors-valid; }
-[data-⚓️-visibility="visible"]             { position-visibility: anchors-visible; }
+[data-⚓️-visibility="valid"]               { position-visibility: anchors-valid; position-visibility: anchor-valid; }
+[data-⚓️-visibility="visible"]             { position-visibility: anchors-visible; position-visibility: anchor-visible; }
 [data-⚓️-visibility="no-overflow"]         { position-visibility: no-overflow; }
-[data-⚓️-visibility="valid-no-overflow"]   { position-visibility: anchors-valid no-overflow; }
-[data-⚓️-visibility="visible-no-overflow"] { position-visibility: anchors-visible no-overflow; }
-[data-⚓️-visibility="all"]                 { position-visibility: anchors-valid anchors-visible no-overflow; }
+[data-⚓️-visibility="valid-no-overflow"]   { position-visibility: anchors-valid no-overflow; position-visibility: anchor-valid no-overflow; }
+[data-⚓️-visibility="visible-no-overflow"] { position-visibility: anchors-visible no-overflow; position-visibility: anchor-visible no-overflow; }
+[data-⚓️-visibility="all"]                 { position-visibility: anchors-valid anchors-visible no-overflow; position-visibility: anchor-valid anchor-visible no-overflow; }
 
 
 /* =========================================
@@ -398,5 +424,18 @@
     height: anchor-size(block);
 
     opacity: 0;
+  }
+}
+
+
+/* =========================================
+   10. Reduced Motion
+   ========================================= */
+/* Keep the opacity fade (no spatial travel) and snap geometry: morph
+   otherwise animates inset/size/position-area/translate for 0.5s and runs
+   the @starting-style entry from a collapsed box. */
+@media (prefers-reduced-motion: reduce) {
+  [data-⚓️-transition="morph"] {
+    transition: opacity 0.2s ease;
   }
 }
