@@ -149,9 +149,9 @@
    snapping to the correct size, even when the old and new widths are
    identical and only the position actually needed to move. The single
    `inset: anchor(inside)` shorthand does not have this problem (verified
-   against the same reflow scenario) — the browser can treat it as one
-   atomic interpolation instead of 4 independently-animating longhands
-   that can arrive at their targets at slightly different times. Use this
+   against the same reflow scenario) — empirically it doesn't
+   collapse (why isn't established: Chrome still reports four separate
+   inset-* transitions for it, so it isn't literally one atomic tween). Use this
    whenever the target needs to both fill its anchor AND participate in a
    transition/morph across a reflow; stretch-x + stretch-y are still fine
    for a non-animated fill, or one animated on only one axis.
