@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>data-⚓️-side + flip</title>
+<link rel="stylesheet" href="../anchored-auto-layout.css">
+<link rel="stylesheet" href="support/harness.css">
+<style>
+  /* Fixed anchor directly on the viewport, on a page that doesn't scroll:
+     an extra positioned wrapper or a scrollable document changes what
+     position-try measures the overflow against (see test 09). */
+  #fa { position: fixed; left: 100px; bottom: 20px; }
+  #fb { position: fixed; left: 100px; top: 20px; }
+</style>
+</head>
+<body>
+<h1>Side + flip <a href="index.html">← all tests</a></h1>
+<p class="description"><code>data-⚓️-side</code> with <code>data-⚓️-try</code> flips natively, in both directions, on popovers.</p>
+<button id="fa" data-⚓️-name="--fa">low anchor</button>
+<div id="ff" popover="manual" data-⚓️-to="--fa" data-⚓️-side="below" data-⚓️-try="flip-y" style="height:80px;width:80px"></div>
+<button id="fb" data-⚓️-name="--fb">high anchor</button>
+<div id="fg" popover="manual" data-⚓️-to="--fb" data-⚓️-side="above" data-⚓️-try="flip-y" style="height:80px;width:80px"></div>
+<script src="support/harness.js"></script>
+<script>
+window.addEventListener("load", () => {
+  document.getElementById("ff").showPopover();
+  document.getElementById("fg").showPopover();
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const R = (id) => document.getElementById(id).getBoundingClientRect();
+    test(() => {
+      const a = R("fa"), t = R("ff");
+      assert_true(t.bottom <= window.innerHeight + 1, "flipped box fits the viewport");
+      assert_approx_equals(t.bottom, a.top, 1, "side=below overflowing flips above the anchor");
+    }, "side=below + flip-y flips to above");
+    test(() => {
+      const a = R("fb"), t = R("fg");
+      assert_true(t.top >= -1, "flipped box fits the viewport");
+      assert_approx_equals(t.top, a.bottom, 1, "side=above overflowing flips below the anchor");
+    }, "side=above + flip-y flips to below (the reverse direction)");
+    done();
+  }));
+});
+</script>
+</body>
+</html>

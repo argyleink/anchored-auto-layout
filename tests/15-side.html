@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>data-⚓️-side</title>
+<link rel="stylesheet" href="../anchored-auto-layout.css">
+<link rel="stylesheet" href="support/harness.css">
+<style>
+  .stage { position: relative; height: 240px; margin-bottom: 1rem; }
+  .anc { position: absolute; left: 200px; top: 100px; width: 100px; height: 30px; }
+  .box { width: 40px; height: 20px; background: #333; }
+</style>
+</head>
+<body>
+<h1>data-⚓️-side <a href="index.html">← all tests</a></h1>
+<p class="description">
+  One attribute, four values (<code>above|below|before|after</code>), same
+  behavior as the booleans: rest positions, RTL mirroring, native flips,
+  tweening with <code>data-⚓️-tween</code>, and a value change is the whole swap.
+</p>
+
+<div class="stage" data-⚓️-root>
+  <button class="anc" data-⚓️-name="--s1">a</button>
+  <div id="sa" class="box" data-⚓️-to="--s1" data-⚓️-side="above"></div>
+  <div id="sb" class="box" data-⚓️-to="--s1" data-⚓️-side="below"></div>
+  <div id="sbf" class="box" data-⚓️-to="--s1" data-⚓️-side="before"></div>
+  <div id="saf" class="box" data-⚓️-to="--s1" data-⚓️-side="after"></div>
+</div>
+
+<div class="stage" dir="rtl" data-⚓️-root>
+  <button class="anc" id="ranc" data-⚓️-name="--s2">a</button>
+  <div id="rbf" class="box" data-⚓️-to="--s2" data-⚓️-side="before"></div>
+  <div id="raf" class="box" data-⚓️-to="--s2" data-⚓️-side="after"></div>
+</div>
+
+<div class="stage" data-⚓️-root>
+  <button class="anc" data-⚓️-name="--s3">a</button>
+  <div id="sw" class="box" data-⚓️-to="--s3" data-⚓️-side="below" data-⚓️-tween data-⚓️-transition="glide"></div>
+</div>
+
+<script src="support/harness.js"></script>
+<script>
+const R = (id) => document.getElementById(id).getBoundingClientRect();
+const raf = () => new Promise((r) => requestAnimationFrame(r));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const sideAttr = () => [...document.getElementById("sw").attributes].find((a) => a.name.endsWith("-side")).name;
+
+window.addEventListener("load", async () => {
+  await sleep(150);
+
+  const a = document.querySelector('[data-⚓️-name="--s1"]').getBoundingClientRect();
+  test(() => {
+    assert_approx_equals(R("sa").bottom, a.top, 1, "above");
+    assert_approx_equals(R("sb").top, a.bottom, 1, "below");
+    assert_approx_equals(R("sbf").right, a.left, 1, "before");
+    assert_approx_equals(R("saf").left, a.right, 1, "after");
+  }, "side=above|below|before|after rest on the right edges");
+
+  const ra = R("ranc");
+  test(() => {
+    assert_approx_equals(R("rbf").left, ra.right, 1, "RTL before = anchor's right");
+    assert_approx_equals(R("raf").right, ra.left, 1, "RTL after = anchor's left");
+  }, "side=before/after mirror in RTL");
+
+  // one value change is the whole swap, and it tweens
+  const anc3 = document.querySelector('[data-⚓️-name="--s3"]').getBoundingClientRect();
+  const belowTop = R("sw").top;
+  document.getElementById("sw").setAttribute(sideAttr(), "above");
+  const samples = [], t0 = performance.now();
+  while (performance.now() - t0 < 500) { samples.push(R("sw").top); await raf(); }
+  const aboveTop = R("sw").top;
+  test(() => {
+    assert_approx_equals(belowTop, anc3.bottom, 1);
+    assert_approx_equals(aboveTop + 20, anc3.top, 1);
+    const between = samples.filter((y) => y < belowTop - 3 && y > aboveTop + 3);
+    assert_true(between.length >= 3, `tweens (saw ${between.length} intermediate frames)`);
+  }, "changing side's value swaps below→above; with data-⚓️-tween it tweens");
+
+  document.getElementById("sw").setAttribute(sideAttr(), "below");
+  await sleep(500);
+  test(() => {
+    assert_approx_equals(R("sw").top, anc3.bottom, 1, "and back to below");
+  }, "swapping back returns to the original edge");
+
+  done();
+});
+</script>
+</body>
+</html>

@@ -21,16 +21,12 @@
 <body>
 <h1>Collision Resolution <a href="index.html">← all tests</a></h1>
 <p class="description">
-  <code>data-⚓️-try</code> maps to <code>position-try-fallbacks</code>, using
-  custom <code>@position-try</code> blocks (not the built-in
-  <code>flip-block</code>/<code>flip-inline</code> keywords, which reproduce
-  the popover end-only-inset bug on their own — see SPEC.md) for
-  <code>below&harr;above</code> and <code>after&harr;before</code>. Tested on
-  both plain elements and <code>[popover]</code> targets. The reverse
-  directions (<code>data-⚓️-above</code>/<code>data-⚓️-before</code>
-  flipping) are a documented, separate known gap — probed at the bottom of
-  this page.
-</p>
+  <code>data-⚓️-try</code> maps to <code>position-try-fallbacks</code> using the
+  built-in <code>flip-block</code>/<code>flip-inline</code> keywords, which work
+  on plain elements and <code>[popover]</code> targets in both directions
+  (<code>below&harr;above</code>, <code>after&harr;before</code>) now that the
+  top-layer reset clears the UA popover insets and the end edges are logical
+  insets.</p>
 
 <h2>Plain (non-popover) targets</h2>
 <button class="demo-anchor" id="bottom-anchor" data-⚓️-name="--bottom-anchor">anchor near viewport bottom</button>

@@ -81,6 +81,16 @@
       "description": "Fills the anchor's full box on both axes (`inset: anchor(inside)` plus width/height from `anchor-size()`). Use instead of stretch-x + stretch-y when the target also transitions — it doesn't collapse mid-animation."
     },
     {
+      "name": "data-⚓️-side",
+      "description": "Outside edge as one attribute: which side of the anchor the target sits on. Same as the boolean data-⚓️-above/below/before/after, but a state change is a single value swap. Requires data-⚓️-to.",
+      "values": [
+        { "name": "above", "description": "Bottom edge on the anchor's top edge." },
+        { "name": "below", "description": "Top edge on the anchor's bottom edge." },
+        { "name": "before", "description": "Inline-end edge on the anchor's inline-start edge (left in LTR, right in RTL)." },
+        { "name": "after", "description": "Inline-start edge on the anchor's inline-end edge (right in LTR, left in RTL)." }
+      ]
+    },
+    {
       "name": "data-⚓️-tween",
       "description": "Opt-in: makes above/before/align-bottom/align-trailing swaps (e.g. below → above) tween instead of snap, via a start inset + percentage translate. Horizontal writing modes only; don't combine with data-⚓️-try. Use with data-⚓️-transition=morph|glide."
     },

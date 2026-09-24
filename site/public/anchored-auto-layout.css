@@ -47,7 +47,7 @@
 /* Automatically remove targets and layout modifiers from document flow */
 [data-⚓️-to],
 [data-⚓️-pin-all], [data-⚓️-pin-x], [data-⚓️-pin-y], [data-⚓️-pin-top], [data-⚓️-pin-bottom], [data-⚓️-pin-leading], [data-⚓️-pin-trailing],
-[data-⚓️-above], [data-⚓️-below], [data-⚓️-before], [data-⚓️-after],
+[data-⚓️-above], [data-⚓️-below], [data-⚓️-before], [data-⚓️-after], [data-⚓️-side], [data-⚓️-side],
 [data-⚓️-align-top], [data-⚓️-align-bottom], [data-⚓️-align-leading], [data-⚓️-align-trailing],
 [data-⚓️-stretch-y], [data-⚓️-stretch-x], [data-⚓️-fill], [data-⚓️-area],
 [data-⚓️-sync-width], [data-⚓️-sync-height],
@@ -105,6 +105,30 @@
 
 [data-⚓️-after^="--"]  { inset-inline-start: anchor(attr(data-⚓️-after type(<custom-ident>)) end); }
 [data-⚓️-after=""]     { inset-inline-start: anchor(end); }
+
+/* Side — the four outside-edge attributes as ONE attribute whose value is
+   the side: data-⚓️-side="above|below|before|after". Same insets as the
+   boolean forms (implicit anchor: the element's data-⚓️-to), so changing the
+   value is the whole state change and above+below can't both be set. Use the
+   boolean forms when you need a named anchor per edge. */
+[data-⚓️-side="above"]  { inset-block-end: anchor(start); }
+[data-⚓️-side="below"]  { inset-block-start: anchor(end); }
+[data-⚓️-side="before"] { inset-inline-end: anchor(start); }
+[data-⚓️-side="after"]  { inset-inline-start: anchor(end); }
+
+/* Side — the same four outside edges as above/below/before/after, but as ONE
+   attribute whose value is the side: data-⚓️-side="above|below|before|after".
+   Same declarations as the booleans, so it behaves identically (logical,
+   RTL-correct, native data-⚓️-try flips work). The point is state-driven UI:
+   flipping a tooltip, docking a panel or mirroring a bubble is a single value
+   change (el.setAttribute("data-⚓️-side", "above")) instead of removing one
+   boolean and adding another, and two sides can never be set at once.
+   Anchors through data-⚓️-to like everything else; there is no explicit
+   named-anchor form (use the booleans for that). */
+[data-⚓️-side="above"]  { inset-block-end: anchor(start); }
+[data-⚓️-side="below"]  { inset-block-start: anchor(end); }
+[data-⚓️-side="before"] { inset-inline-end: anchor(start); }
+[data-⚓️-side="after"]  { inset-inline-start: anchor(end); }
 
 /* Inside Alignment */
 [data-⚓️-align-top^="--"]     { inset-block-start: anchor(attr(data-⚓️-align-top type(<custom-ident>)) start); }
@@ -181,13 +205,19 @@
 }
 [data-⚓️-tween][data-⚓️-above=""]      { inset-block-end: auto; inset-block-start: anchor(start); --⚓️-ty: -100%; }
 [data-⚓️-tween][data-⚓️-above^="--"]   { inset-block-end: auto; inset-block-start: anchor(attr(data-⚓️-above type(<custom-ident>)) start); --⚓️-ty: -100%; }
+[data-⚓️-tween][data-⚓️-side="above"]       { inset-block-end: auto; inset-block-start: anchor(start); --⚓️-ty: -100%; }
+[data-⚓️-tween][data-⚓️-side="before"]      { inset-inline-end: auto; inset-inline-start: anchor(start); --⚓️-tx: -100%; }
 [data-⚓️-tween][data-⚓️-align-bottom=""]     { inset-block-end: auto; inset-block-start: anchor(end); --⚓️-ty: -100%; }
 [data-⚓️-tween][data-⚓️-align-bottom^="--"]  { inset-block-end: auto; inset-block-start: anchor(attr(data-⚓️-align-bottom type(<custom-ident>)) end); --⚓️-ty: -100%; }
 [data-⚓️-tween][data-⚓️-before=""]     { inset-inline-end: auto; inset-inline-start: anchor(start); --⚓️-tx: -100%; }
 [data-⚓️-tween][data-⚓️-before^="--"]  { inset-inline-end: auto; inset-inline-start: anchor(attr(data-⚓️-before type(<custom-ident>)) start); --⚓️-tx: -100%; }
 [data-⚓️-tween][data-⚓️-align-trailing=""]    { inset-inline-end: auto; inset-inline-start: anchor(end); --⚓️-tx: -100%; }
 [data-⚓️-tween][data-⚓️-align-trailing^="--"] { inset-inline-end: auto; inset-inline-start: anchor(attr(data-⚓️-align-trailing type(<custom-ident>)) end); --⚓️-tx: -100%; }
+[data-⚓️-tween][data-⚓️-side="above"]  { inset-block-end: auto; inset-block-start: anchor(start); --⚓️-ty: -100%; }
+[data-⚓️-tween][data-⚓️-side="before"] { inset-inline-end: auto; inset-inline-start: anchor(start); --⚓️-tx: -100%; }
 [data-⚓️-tween][data-⚓️-before]:dir(rtl),
+[data-⚓️-tween][data-⚓️-side="before"]:dir(rtl),
+[data-⚓️-tween][data-⚓️-side="before"]:dir(rtl),
 [data-⚓️-tween][data-⚓️-align-trailing]:dir(rtl) { --⚓️-tx: 100%; }
 
 
