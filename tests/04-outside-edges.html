@@ -87,13 +87,13 @@ window.addEventListener("load", () => {
     test(() => {
       const a = document.getElementById("btn-above").getBoundingClientRect();
       const t = document.getElementById("p-above").getBoundingClientRect();
-      assert_approx_equals(t.bottom, a.top, 1, "target bottom should equal anchor top (regression guard for the translate workaround)");
+      assert_approx_equals(t.bottom, a.top, 1, "target bottom should equal anchor top");
     }, "[popover]: data-⚓️-above positions above the anchor");
 
     test(() => {
       const a = document.getElementById("btn-before").getBoundingClientRect();
       const t = document.getElementById("p-before").getBoundingClientRect();
-      assert_approx_equals(t.right, a.left, 1, "target right should equal anchor left (regression guard for the translate workaround)");
+      assert_approx_equals(t.right, a.left, 1, "target right should equal anchor left");
     }, "[popover]: data-⚓️-before positions before (left of) the anchor");
 
     test(() => {

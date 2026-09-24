@@ -20,7 +20,7 @@
   composition variables: two different "end-only" attributes
   (<code>above</code> + <code>align-trailing</code>) landing on the
   <em>same</em> element, each needing to contribute its own axis of
-  <code>translate</code> without clobbering the other's.
+  each on its own axis (independent logical insets).
 </p>
 
 <div class="row">
@@ -65,7 +65,7 @@ window.addEventListener("load", () => {
       const t = document.getElementById("p-composed").getBoundingClientRect();
       assert_approx_equals(t.bottom, a.top, 1, "target bottom should equal anchor top (the 'above' contribution, --⚓️-ty)");
       assert_approx_equals(t.right, a.right, 1, "target right should equal anchor right (the 'align-trailing' contribution, --⚓️-tx)");
-    }, "above + align-trailing compose on one element without one translate axis clobbering the other");
+    }, "above + align-trailing compose on one element on independent axes");
 
     test(() => {
       // align-y="center" (anchor-center) intentionally overrides stretch-y's

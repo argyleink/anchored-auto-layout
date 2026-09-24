@@ -38,6 +38,17 @@
   <div id="pop" popover="manual" data-⚓️-to="--p" data-⚓️-stretch-x data-⚓️-align-self="center" style="width:20px;height:10px"></div>
 </div>
 
+<div dir="rtl" style="position:relative;height:120px;margin-top:2rem" data-⚓️-root id="rtl-root">
+  <button id="ra" data-⚓️-name="--ra" style="position:absolute;left:200px;top:60px;width:100px;height:30px">rtl anchor</button>
+  <div id="rbefore" data-⚓️-to="--ra" data-⚓️-before style="width:40px;height:20px;top:0"></div>
+  <div id="rtrail" data-⚓️-to="--ra" data-⚓️-below data-⚓️-align-trailing style="width:40px;height:20px"></div>
+</div>
+<div style="position:relative;height:200px;margin-top:2rem" data-⚓️-root>
+  <button id="va" data-⚓️-name="--va" style="position:absolute;left:200px;top:100px;width:100px;height:30px">v</button>
+  <div id="vabove" data-⚓️-to="--va" data-⚓️-above data-⚓️-align-leading style="width:40px;height:20px"></div>
+  <div id="vbottom" data-⚓️-to="--va" data-⚓️-align-bottom data-⚓️-align-leading style="width:40px;height:20px"></div>
+</div>
+
 <div id="try-y" data-⚓️-try="flip-y"></div>
 <div id="try-x" data-⚓️-try="flip-x"></div>
 <div id="try-all" data-⚓️-try="flip-all"></div>
@@ -74,6 +85,18 @@ window.addEventListener("load", () => {
       assert_equals(f("try-x"), "flip-inline");
       assert_equals(f("try-all"), "flip-block, flip-inline, flip-block flip-inline");
     }, "bare data-⚓️-try flip-y/x/all rules resolve (an unterminated comment once swallowed flip-y)");
+    test(() => {
+      const a = R("ra"), b = R("rbefore"), t = R("rtrail");
+      assert_approx_equals(b.left, a.right, 1, "RTL: 'before' (leading side) sits to the RIGHT of the anchor");
+      assert_approx_equals(t.left, a.left, 1, "RTL: 'align-trailing' flushes to the anchor's LEFT (trailing) edge");
+    }, "RTL: before / align-trailing follow direction");
+
+    test(() => {
+      const a = R("va"), u = R("vabove"), d = R("vbottom");
+      assert_approx_equals(u.bottom, a.top, 1, "above: bottom on anchor top");
+      assert_approx_equals(u.left, a.left, 1, "above + align-leading: left edge flush");
+      assert_approx_equals(d.bottom, a.bottom, 1, "align-bottom: bottom flush with anchor bottom");
+    }, "above / align-bottom use logical end insets (no physical translate)");
     done();
   }));
 });

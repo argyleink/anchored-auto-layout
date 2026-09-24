@@ -77,7 +77,7 @@ window.addEventListener("load", () => {
     test(() => {
       const a = document.getElementById("btn-bottom").getBoundingClientRect();
       const t = document.getElementById("p-bottom").getBoundingClientRect();
-      assert_approx_equals(t.bottom, a.bottom, 1, "target bottom should equal anchor bottom (regression guard for the translate workaround)");
+      assert_approx_equals(t.bottom, a.bottom, 1, "target bottom should equal anchor bottom");
     }, "[popover]: data-⚓️-align-bottom flushes to the anchor's bottom edge");
 
     test(() => {
@@ -89,7 +89,7 @@ window.addEventListener("load", () => {
     test(() => {
       const a = document.getElementById("btn-trailing").getBoundingClientRect();
       const t = document.getElementById("p-trailing").getBoundingClientRect();
-      assert_approx_equals(t.right, a.right, 1, "target right should equal anchor right (regression guard for the translate workaround)");
+      assert_approx_equals(t.right, a.right, 1, "target right should equal anchor right");
     }, "[popover]: data-⚓️-align-trailing flushes to the anchor's trailing edge");
 
     done();
