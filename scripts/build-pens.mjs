@@ -14,7 +14,7 @@ const lib = readFileSync(path.join(root, "anchored-auto-layout.css"), "utf8");
 const read = (p) => (existsSync(p) ? readFileSync(p, "utf8") : "");
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
-const slugs = readdirSync(pens).filter((d) => statSync(path.join(pens, d)).isDirectory()).sort();
+const slugs = readdirSync(pens).filter((d) => !d.startsWith(".") && statSync(path.join(pens, d)).isDirectory()).sort();
 const cards = [];
 for (const slug of slugs) {
   const dir = path.join(pens, slug);

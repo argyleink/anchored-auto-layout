@@ -1,0 +1,5 @@
+{
+  "title": "iOS app shell: nav bar, tab bar, push, sheet and split view (anchored-auto-layout)",
+  "description": "A UITabBarController + UINavigationController shell built from constraints. Large-title nav bar pinned to the safe area (turns to material and shows its inline title as you scroll), tab bar pinned to the bottom safe area, and a scroll view constrained top = navBar.bottom, bottom = tabBar.top. Albums push a detail screen with a back button (side=after to align-leading), the + and ... buttons present a sheet with a grabber and medium/large detents (height = 0.5 or 1.0 x window, bottom = safe area). On a regular-width window the same views reflow into an iPad split view with a floating tab bar and a centred form sheet, by activating a different set of data-⚓️-* attributes. A Constraints inspector lists every view's Auto Layout equivalent and highlights it. JS only swaps attribute sets. Library CSS is inlined at the top of the CSS pane. Chrome-only (CSS anchor positioning, attr(), scroll-driven animations).",
+  "tags": "anchor-positioning,css,ios,auto-layout,uikit"
+}

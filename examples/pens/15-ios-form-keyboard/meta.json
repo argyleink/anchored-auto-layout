@@ -1,0 +1,5 @@
+{
+  "title": "iOS sign-up form + keyboardLayoutGuide · anchored-auto-layout",
+  "description": "A UIKit-style sign-up/login form built as a constraint chain: each field is data-⚓️-below the previous (8pt standard spacing) with equal widths via data-⚓️-sync-width, a grouped inset table whose label/detail rows swap compression-resistance priority by swapping which one anchors to the other, and a primary button anchored data-⚓️-side=\"above\" a simulated keyboardLayoutGuide so it rides the keyboard up while the scroll view shrinks and keeps the focused field visible. Regular width (760px+) becomes an iPad-style two-column sheet (--⚓️-mult-x: 0.5) with a hardware keyboard and a Keyboard toggle. Constraints inspector lists the Auto Layout equivalents. Chrome/Chromium only (CSS anchor positioning + attr() types).",
+  "tags": "ios,auto-layout,anchor-positioning,css,forms,keyboard"
+}

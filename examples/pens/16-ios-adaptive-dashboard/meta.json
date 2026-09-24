@@ -1,0 +1,5 @@
+{
+  "title": "iOS adaptive dashboard: size classes, readable guide & priorities · anchored-auto-layout",
+  "description": "A Health-style summary built like a UIKit screen: safe-area, layout-margin and readable-content (≤672pt) guides; widget cards that each anchor to the previous one and switch from a 1-up stack (compact) to 2-up rows (regular) by swapping one data-⚓️-side value plus sync-width multipliers; a trailing timestamp that hugs while the title resists compression; an optional trend badge (@250) that drops out via data-⚓️-visibility=\"no-overflow\"; a floating toolbar pinned to safeArea.bottom/centerX; a morphing detail sheet; size-class, rotation and Dynamic Type toggles; and a live Constraints inspector that prints real Auto Layout notation from the attributes. Desktop gets a regular-width layout with an iPadOS sidebar. Chrome/Chromium only (anchor positioning, attr() types, anchor-scope).",
+  "tags": "anchor-positioning,css,ios,auto-layout,size-classes,dashboard"
+}

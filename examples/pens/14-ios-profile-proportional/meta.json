@@ -1,0 +1,5 @@
+{
+  "title": "iOS profile with proportional constraints · anchored-auto-layout",
+  "description": "A UIKit-style profile screen built from Auto Layout constraints written as data-⚓️-* attributes: avatar centerX with width = 0.3 × superview (sync-width + --⚓️-mult-x) and 1:1 aspect, name/handle at standard 8pt spacing with a baseline-aligned verified badge, a fillEqually stats row (each 0.333 × width) with hairline dividers, equal-width Follow/Message buttons 8pt apart, and a 3-across 1:1 photo grid where every cell is anchored to the previous one. Switch Portrait / Landscape / iPad and the size class flips from compact to regular: JS swaps constraint sets (like traitCollectionDidChange), and the avatar moves to the leading edge with the text trailing it, the grid moves beside a 0.36 × margins column. A Constraints inspector lists every constraint in Auto Layout notation and highlights views on hover/focus. Safe areas, layout margins, light/dark, reduced motion. Chrome-only (CSS anchor positioning, attr() types).",
+  "tags": "anchor-positioning,css,ios,auto-layout,size-classes,uikit"
+}
