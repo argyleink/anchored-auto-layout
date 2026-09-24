@@ -46,6 +46,11 @@
   <div id="fillbox" data-⚓️-to="--mv" data-⚓️-fill data-⚓️-transition="glide" style="background:#c33"></div>
 </div>
 
+<div class="stage" data-⚓️-root>
+  <button class="anc" data-⚓️-name="--t4">a</button>
+  <div id="sd" class="box" data-⚓️-to="--t4" data-⚓️-side="below" data-⚓️-tween data-⚓️-transition="glide"></div>
+</div>
+
 <script src="support/harness.js"></script>
 <script>
 const R = (id) => document.getElementById(id).getBoundingClientRect();
@@ -74,6 +79,29 @@ window.addEventListener("load", async () => {
     const between = samples.filter((y) => y < belowTop - 3 && y > aboveTop + 3);
     assert_true(between.length >= 3, `swap tweens through intermediate positions (saw ${between.length})`);
   }, "data-⚓️-tween: below → above swap tweens (no snap)");
+
+  // ---- data-⚓️-side: each value matches its boolean form; value swap tweens ----
+  {
+    const a4 = document.querySelector('[data-⚓️-name="--t4"]').getBoundingClientRect();
+    const sd = document.getElementById("sd");
+    const sideAttr = [...sd.attributes].map((n) => n.name).find((n) => n.endsWith("-side"));
+    const at = async (v) => { sd.setAttribute(sideAttr, v); await sleep(500); return R("sd"); };
+    const below = await at("below"), above = await at("above"), bef = await at("before"), aft = await at("after");
+    test(() => {
+      assert_approx_equals(below.top, a4.bottom, 1, "below");
+      assert_approx_equals(above.bottom, a4.top, 1, "above");
+      assert_approx_equals(bef.right, a4.left, 1, "before");
+      assert_approx_equals(aft.left, a4.right, 1, "after");
+    }, "data-⚓️-side: each value rests on the matching outside edge");
+    await at("below");
+    sd.setAttribute(sideAttr, "above");
+    const ys = []; const s0 = performance.now();
+    while (performance.now() - s0 < 500) { ys.push(R("sd").top); await raf(); }
+    test(() => {
+      const between = ys.filter((y) => y < below.top - 3 && y > above.top + 3);
+      assert_true(between.length >= 3, `value change tweens (saw ${between.length})`);
+    }, "data-⚓️-side: changing the value tweens with data-⚓️-tween");
+  }
 
   // ---- rest positions, LTR ----
   const a2 = document.querySelector('[data-⚓️-name="--t2"]').getBoundingClientRect();

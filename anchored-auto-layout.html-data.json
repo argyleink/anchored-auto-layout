@@ -30,6 +30,13 @@
     { "name": "data-⚓️-pin-leading", "description": "Pins the target to the leading (left, in LTR) edge of its containing block." },
     { "name": "data-⚓️-pin-trailing", "description": "Pins the target to the trailing (right, in LTR) edge of its containing block." },
     {
+      "name": "data-⚓️-side",
+      "description": "Outside edge as one attribute: the value is the side — above | below | before | after — of the anchor set via data-⚓️-to. Same positioning as the boolean data-⚓️-above/below/before/after, but flipping state is a single value change. Works with data-⚓️-tween.",
+      "values": [
+        { "name": "above" }, { "name": "below" }, { "name": "before" }, { "name": "after" }
+      ]
+    },
+    {
       "name": "data-⚓️-above",
       "description": "Positions the target entirely above (outside) the anchor's edge. Empty value targets the anchor set via data-⚓️-to; a \"--name\" value targets a specific named anchor."
     },
