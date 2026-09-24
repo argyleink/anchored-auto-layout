@@ -5,6 +5,7 @@ insets, native flips) makes cheap. Ordered roughly by wow-per-effort. None built
 marked.
 
 ## Built
+- **12 CodePen-ready demos (ideas 1-12)** — `examples/pens/*`, launcher `examples/pens/index.html`, built by `node scripts/build-pens.mjs`.
 - **Animated grid reflow** (Bramus's technique) — `examples/bramus-grid-reflow/`, `fill` + `glide` + `scope-name`.
 
 ## `data-⚓️-side` showcases (one value change = the whole interaction)

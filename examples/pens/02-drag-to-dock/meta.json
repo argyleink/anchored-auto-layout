@@ -1,0 +1,5 @@
+{
+  "title": "Drag to dock: chat-head snapping with data-⚓️-side (anchored-auto-layout)",
+  "description": "Drag a picture-in-picture camera bubble and release: it snaps to the nearest side of the call and swings there. JS only picks which side (pointer vs. anchor rect) and sets data-⚓️-side; the dock position, lane size (data-⚓️-sync-width/height) and tween are the library. Arrow keys dock too. Library CSS is inlined at the top of the CSS pane. Chrome-only (CSS anchor positioning, attr(), sibling-index()).",
+  "tags": "anchor-positioning,css,drag,picture-in-picture,data-attributes"
+}

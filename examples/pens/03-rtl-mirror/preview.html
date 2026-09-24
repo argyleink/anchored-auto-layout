@@ -1,0 +1,821 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RTL mirror: logical anchor sides with anchored-auto-layout</title><style>
+/* ===== anchored-auto-layout (library) ===== */
+/* =========================================
+   1. The Core Relationship & Resets
+   ========================================= */
+/* Defines the Anchor */
+[data-⚓️-name] {
+  anchor-name: attr(data-⚓️-name type(<custom-ident>));
+}
+
+/* Defines the Target, enabling container queries */
+/* box-sizing: border-box matters here specifically: anchor-size() returns
+   the anchor's border-box dimension, and data-⚓️-sync-width/height assign it
+   straight to `width`/`height`. Without border-box on the target, any of its
+   own padding/border gets added on top, so the rendered size silently drifts
+   from the anchor's — found via the test suite, not visible by eye until a
+   target actually has padding. */
+[data-⚓️-to] {
+  position-anchor: attr(data-⚓️-to type(<custom-ident>));
+  container-type: anchored;
+  box-sizing: border-box;
+}
+
+/* Sub-Menu Context Handling */
+[data-⚓️-to][data-⚓️-name] {
+  transform-style: preserve-3d;
+}
+
+/* Native Top-Layer Reset */
+/* [popover]/<dialog> ship UA styles (margin auto, inset: 0, fit-content
+   sizing, max-size caps) that over-constrain anchor-positioned boxes. The
+   whole selector is wrapped in :where() so it has ZERO specificity: it
+   loses to every attribute rule below (margin: 0 used to sit at (0,2,0)
+   and silently beat data-⚓️-align-self's margins on popovers) and to any
+   author class, yet still beats the UA sheet, which is all it needs to do.
+   inset/width/height are safe to reset now for the same reason — a
+   zero-specificity `inset: auto` can no longer null out the anchor()
+   longhands. Confirmed live: this alone makes data-⚓️-stretch-y size a
+   popover correctly (it used to render ~20% short). */
+:where(:is(dialog, [popover])[data-⚓️-to]) {
+  margin: 0;
+  inset: auto;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+}
+
+/* Automatically remove targets and layout modifiers from document flow */
+[data-⚓️-to],
+[data-⚓️-pin-all], [data-⚓️-pin-x], [data-⚓️-pin-y], [data-⚓️-pin-top], [data-⚓️-pin-bottom], [data-⚓️-pin-leading], [data-⚓️-pin-trailing],
+[data-⚓️-above], [data-⚓️-below], [data-⚓️-before], [data-⚓️-after], [data-⚓️-side], [data-⚓️-side],
+[data-⚓️-align-top], [data-⚓️-align-bottom], [data-⚓️-align-leading], [data-⚓️-align-trailing],
+[data-⚓️-stretch-y], [data-⚓️-stretch-x], [data-⚓️-fill], [data-⚓️-area],
+[data-⚓️-sync-width], [data-⚓️-sync-height],
+[data-⚓️-align-x], [data-⚓️-align-y], [data-⚓️-center-all] {
+  position: absolute;
+}
+
+[data-⚓️-root] { position: relative; }
+
+
+/* =========================================
+   2. Anchor Scoping (Component Isolation)
+   ========================================= */
+[data-⚓️-scope="all"] { anchor-scope: all; }
+[data-⚓️-scope^="--"] { anchor-scope: attr(data-⚓️-scope type(<custom-ident>)); }
+[data-⚓️-scope-name]  { anchor-scope: attr(data-⚓️-scope-name type(<custom-ident>)); }
+
+
+/* =========================================
+   3. Parent Constraints (Pin to Bounding Box)
+   ========================================= */
+[data-⚓️-pin-all]      { inset: 0; }
+[data-⚓️-pin-y]        { inset-block: 0; }
+[data-⚓️-pin-x]        { inset-inline: 0; }
+[data-⚓️-pin-top]      { inset-block-start: 0; }
+[data-⚓️-pin-bottom]   { inset-block-end: 0; }
+[data-⚓️-pin-leading]  { inset-inline-start: 0; }
+[data-⚓️-pin-trailing] { inset-inline-end: 0; }
+
+
+/* =========================================
+   4. Anchor Edge Bindings
+   ========================================= */
+/* Outside Edges & Inside Alignment. Everything here is a logical inset:
+   the "end" attributes (above/before/align-bottom/align-trailing) use
+   inset-block-end / inset-inline-end with anchor(), so they follow writing
+   mode and direction (RTL, vertical-rl/lr) by construction, and native
+   flip-block/flip-inline work on them unmodified. This replaced an earlier
+   scheme that pinned the START edge and shifted the box back with a
+   physical `translate` (--⚓️-tx/--⚓️-ty) to dodge an assumed Chromium
+   "end-only inset" bug. That bug was really the UA stylesheet's `inset: 0`
+   and `fit-content` sizing on [popover]/<dialog>, which the zero-
+   specificity top-layer reset in section 1 now clears. Trade-off: switching
+   between a start attribute and an end one (below <-> above) changes which
+   inset is used, and inset can't interpolate from `auto`, so that swap
+   snaps instead of tweening (same-attribute changes and size still morph). */
+[data-⚓️-above^="--"]  { inset-block-end: anchor(attr(data-⚓️-above type(<custom-ident>)) start); }
+[data-⚓️-above=""]     { inset-block-end: anchor(start); }
+
+[data-⚓️-below^="--"]  { inset-block-start: anchor(attr(data-⚓️-below type(<custom-ident>)) end); }
+[data-⚓️-below=""]     { inset-block-start: anchor(end); }
+
+[data-⚓️-before^="--"] { inset-inline-end: anchor(attr(data-⚓️-before type(<custom-ident>)) start); }
+[data-⚓️-before=""]    { inset-inline-end: anchor(start); }
+
+[data-⚓️-after^="--"]  { inset-inline-start: anchor(attr(data-⚓️-after type(<custom-ident>)) end); }
+[data-⚓️-after=""]     { inset-inline-start: anchor(end); }
+
+/* Side — the four outside-edge attributes as ONE attribute whose value is
+   the side: data-⚓️-side="above|below|before|after". Same insets as the
+   boolean forms (implicit anchor: the element's data-⚓️-to), so changing the
+   value is the whole state change and above+below can't both be set. Use the
+   boolean forms when you need a named anchor per edge. */
+[data-⚓️-side="above"]  { inset-block-end: anchor(start); }
+[data-⚓️-side="below"]  { inset-block-start: anchor(end); }
+[data-⚓️-side="before"] { inset-inline-end: anchor(start); }
+[data-⚓️-side="after"]  { inset-inline-start: anchor(end); }
+
+/* Side — the same four outside edges as above/below/before/after, but as ONE
+   attribute whose value is the side: data-⚓️-side="above|below|before|after".
+   Same declarations as the booleans, so it behaves identically (logical,
+   RTL-correct, native data-⚓️-try flips work). The point is state-driven UI:
+   flipping a tooltip, docking a panel or mirroring a bubble is a single value
+   change (el.setAttribute("data-⚓️-side", "above")) instead of removing one
+   boolean and adding another, and two sides can never be set at once.
+   Anchors through data-⚓️-to like everything else; there is no explicit
+   named-anchor form (use the booleans for that). */
+[data-⚓️-side="above"]  { inset-block-end: anchor(start); }
+[data-⚓️-side="below"]  { inset-block-start: anchor(end); }
+[data-⚓️-side="before"] { inset-inline-end: anchor(start); }
+[data-⚓️-side="after"]  { inset-inline-start: anchor(end); }
+
+/* Inside Alignment */
+[data-⚓️-align-top^="--"]     { inset-block-start: anchor(attr(data-⚓️-align-top type(<custom-ident>)) start); }
+[data-⚓️-align-top=""]        { inset-block-start: anchor(start); }
+
+[data-⚓️-align-bottom^="--"]  { inset-block-end: anchor(attr(data-⚓️-align-bottom type(<custom-ident>)) end); }
+[data-⚓️-align-bottom=""]     { inset-block-end: anchor(end); }
+
+[data-⚓️-align-leading^="--"] { inset-inline-start: anchor(attr(data-⚓️-align-leading type(<custom-ident>)) start); }
+[data-⚓️-align-leading=""]    { inset-inline-start: anchor(start); }
+
+[data-⚓️-align-trailing^="--"]{ inset-inline-end: anchor(attr(data-⚓️-align-trailing type(<custom-ident>)) end); }
+[data-⚓️-align-trailing=""]   { inset-inline-end: anchor(end); }
+
+/* Anchor Stretching */
+[data-⚓️-stretch-y^="--"] {
+  inset-block-start: anchor(attr(data-⚓️-stretch-y type(<custom-ident>)) start);
+  inset-block-end: anchor(attr(data-⚓️-stretch-y type(<custom-ident>)) end);
+}
+[data-⚓️-stretch-y=""] {
+  inset-block-start: anchor(start);
+  inset-block-end: anchor(end);
+}
+
+[data-⚓️-stretch-x^="--"] {
+  inset-inline-start: anchor(attr(data-⚓️-stretch-x type(<custom-ident>)) start);
+  inset-inline-end: anchor(attr(data-⚓️-stretch-x type(<custom-ident>)) end);
+}
+[data-⚓️-stretch-x=""] {
+  inset-inline-start: anchor(start);
+  inset-inline-end: anchor(end);
+}
+
+/* Anchor Fill — both axes at once, via the single `inset: anchor(inside)`
+   form rather than data-⚓️-stretch-x + data-⚓️-stretch-y combined, PLUS an
+   explicit `width`/`height` read from the same anchor with anchor-size().
+   Both halves matter for anything that transitions:
+   1. stretch-x + stretch-y (4 independent longhand insets) visibly
+      collapses the box to ~0px wide mid-transition when its anchor moves
+      (e.g. a CSS grid's tiles re-anchoring as the column count changes),
+      even though the old and new size are identical. The single `inset`
+      shorthand doesn't. (Chrome still reports four separate inset-*
+      transitions for it, so why isn't established.)
+   2. Even with the shorthand, a box sized purely by its insets collapses the
+      same way; an explicit width/height makes the size authoritative so only
+      the position animates. fill supplies it from the anchor itself, so
+      there's nothing extra to remember — and if the anchor resizes the fill
+      resizes with it. Author CSS that sets its own width/height (same
+      specificity, later in the cascade) wins. */
+[data-⚓️-fill^="--"] {
+  inset: anchor(attr(data-⚓️-fill type(<custom-ident>)) inside);
+  width: anchor-size(attr(data-⚓️-fill type(<custom-ident>)) inline);
+  height: anchor-size(attr(data-⚓️-fill type(<custom-ident>)) block);
+}
+[data-⚓️-fill=""] {
+  inset: anchor(inside);
+  width: anchor-size(inline);
+  height: anchor-size(block);
+}
+
+/* Tweenable end edges (opt-in: data-⚓️-tween). above/before/align-bottom/
+   align-trailing normally use the END inset (inset-*-end) — logical and
+   RTL/vertical-correct, but swapping between a start attribute and an end
+   one changes WHICH inset is used and inset can't interpolate from `auto`,
+   so below<->above snaps. data-⚓️-tween puts every edge attribute on the
+   same START inset and gets the "shift back by my own size" from a
+   percentage translate, which interpolates. The shift is a physical
+   `translate`: correct in horizontal writing modes (the inline sign flips
+   under :dir(rtl)), NOT in vertical ones, and native flips (data-⚓️-try)
+   don't reset it, so don't combine the two. Pair with
+   data-⚓️-transition="morph" or "glide". */
+[data-⚓️-tween] {
+  translate: var(--⚓️-tx, 0%) var(--⚓️-ty, 0%);
+}
+[data-⚓️-tween][data-⚓️-above=""]      { inset-block-end: auto; inset-block-start: anchor(start); --⚓️-ty: -100%; }
+[data-⚓️-tween][data-⚓️-above^="--"]   { inset-block-end: auto; inset-block-start: anchor(attr(data-⚓️-above type(<custom-ident>)) start); --⚓️-ty: -100%; }
+[data-⚓️-tween][data-⚓️-side="above"]       { inset-block-end: auto; inset-block-start: anchor(start); --⚓️-ty: -100%; }
+[data-⚓️-tween][data-⚓️-side="before"]      { inset-inline-end: auto; inset-inline-start: anchor(start); --⚓️-tx: -100%; }
+[data-⚓️-tween][data-⚓️-align-bottom=""]     { inset-block-end: auto; inset-block-start: anchor(end); --⚓️-ty: -100%; }
+[data-⚓️-tween][data-⚓️-align-bottom^="--"]  { inset-block-end: auto; inset-block-start: anchor(attr(data-⚓️-align-bottom type(<custom-ident>)) end); --⚓️-ty: -100%; }
+[data-⚓️-tween][data-⚓️-before=""]     { inset-inline-end: auto; inset-inline-start: anchor(start); --⚓️-tx: -100%; }
+[data-⚓️-tween][data-⚓️-before^="--"]  { inset-inline-end: auto; inset-inline-start: anchor(attr(data-⚓️-before type(<custom-ident>)) start); --⚓️-tx: -100%; }
+[data-⚓️-tween][data-⚓️-align-trailing=""]    { inset-inline-end: auto; inset-inline-start: anchor(end); --⚓️-tx: -100%; }
+[data-⚓️-tween][data-⚓️-align-trailing^="--"] { inset-inline-end: auto; inset-inline-start: anchor(attr(data-⚓️-align-trailing type(<custom-ident>)) end); --⚓️-tx: -100%; }
+[data-⚓️-tween][data-⚓️-side="above"]  { inset-block-end: auto; inset-block-start: anchor(start); --⚓️-ty: -100%; }
+[data-⚓️-tween][data-⚓️-side="before"] { inset-inline-end: auto; inset-inline-start: anchor(start); --⚓️-tx: -100%; }
+[data-⚓️-tween][data-⚓️-before]:dir(rtl),
+[data-⚓️-tween][data-⚓️-side="before"]:dir(rtl),
+[data-⚓️-tween][data-⚓️-side="before"]:dir(rtl),
+[data-⚓️-tween][data-⚓️-align-trailing]:dir(rtl) { --⚓️-tx: 100%; }
+
+
+/* =========================================
+   5. Sizing Synchronization (with Auto Layout Math)
+   ========================================= */
+/* Explicit Routing */
+[data-⚓️-sync-width^="--"] {
+  width: calc((anchor-size(attr(data-⚓️-sync-width type(<custom-ident>)) inline) * var(--⚓️-mult-x, 1)) + var(--⚓️-offset-x, 0px));
+}
+[data-⚓️-sync-height^="--"] {
+  height: calc((anchor-size(attr(data-⚓️-sync-height type(<custom-ident>)) block) * var(--⚓️-mult-y, 1)) + var(--⚓️-offset-y, 0px));
+}
+
+/* Implicit Boolean (Defaults to Target) */
+[data-⚓️-sync-width=""] {
+  width: calc((anchor-size(inline) * var(--⚓️-mult-x, 1)) + var(--⚓️-offset-x, 0px));
+}
+[data-⚓️-sync-height=""] {
+  height: calc((anchor-size(block) * var(--⚓️-mult-y, 1)) + var(--⚓️-offset-y, 0px));
+}
+
+
+/* =========================================
+   6. Position Area & Alignment
+   ========================================= */
+[data-⚓️-area="top"]      { position-area: block-start; }
+[data-⚓️-area="bottom"]   { position-area: block-end; }
+[data-⚓️-area="leading"]  { position-area: inline-start; }
+[data-⚓️-area="trailing"] { position-area: inline-end; }
+
+[data-⚓️-align-x="center"] { justify-self: anchor-center; }
+[data-⚓️-align-y="center"] { align-self: anchor-center; }
+[data-⚓️-center-all]       { place-self: anchor-center; }
+
+[data-⚓️-align-self="center"] { margin: auto; }
+[data-⚓️-align-self="start"]  { margin-inline-end: auto; }
+[data-⚓️-align-self="end"]    { margin-inline-start: auto; }
+
+
+/* =========================================
+   7. Collision Resolution (@position-try)
+   ========================================= */
+/* Native flip keywords. With the top-layer reset in section 1 and the
+   logical insets in section 4 they work on popovers, plain elements and
+   every attribute, above/before included (named or implicit form), in both
+   directions — no custom @position-try blocks needed. */
+[data-⚓️-try="flip-y"]   { position-try-fallbacks: flip-block; }
+[data-⚓️-try="flip-x"]   { position-try-fallbacks: flip-inline; }
+[data-⚓️-try="flip-all"] { position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
+
+[data-⚓️-try-order="most-y"] { position-try-order: most-block-size; }
+[data-⚓️-try-order="most-x"] { position-try-order: most-inline-size; }
+
+
+/* =========================================
+   8. Visibility State
+   ========================================= */
+/* The CSSWG renamed the plural keywords to singular (anchors-visible ->
+   anchor-visible, anchors-valid -> anchor-valid) and Chrome 157 ships the
+   singular names, keeping the plurals as deprecated aliases; anchor-valid
+   itself is brand new there (the old plural anchors-valid was never
+   shippable). Each value therefore declares the plural first and the
+   singular second: a browser that doesn't know a keyword drops that whole
+   declaration at parse time, so older engines keep the plural (where it
+   exists) and newer ones take the singular, with no @supports needed. */
+[data-⚓️-visibility="always"]              { position-visibility: always; }
+[data-⚓️-visibility="valid"]               { position-visibility: anchors-valid; position-visibility: anchor-valid; }
+[data-⚓️-visibility="visible"]             { position-visibility: anchors-visible; position-visibility: anchor-visible; }
+[data-⚓️-visibility="no-overflow"]         { position-visibility: no-overflow; }
+[data-⚓️-visibility="valid-no-overflow"]   { position-visibility: anchors-valid no-overflow; position-visibility: anchor-valid no-overflow; }
+[data-⚓️-visibility="visible-no-overflow"] { position-visibility: anchors-visible no-overflow; position-visibility: anchor-visible no-overflow; }
+[data-⚓️-visibility="all"]                 { position-visibility: anchors-valid anchors-visible no-overflow; position-visibility: anchor-valid anchor-visible no-overflow; }
+
+
+/* =========================================
+   9. AIM (Anchor Interpolated Morphing)
+   ========================================= */
+/* Enable keyword interpolation (like height: auto) globally for targets */
+[data-⚓️-root], [data-⚓️-to] {
+  interpolate-size: allow-keywords;
+}
+
+/* The Morph Transition Utility */
+[data-⚓️-transition="morph"] {
+  /* Use a nice spatial bezier for the geometry, and ease for opacity/colors */
+  transition:
+    inset 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+    width 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+    height 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+    position-area 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+    translate 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+    opacity 0.4s ease;
+}
+
+/* The Glide Transition Utility: geometry only, short, no entry animation and
+   no opacity — for layouts that reflow while visible (a grid re-flowing on
+   resize, a list re-sorting) rather than things that appear. Same
+   properties as morph so tween/fill/anchor resizes all animate. */
+[data-⚓️-transition="glide"] {
+  transition:
+    inset 0.25s cubic-bezier(0.25, 1, 0.5, 1),
+    width 0.25s cubic-bezier(0.25, 1, 0.5, 1),
+    height 0.25s cubic-bezier(0.25, 1, 0.5, 1),
+    translate 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/*
+  ENTRY MORPH: @starting-style
+  Tells the browser to start the element's lifecycle perfectly collapsed
+  inside the bounding box of the anchor before it transitions to its final layout.
+*/
+@starting-style {
+
+  /* Explicit Routing */
+  :is(dialog, [popover])[data-⚓️-morph-from^="--"],
+  [data-⚓️-morph-from^="--"]:not([hidden]) {
+    inset-block-start: anchor(attr(data-⚓️-morph-from type(<custom-ident>)) start);
+    inset-block-end: anchor(attr(data-⚓️-morph-from type(<custom-ident>)) end);
+    inset-inline-start: anchor(attr(data-⚓️-morph-from type(<custom-ident>)) start);
+    inset-inline-end: anchor(attr(data-⚓️-morph-from type(<custom-ident>)) end);
+
+    width: anchor-size(attr(data-⚓️-morph-from type(<custom-ident>)) inline);
+    height: anchor-size(attr(data-⚓️-morph-from type(<custom-ident>)) block);
+
+    opacity: 0;
+  }
+
+  /* Implicit Boolean (Defaults to the element's target) */
+  :is(dialog, [popover])[data-⚓️-morph-from=""],
+  [data-⚓️-morph-from=""]:not([hidden]) {
+    inset-block-start: anchor(start);
+    inset-block-end: anchor(end);
+    inset-inline-start: anchor(start);
+    inset-inline-end: anchor(end);
+
+    width: anchor-size(inline);
+    height: anchor-size(block);
+
+    opacity: 0;
+  }
+}
+
+
+/* =========================================
+   10. Reduced Motion
+   ========================================= */
+/* Keep the opacity fade (no spatial travel) and snap geometry: morph
+   otherwise animates inset/size/position-area/translate for 0.5s and runs
+   the @starting-style entry from a collapsed box. */
+@media (prefers-reduced-motion: reduce) {
+  [data-⚓️-transition="morph"] {
+    transition: opacity 0.2s ease;
+  }
+
+  [data-⚓️-transition="glide"] {
+    transition: none;
+  }
+}
+
+/* ===== demo ===== */
+/* Demo styling only. Every anchored thing is placed by data-⚓️-* attributes
+   and every offset below is a logical margin, so none of it needs an RTL rule.
+   The only :dir(rtl) rules are for the X-ray labels and the arrow icon. */
+:root {
+  color-scheme: light;
+  --bg: oklch(97% 0.006 80);
+  --ink: oklch(24% 0.02 270);
+  --muted: oklch(52% 0.02 270);
+  --line: oklch(89% 0.01 270);
+  --accent: oklch(55% 0.2 275);
+  --accent-soft: oklch(93% 0.04 275);
+  --ease: cubic-bezier(0.25, 1, 0.5, 1);
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1rem/1.5 system-ui, sans-serif;
+}
+body { margin: 0; }
+
+.demo {
+  max-width: 48rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  display: grid;
+  gap: 1.25rem;
+  overflow-x: clip; /* X-ray labels may poke past the edge on small screens */
+}
+.intro h1 { margin: 0 0 0.35rem; font-size: 1.5rem; font-weight: 650; letter-spacing: -0.01em; }
+.intro p { margin: 0; color: var(--muted); max-width: 62ch; }
+code { font: 0.88em ui-monospace, monospace; color: var(--accent); }
+
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.flip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-block: 0.55rem;
+  padding-inline: 0.7rem 1rem;
+  border: 0;
+  border-radius: 99px;
+  background: var(--ink);
+  color: oklch(98% 0 0);
+  font: 600 0.9rem ui-monospace, monospace;
+  cursor: pointer;
+  transition: scale 0.15s var(--ease);
+}
+.flip:active { scale: 0.96; }
+.flip-label { color: inherit; font: inherit; }
+/* English copy in an RTL document: let each paragraph take its own
+   direction so punctuation lands where it should. */
+.intro p, .bubble, .composer input { unicode-bidi: plaintext; }
+.flip:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.flip-icon {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--accent);
+  font-size: 0.95rem;
+  transition: rotate 0.4s var(--ease);
+}
+.flip[aria-pressed="true"] .flip-icon { rotate: 180deg; }
+.xray-toggle { display: flex; gap: 0.4rem; align-items: center; color: var(--muted); font-size: 0.9rem; cursor: pointer; }
+.xray-toggle input { accent-color: var(--accent); }
+
+/* ---------- app shell ---------- */
+.app {
+  display: grid;
+  grid-template-columns: 4.25rem 1fr;
+  border: 1px solid var(--line);
+  border-radius: 1.1rem;
+  background: oklch(100% 0 0);
+  box-shadow: 0 1.25rem 3rem -1.5rem oklch(30% 0.05 270 / 0.35);
+}
+
+.rail {
+  padding-block: 1rem;
+  border-inline-end: 1px solid var(--line);
+  background: oklch(98.5% 0.004 270);
+  border-start-start-radius: inherit;
+  border-end-start-radius: inherit;
+}
+.rail ul { display: grid; justify-items: center; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.rail a {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  aspect-ratio: 1;
+  border-radius: 0.8rem;
+  color: var(--muted);
+  transition: background 0.2s, color 0.2s;
+}
+.rail a:hover, .rail a:focus-visible { background: var(--accent-soft); color: var(--accent); }
+.rail a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rail a[aria-current] { background: var(--accent); color: oklch(99% 0 0); }
+svg { width: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Tooltips: side="after" of their nav link, nub on the inline-start edge. */
+.tip {
+  z-index: 2;
+  margin-inline-start: 0.7rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.45rem;
+  background: var(--ink);
+  color: oklch(98% 0 0);
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.tip::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: -0.25rem;
+  width: 0.5rem;
+  aspect-ratio: 1;
+  margin-block-start: -0.25rem;
+  background: inherit;
+  rotate: 45deg;
+}
+li:has(a:hover, a:focus-visible, a[aria-current]) > .tip { opacity: 1; }
+
+/* ---------- conversation ---------- */
+.chat { display: grid; grid-template-rows: auto 1fr auto; min-width: 0; }
+.chat-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.8rem 1rem;
+  border-block-end: 1px solid var(--line);
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(135deg, oklch(75% 0.14 30), oklch(62% 0.2 350));
+  color: oklch(99% 0 0);
+  font-weight: 700;
+}
+/* Presence dot: pinned to the avatar's trailing-bottom corner. */
+.online {
+  width: 0.8rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: oklch(72% 0.18 150);
+  border: 2px solid oklch(100% 0 0);
+  margin-inline-end: -0.1rem;
+  margin-block-end: -0.1rem;
+}
+.who { display: grid; line-height: 1.2; }
+.who small { color: var(--muted); }
+.more {
+  margin-inline-start: auto;
+  width: 2.2rem;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.more:hover, .more:focus-visible { background: var(--accent-soft); }
+
+.thread {
+  display: grid;
+  gap: 1.1rem;
+  align-content: start;
+  margin: 0;
+  padding: 1.25rem clamp(3rem, 12vw, 4.5rem) 2rem;
+  list-style: none;
+}
+.thread li { display: grid; }
+.bubble {
+  max-width: 26ch;
+  margin: 0;
+  padding: 0.55rem 0.85rem;
+  border-radius: 1.1rem;
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+.in .bubble { justify-self: start; background: oklch(95% 0.008 270); border-end-start-radius: 0.3rem; }
+.out .bubble { justify-self: end; background: var(--accent); color: oklch(99% 0 0); border-end-end-radius: 0.3rem; }
+
+.stamp { margin-inline: 0.45rem; color: var(--muted); font: 0.72rem ui-monospace, monospace; white-space: nowrap; }
+/* Reaction: above the bubble's trailing corner, pulled down to overlap it. */
+.react {
+  margin-block-end: -0.75rem;
+  margin-inline-end: -0.5rem;
+  padding: 0.05rem 0.3rem;
+  border-radius: 99px;
+  background: oklch(100% 0 0);
+  box-shadow: 0 0.15rem 0.5rem oklch(30% 0.05 270 / 0.25);
+  font-size: 0.85rem;
+}
+
+.composer {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.8rem 1rem;
+  border-block-start: 1px solid var(--line);
+}
+.composer input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  font: inherit;
+  font-size: 0.95rem;
+}
+.composer input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.composer button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: oklch(99% 0 0);
+  cursor: pointer;
+}
+.composer button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:dir(rtl) .composer svg { scale: -1 1; }
+/* Hint: above the send button, flush with its trailing edge. */
+.hint {
+  margin-block-end: 0.5rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 0.4rem;
+  background: oklch(92% 0.08 95);
+  color: oklch(35% 0.06 80);
+  font: 600 0.72rem ui-monospace, monospace;
+  white-space: nowrap;
+}
+
+/* Menu popover: below the ⋯ button, flush with its trailing edge. */
+.menu {
+  display: none;
+  margin-block-start: 0.4rem;
+  padding: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: oklch(100% 0 0);
+  box-shadow: 0 0.75rem 2rem -0.5rem oklch(30% 0.05 270 / 0.35);
+}
+.menu:popover-open { display: grid; }
+.menu button {
+  padding-block: 0.4rem;
+  padding-inline: 0.7rem 1.6rem;
+  border: 0;
+  border-radius: 0.45rem;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: start;
+  cursor: pointer;
+}
+.menu button:hover, .menu button:focus-visible { background: var(--accent-soft); }
+
+/* ---------- mirror transition (view transition, set up in the script) ---------- */
+.tip, .stamp, .react, .hint, .menu, .online, .avatar, .who, .bubble, .rail, .more,
+.composer :is(input, button), .intro h1, .flip, .xray-toggle {
+  view-transition-name: match-element;
+}
+::view-transition-group(*) { animation-duration: 0.55s; animation-timing-function: var(--ease); }
+
+/* ---------- X-ray: outline anchors, label each target's side ---------- */
+.demo:has(#xray:checked) [data-⚓️-name] { outline: 2px dashed oklch(65% 0.15 220); outline-offset: 2px; }
+.demo:has(#xray:checked) [data-⚓️-to] { outline: 2px solid oklch(62% 0.22 330); outline-offset: 1px; }
+.demo:has(#xray:checked) [data-⚓️-to]::after {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-start: 0;
+  margin-block-end: 0.2rem;
+  padding: 0 0.3rem;
+  border-radius: 0.25rem;
+  background: oklch(62% 0.22 330);
+  color: oklch(99% 0 0);
+  font: 600 0.62rem/1.5 ui-monospace, monospace;
+  white-space: nowrap;
+  opacity: 1;
+  z-index: 3;
+}
+.demo:has(#xray:checked) [data-⚓️-side="after"]::after  { content: "after → right"; }
+.demo:has(#xray:checked) [data-⚓️-side="before"]::after { content: "before → left"; }
+.demo:has(#xray:checked) [data-⚓️-side="after"]:dir(rtl)::after  { content: "after → left"; }
+.demo:has(#xray:checked) [data-⚓️-side="before"]:dir(rtl)::after { content: "before → right"; }
+.demo:has(#xray:checked) [data-⚓️-align-trailing]::after { content: attr(data-⚓️-side) " + trailing → right"; }
+.demo:has(#xray:checked) [data-⚓️-align-trailing]:dir(rtl)::after { content: attr(data-⚓️-side) " + trailing → left"; }
+.demo:has(#xray:checked) .online::after { content: "trailing → right"; }
+.demo:has(#xray:checked) .online:dir(rtl)::after { content: "trailing → left"; }
+.demo:has(#xray:checked) .tip { opacity: 1; }
+.demo:has(#xray:checked) .stamp::after { inset-block-end: auto; inset-block-start: 100%; margin: 0.2rem 0 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .flip, .flip-icon, .tip, .rail a { transition: none; }
+}
+
+@media (width < 30rem) {
+  .app { grid-template-columns: 3.4rem 1fr; }
+  .rail a { width: 2.3rem; }
+  .thread { padding-inline: 2.75rem; }
+}
+
+</style></head><body>
+<main class="demo">
+  <header class="intro">
+    <h1>Mirror it</h1>
+    <p>
+      Every tooltip, timestamp, badge, hint and menu here is placed with logical
+      <code>data-⚓️-*</code> sides: <code>before</code>, <code>after</code>,
+      <code>align-trailing</code>. Flip <code>dir</code> on <code>&lt;html&gt;</code> and the whole UI mirrors
+      with zero RTL CSS; the button only changes that one attribute.
+    </p>
+  </header>
+
+  <div class="bar">
+    <button class="flip" type="button" aria-pressed="false">
+      <span class="flip-icon" aria-hidden="true">⇄</span>
+      <code class="flip-label" dir="ltr">dir="<span class="flip-value">ltr</span>"</code>
+    </button>
+    <label class="xray-toggle"><input type="checkbox" id="xray"> X-ray</label>
+  </div>
+
+  <div class="app" data-⚓️-root>
+    <nav class="rail" aria-label="Sections">
+      <ul>
+        <li data-⚓️-scope-name="--nav">
+          <a href="#" data-⚓️-name="--nav" aria-label="Inbox">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h4l2 3h4l2-3h4M4 13l2-7h12l2 7v5H4z"/></svg>
+          </a>
+          <span class="tip" data-⚓️-to="--nav" data-⚓️-side="after" data-⚓️-align-y="center" aria-hidden="true">Inbox</span>
+        </li>
+        <li data-⚓️-scope-name="--nav">
+          <a href="#" data-⚓️-name="--nav" aria-label="Messages" aria-current="page">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
+          </a>
+          <span class="tip" data-⚓️-to="--nav" data-⚓️-side="after" data-⚓️-align-y="center" aria-hidden="true">Messages</span>
+        </li>
+        <li data-⚓️-scope-name="--nav">
+          <a href="#" data-⚓️-name="--nav" aria-label="Calendar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg>
+          </a>
+          <span class="tip" data-⚓️-to="--nav" data-⚓️-side="after" data-⚓️-align-y="center" aria-hidden="true">Calendar</span>
+        </li>
+        <li data-⚓️-scope-name="--nav">
+          <a href="#" data-⚓️-name="--nav" aria-label="Settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>
+          </a>
+          <span class="tip" data-⚓️-to="--nav" data-⚓️-side="after" data-⚓️-align-y="center" aria-hidden="true">Settings</span>
+        </li>
+      </ul>
+    </nav>
+
+    <section class="chat" aria-label="Conversation with Noor">
+      <header class="chat-head">
+        <span class="avatar" data-⚓️-name="--avatar" aria-hidden="true">N</span>
+        <span class="online" data-⚓️-to="--avatar" data-⚓️-align-trailing data-⚓️-align-bottom aria-hidden="true"></span>
+        <span class="who"><b>Noor</b><small>online</small></span>
+        <button class="more" type="button" popovertarget="menu" data-⚓️-name="--more" aria-label="Conversation options">⋯</button>
+      </header>
+
+      <ol class="thread">
+        <li class="in" data-⚓️-scope-name="--msg">
+          <p class="bubble" data-⚓️-name="--msg">Did the anchors survive the RTL build?</p>
+          <time class="stamp" data-⚓️-to="--msg" data-⚓️-side="after" data-⚓️-align-bottom>9:41</time>
+        </li>
+        <li class="out" data-⚓️-scope-name="--msg">
+          <p class="bubble" data-⚓️-name="--msg">Every one. They're all logical sides.</p>
+          <time class="stamp" data-⚓️-to="--msg" data-⚓️-side="before" data-⚓️-align-bottom>9:42</time>
+          <span class="react" data-⚓️-to="--msg" data-⚓️-side="above" data-⚓️-align-trailing aria-label="Noor reacted">🔥</span>
+        </li>
+        <li class="in" data-⚓️-scope-name="--msg">
+          <p class="bubble" data-⚓️-name="--msg">No translate hacks?</p>
+          <time class="stamp" data-⚓️-to="--msg" data-⚓️-side="after" data-⚓️-align-bottom>9:42</time>
+        </li>
+        <li class="out" data-⚓️-scope-name="--msg">
+          <p class="bubble" data-⚓️-name="--msg">Not one. Hit the button.</p>
+          <time class="stamp" data-⚓️-to="--msg" data-⚓️-side="before" data-⚓️-align-bottom>9:43</time>
+        </li>
+      </ol>
+
+      <form class="composer">
+        <input type="text" aria-label="Message" placeholder="Write a message">
+        <button type="submit" data-⚓️-name="--send" aria-label="Send">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+        <span class="hint" data-⚓️-to="--send" data-⚓️-side="above" data-⚓️-align-trailing aria-hidden="true">Enter ↵ to send</span>
+      </form>
+    </section>
+
+    <div id="menu" class="menu" popover="manual" data-⚓️-to="--more" data-⚓️-side="below" data-⚓️-align-trailing>
+      <button type="button">Mute</button>
+      <button type="button">Pin chat</button>
+      <button type="button">Search</button>
+    </div>
+  </div>
+</main>
+
+<script>
+// State only: the button flips one attribute, dir, on <html>. Nothing is
+// repositioned by script; the anchored sides are logical so they mirror.
+// A view transition animates the swap where supported (skipped for
+// reduced motion — then it's an instant mirror).
+// It's set on the root element rather than the .app wrapper on purpose: the
+// menu is a [popover], so its containing block is the viewport, and anchor()'s
+// start/end keywords resolve against the containing block's direction.
+const root = document.documentElement;
+const flip = document.querySelector(".flip");
+const value = document.querySelector(".flip-value");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+
+function mirror() {
+  const next = root.dir === "rtl" ? "ltr" : "rtl";
+  root.dir = next;
+  value.textContent = next;
+  flip.setAttribute("aria-pressed", String(next === "rtl"));
+}
+
+flip.addEventListener("click", () => {
+  if (document.startViewTransition && !reduce.matches) document.startViewTransition(mirror);
+  else mirror();
+});
+
+document.querySelector(".composer").addEventListener("submit", (e) => e.preventDefault());
+
+// Show the menu open so its trailing alignment is visible from the start.
+document.getElementById("menu").showPopover();
+
+</script></body></html>

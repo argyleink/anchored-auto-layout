@@ -1,0 +1,5 @@
+{
+  "title": "Coach-mark tour that walks around each target · anchored-auto-layout",
+  "description": "A product tour whose one coach mark hops between targets and sides (below, after, above, before) with data-⚓️-to + data-⚓️-side + data-⚓️-tween, and a data-⚓️-fill spotlight that follows along. JS only sets attributes, never positions. Chrome-only (CSS anchor positioning + attr() types).",
+  "tags": "anchor-positioning,css,onboarding,tour,popover"
+}

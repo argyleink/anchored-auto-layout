@@ -1,0 +1,153 @@
+/* Demo styling only. Every tile position comes from data-⚓️-* attributes. */
+:root {
+  --paper: oklch(97% 0.008 85);
+  --ink: oklch(25% 0.015 60);
+  --muted: oklch(50% 0.015 60);
+  --line: oklch(88% 0.012 80);
+  --accent: oklch(55% 0.16 35);
+  color-scheme: light;
+  font: 400 1rem/1.5 system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  display: grid;
+  gap: 1.25rem;
+  max-width: 64rem;
+  margin-inline: auto;
+}
+
+.intro h1 { margin: 0 0 0.4rem; font-size: 1.4rem; letter-spacing: -0.01em; }
+.intro p { margin: 0; color: var(--muted); max-width: 68ch; }
+code, kbd { font: 0.85em ui-monospace, monospace; color: var(--accent); white-space: nowrap; }
+kbd { padding: 0 0.3em; border: 1px solid var(--line); border-radius: 0.25em; background: white; color: var(--ink); }
+
+/* ---------- toolbar ---------- */
+.toolbar { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: white;
+}
+.chips label { display: grid; cursor: pointer; }
+.chips input { position: absolute; opacity: 0; pointer-events: none; }
+.chips span, .chips button {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: baseline;
+  padding: 0.35rem 0.85rem;
+  border-radius: 99px;
+  border: 0;
+  background: none;
+  font: 500 0.88rem system-ui;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.chips i { font: 600 0.72rem ui-monospace, monospace; font-style: normal; opacity: 0.7; }
+.chips input:checked + span { background: var(--ink); color: var(--paper); }
+.chips button:hover, .chips span:hover { color: var(--ink); }
+.chips input:focus-visible + span, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.xray-toggle {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  margin-inline-start: auto;
+  font: 500 0.85rem ui-monospace, monospace;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: white;
+  cursor: pointer;
+}
+
+/* ---------- the grid: invisible cells, reflowing instantly ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(8.5rem, 40vw), 1fr));
+  gap: 0.75rem;
+}
+
+.cell {
+  aspect-ratio: 1;
+  /* A hidden cell keeps its slot for the fade-out, then drops out of the
+     grid; that's the moment every other tile glides. */
+  transition: display 0.22s allow-discrete;
+}
+
+/* ---------- the tiles: anchored to their cell, positioned by the library ---------- */
+.tile {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: grab;
+  border-radius: 1rem;
+}
+.tile:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.tile.lifted { z-index: 2; cursor: grabbing; }
+
+.face {
+  position: relative;
+  display: grid;
+  align-content: end;
+  block-size: 100%;
+  padding: 0.75rem;
+  border-radius: inherit;
+  background: var(--c);
+  /* black or white text, picked from the swatch's own lightness */
+  color: oklch(from var(--c) round(1.18 - l) 0 0);
+  text-align: start;
+  box-shadow: inset 0 0 0 1px oklch(0% 0 0 / 0.06);
+  transition: opacity 0.22s ease, scale 0.22s ease, box-shadow 0.2s ease;
+}
+@starting-style { .face { opacity: 0; scale: 0.85; } }
+.cell[hidden] .face { opacity: 0; scale: 0.85; }
+.lifted .face { scale: 1.06; box-shadow: 0 16px 30px -12px oklch(20% 0.02 60 / 0.45); }
+.face b { font-size: 0.95rem; }
+.face small { font: 0.7rem ui-monospace, monospace; opacity: 0.75; }
+
+.grip {
+  position: absolute;
+  inset-block-start: 0.4rem;
+  inset-inline-end: 0.45rem;
+  padding: 0.2rem 0.35rem;
+  border-radius: 0.4rem;
+  font-size: 1rem;
+  line-height: 1;
+  opacity: 0.55;
+  touch-action: none; /* touch drags start here; the rest of the tile still scrolls */
+}
+@media (pointer: fine) { .grip { opacity: 0; } .tile:hover .grip { opacity: 0.55; } }
+
+/* ---------- X-ray: see the cells snap while the tiles glide ---------- */
+.xray .cell {
+  outline: 2px dashed oklch(58% 0.2 25);
+  outline-offset: -1px;
+  border-radius: 1rem;
+}
+.xray .tile::after {
+  content: "order " attr(data-rank);
+  position: absolute;
+  inset-block-start: 0.35rem;
+  inset-inline-start: 0.45rem;
+  z-index: 3;
+  padding: 0.05rem 0.35rem;
+  border-radius: 0.3rem;
+  font: 600 0.66rem ui-monospace, monospace;
+  background: oklch(58% 0.2 25);
+  color: white;
+}
+.xray .face { opacity: 0.6; }

@@ -1,0 +1,5 @@
+{
+  "title": "Card ↔ list view toggle · anchored-auto-layout",
+  "description": "Switch a music library between cards and a list: only the invisible grid changes, and three anchored layers per item (background, cover, text) morph to their new slots with data-⚓️-fill + data-⚓️-transition=\"morph\". data-⚓️-scope=\"all\" lets every item reuse the same anchor names. Zero JS. Chrome-only (CSS anchor positioning + attr() types).",
+  "tags": "anchor-positioning,css,view-toggle,animation,layout"
+}

@@ -1,0 +1,5 @@
+{
+  "title": "Corner toasts that pick a side · anchored-auto-layout",
+  "description": "Toasts that stack below top-corner anchors and above bottom-corner anchors. Each toast chains to the one in front via data-⚓️-to; switching corners re-links names and the whole stack snakes across (each toast tweens toward an anchor that is itself moving) with data-⚓️-side + data-⚓️-tween + morph, entering from the corner via data-⚓️-morph-from. JS only rewrites attributes. Chrome-only (CSS anchor positioning + attr() types).",
+  "tags": "anchor-positioning,css,toast,notifications,animation"
+}

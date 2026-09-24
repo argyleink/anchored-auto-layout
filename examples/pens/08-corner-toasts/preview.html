@@ -1,0 +1,711 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Corner toasts that pick a side · anchored-auto-layout</title><style>
+/* ===== anchored-auto-layout (library) ===== */
+/* =========================================
+   1. The Core Relationship & Resets
+   ========================================= */
+/* Defines the Anchor */
+[data-⚓️-name] {
+  anchor-name: attr(data-⚓️-name type(<custom-ident>));
+}
+
+/* Defines the Target, enabling container queries */
+/* box-sizing: border-box matters here specifically: anchor-size() returns
+   the anchor's border-box dimension, and data-⚓️-sync-width/height assign it
+   straight to `width`/`height`. Without border-box on the target, any of its
+   own padding/border gets added on top, so the rendered size silently drifts
+   from the anchor's — found via the test suite, not visible by eye until a
+   target actually has padding. */
+[data-⚓️-to] {
+  position-anchor: attr(data-⚓️-to type(<custom-ident>));
+  container-type: anchored;
+  box-sizing: border-box;
+}
+
+/* Sub-Menu Context Handling */
+[data-⚓️-to][data-⚓️-name] {
+  transform-style: preserve-3d;
+}
+
+/* Native Top-Layer Reset */
+/* [popover]/<dialog> ship UA styles (margin auto, inset: 0, fit-content
+   sizing, max-size caps) that over-constrain anchor-positioned boxes. The
+   whole selector is wrapped in :where() so it has ZERO specificity: it
+   loses to every attribute rule below (margin: 0 used to sit at (0,2,0)
+   and silently beat data-⚓️-align-self's margins on popovers) and to any
+   author class, yet still beats the UA sheet, which is all it needs to do.
+   inset/width/height are safe to reset now for the same reason — a
+   zero-specificity `inset: auto` can no longer null out the anchor()
+   longhands. Confirmed live: this alone makes data-⚓️-stretch-y size a
+   popover correctly (it used to render ~20% short). */
+:where(:is(dialog, [popover])[data-⚓️-to]) {
+  margin: 0;
+  inset: auto;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+}
+
+/* Automatically remove targets and layout modifiers from document flow */
+[data-⚓️-to],
+[data-⚓️-pin-all], [data-⚓️-pin-x], [data-⚓️-pin-y], [data-⚓️-pin-top], [data-⚓️-pin-bottom], [data-⚓️-pin-leading], [data-⚓️-pin-trailing],
+[data-⚓️-above], [data-⚓️-below], [data-⚓️-before], [data-⚓️-after], [data-⚓️-side], [data-⚓️-side],
+[data-⚓️-align-top], [data-⚓️-align-bottom], [data-⚓️-align-leading], [data-⚓️-align-trailing],
+[data-⚓️-stretch-y], [data-⚓️-stretch-x], [data-⚓️-fill], [data-⚓️-area],
+[data-⚓️-sync-width], [data-⚓️-sync-height],
+[data-⚓️-align-x], [data-⚓️-align-y], [data-⚓️-center-all] {
+  position: absolute;
+}
+
+[data-⚓️-root] { position: relative; }
+
+
+/* =========================================
+   2. Anchor Scoping (Component Isolation)
+   ========================================= */
+[data-⚓️-scope="all"] { anchor-scope: all; }
+[data-⚓️-scope^="--"] { anchor-scope: attr(data-⚓️-scope type(<custom-ident>)); }
+[data-⚓️-scope-name]  { anchor-scope: attr(data-⚓️-scope-name type(<custom-ident>)); }
+
+
+/* =========================================
+   3. Parent Constraints (Pin to Bounding Box)
+   ========================================= */
+[data-⚓️-pin-all]      { inset: 0; }
+[data-⚓️-pin-y]        { inset-block: 0; }
+[data-⚓️-pin-x]        { inset-inline: 0; }
+[data-⚓️-pin-top]      { inset-block-start: 0; }
+[data-⚓️-pin-bottom]   { inset-block-end: 0; }
+[data-⚓️-pin-leading]  { inset-inline-start: 0; }
+[data-⚓️-pin-trailing] { inset-inline-end: 0; }
+
+
+/* =========================================
+   4. Anchor Edge Bindings
+   ========================================= */
+/* Outside Edges & Inside Alignment. Everything here is a logical inset:
+   the "end" attributes (above/before/align-bottom/align-trailing) use
+   inset-block-end / inset-inline-end with anchor(), so they follow writing
+   mode and direction (RTL, vertical-rl/lr) by construction, and native
+   flip-block/flip-inline work on them unmodified. This replaced an earlier
+   scheme that pinned the START edge and shifted the box back with a
+   physical `translate` (--⚓️-tx/--⚓️-ty) to dodge an assumed Chromium
+   "end-only inset" bug. That bug was really the UA stylesheet's `inset: 0`
+   and `fit-content` sizing on [popover]/<dialog>, which the zero-
+   specificity top-layer reset in section 1 now clears. Trade-off: switching
+   between a start attribute and an end one (below <-> above) changes which
+   inset is used, and inset can't interpolate from `auto`, so that swap
+   snaps instead of tweening (same-attribute changes and size still morph). */
+[data-⚓️-above^="--"]  { inset-block-end: anchor(attr(data-⚓️-above type(<custom-ident>)) start); }
+[data-⚓️-above=""]     { inset-block-end: anchor(start); }
+
+[data-⚓️-below^="--"]  { inset-block-start: anchor(attr(data-⚓️-below type(<custom-ident>)) end); }
+[data-⚓️-below=""]     { inset-block-start: anchor(end); }
+
+[data-⚓️-before^="--"] { inset-inline-end: anchor(attr(data-⚓️-before type(<custom-ident>)) start); }
+[data-⚓️-before=""]    { inset-inline-end: anchor(start); }
+
+[data-⚓️-after^="--"]  { inset-inline-start: anchor(attr(data-⚓️-after type(<custom-ident>)) end); }
+[data-⚓️-after=""]     { inset-inline-start: anchor(end); }
+
+/* Side — the four outside-edge attributes as ONE attribute whose value is
+   the side: data-⚓️-side="above|below|before|after". Same insets as the
+   boolean forms (implicit anchor: the element's data-⚓️-to), so changing the
+   value is the whole state change and above+below can't both be set. Use the
+   boolean forms when you need a named anchor per edge. */
+[data-⚓️-side="above"]  { inset-block-end: anchor(start); }
+[data-⚓️-side="below"]  { inset-block-start: anchor(end); }
+[data-⚓️-side="before"] { inset-inline-end: anchor(start); }
+[data-⚓️-side="after"]  { inset-inline-start: anchor(end); }
+
+/* Side — the same four outside edges as above/below/before/after, but as ONE
+   attribute whose value is the side: data-⚓️-side="above|below|before|after".
+   Same declarations as the booleans, so it behaves identically (logical,
+   RTL-correct, native data-⚓️-try flips work). The point is state-driven UI:
+   flipping a tooltip, docking a panel or mirroring a bubble is a single value
+   change (el.setAttribute("data-⚓️-side", "above")) instead of removing one
+   boolean and adding another, and two sides can never be set at once.
+   Anchors through data-⚓️-to like everything else; there is no explicit
+   named-anchor form (use the booleans for that). */
+[data-⚓️-side="above"]  { inset-block-end: anchor(start); }
+[data-⚓️-side="below"]  { inset-block-start: anchor(end); }
+[data-⚓️-side="before"] { inset-inline-end: anchor(start); }
+[data-⚓️-side="after"]  { inset-inline-start: anchor(end); }
+
+/* Inside Alignment */
+[data-⚓️-align-top^="--"]     { inset-block-start: anchor(attr(data-⚓️-align-top type(<custom-ident>)) start); }
+[data-⚓️-align-top=""]        { inset-block-start: anchor(start); }
+
+[data-⚓️-align-bottom^="--"]  { inset-block-end: anchor(attr(data-⚓️-align-bottom type(<custom-ident>)) end); }
+[data-⚓️-align-bottom=""]     { inset-block-end: anchor(end); }
+
+[data-⚓️-align-leading^="--"] { inset-inline-start: anchor(attr(data-⚓️-align-leading type(<custom-ident>)) start); }
+[data-⚓️-align-leading=""]    { inset-inline-start: anchor(start); }
+
+[data-⚓️-align-trailing^="--"]{ inset-inline-end: anchor(attr(data-⚓️-align-trailing type(<custom-ident>)) end); }
+[data-⚓️-align-trailing=""]   { inset-inline-end: anchor(end); }
+
+/* Anchor Stretching */
+[data-⚓️-stretch-y^="--"] {
+  inset-block-start: anchor(attr(data-⚓️-stretch-y type(<custom-ident>)) start);
+  inset-block-end: anchor(attr(data-⚓️-stretch-y type(<custom-ident>)) end);
+}
+[data-⚓️-stretch-y=""] {
+  inset-block-start: anchor(start);
+  inset-block-end: anchor(end);
+}
+
+[data-⚓️-stretch-x^="--"] {
+  inset-inline-start: anchor(attr(data-⚓️-stretch-x type(<custom-ident>)) start);
+  inset-inline-end: anchor(attr(data-⚓️-stretch-x type(<custom-ident>)) end);
+}
+[data-⚓️-stretch-x=""] {
+  inset-inline-start: anchor(start);
+  inset-inline-end: anchor(end);
+}
+
+/* Anchor Fill — both axes at once, via the single `inset: anchor(inside)`
+   form rather than data-⚓️-stretch-x + data-⚓️-stretch-y combined, PLUS an
+   explicit `width`/`height` read from the same anchor with anchor-size().
+   Both halves matter for anything that transitions:
+   1. stretch-x + stretch-y (4 independent longhand insets) visibly
+      collapses the box to ~0px wide mid-transition when its anchor moves
+      (e.g. a CSS grid's tiles re-anchoring as the column count changes),
+      even though the old and new size are identical. The single `inset`
+      shorthand doesn't. (Chrome still reports four separate inset-*
+      transitions for it, so why isn't established.)
+   2. Even with the shorthand, a box sized purely by its insets collapses the
+      same way; an explicit width/height makes the size authoritative so only
+      the position animates. fill supplies it from the anchor itself, so
+      there's nothing extra to remember — and if the anchor resizes the fill
+      resizes with it. Author CSS that sets its own width/height (same
+      specificity, later in the cascade) wins. */
+[data-⚓️-fill^="--"] {
+  inset: anchor(attr(data-⚓️-fill type(<custom-ident>)) inside);
+  width: anchor-size(attr(data-⚓️-fill type(<custom-ident>)) inline);
+  height: anchor-size(attr(data-⚓️-fill type(<custom-ident>)) block);
+}
+[data-⚓️-fill=""] {
+  inset: anchor(inside);
+  width: anchor-size(inline);
+  height: anchor-size(block);
+}
+
+/* Tweenable end edges (opt-in: data-⚓️-tween). above/before/align-bottom/
+   align-trailing normally use the END inset (inset-*-end) — logical and
+   RTL/vertical-correct, but swapping between a start attribute and an end
+   one changes WHICH inset is used and inset can't interpolate from `auto`,
+   so below<->above snaps. data-⚓️-tween puts every edge attribute on the
+   same START inset and gets the "shift back by my own size" from a
+   percentage translate, which interpolates. The shift is a physical
+   `translate`: correct in horizontal writing modes (the inline sign flips
+   under :dir(rtl)), NOT in vertical ones, and native flips (data-⚓️-try)
+   don't reset it, so don't combine the two. Pair with
+   data-⚓️-transition="morph" or "glide". */
+[data-⚓️-tween] {
+  translate: var(--⚓️-tx, 0%) var(--⚓️-ty, 0%);
+}
+[data-⚓️-tween][data-⚓️-above=""]      { inset-block-end: auto; inset-block-start: anchor(start); --⚓️-ty: -100%; }
+[data-⚓️-tween][data-⚓️-above^="--"]   { inset-block-end: auto; inset-block-start: anchor(attr(data-⚓️-above type(<custom-ident>)) start); --⚓️-ty: -100%; }
+[data-⚓️-tween][data-⚓️-side="above"]       { inset-block-end: auto; inset-block-start: anchor(start); --⚓️-ty: -100%; }
+[data-⚓️-tween][data-⚓️-side="before"]      { inset-inline-end: auto; inset-inline-start: anchor(start); --⚓️-tx: -100%; }
+[data-⚓️-tween][data-⚓️-align-bottom=""]     { inset-block-end: auto; inset-block-start: anchor(end); --⚓️-ty: -100%; }
+[data-⚓️-tween][data-⚓️-align-bottom^="--"]  { inset-block-end: auto; inset-block-start: anchor(attr(data-⚓️-align-bottom type(<custom-ident>)) end); --⚓️-ty: -100%; }
+[data-⚓️-tween][data-⚓️-before=""]     { inset-inline-end: auto; inset-inline-start: anchor(start); --⚓️-tx: -100%; }
+[data-⚓️-tween][data-⚓️-before^="--"]  { inset-inline-end: auto; inset-inline-start: anchor(attr(data-⚓️-before type(<custom-ident>)) start); --⚓️-tx: -100%; }
+[data-⚓️-tween][data-⚓️-align-trailing=""]    { inset-inline-end: auto; inset-inline-start: anchor(end); --⚓️-tx: -100%; }
+[data-⚓️-tween][data-⚓️-align-trailing^="--"] { inset-inline-end: auto; inset-inline-start: anchor(attr(data-⚓️-align-trailing type(<custom-ident>)) end); --⚓️-tx: -100%; }
+[data-⚓️-tween][data-⚓️-side="above"]  { inset-block-end: auto; inset-block-start: anchor(start); --⚓️-ty: -100%; }
+[data-⚓️-tween][data-⚓️-side="before"] { inset-inline-end: auto; inset-inline-start: anchor(start); --⚓️-tx: -100%; }
+[data-⚓️-tween][data-⚓️-before]:dir(rtl),
+[data-⚓️-tween][data-⚓️-side="before"]:dir(rtl),
+[data-⚓️-tween][data-⚓️-side="before"]:dir(rtl),
+[data-⚓️-tween][data-⚓️-align-trailing]:dir(rtl) { --⚓️-tx: 100%; }
+
+
+/* =========================================
+   5. Sizing Synchronization (with Auto Layout Math)
+   ========================================= */
+/* Explicit Routing */
+[data-⚓️-sync-width^="--"] {
+  width: calc((anchor-size(attr(data-⚓️-sync-width type(<custom-ident>)) inline) * var(--⚓️-mult-x, 1)) + var(--⚓️-offset-x, 0px));
+}
+[data-⚓️-sync-height^="--"] {
+  height: calc((anchor-size(attr(data-⚓️-sync-height type(<custom-ident>)) block) * var(--⚓️-mult-y, 1)) + var(--⚓️-offset-y, 0px));
+}
+
+/* Implicit Boolean (Defaults to Target) */
+[data-⚓️-sync-width=""] {
+  width: calc((anchor-size(inline) * var(--⚓️-mult-x, 1)) + var(--⚓️-offset-x, 0px));
+}
+[data-⚓️-sync-height=""] {
+  height: calc((anchor-size(block) * var(--⚓️-mult-y, 1)) + var(--⚓️-offset-y, 0px));
+}
+
+
+/* =========================================
+   6. Position Area & Alignment
+   ========================================= */
+[data-⚓️-area="top"]      { position-area: block-start; }
+[data-⚓️-area="bottom"]   { position-area: block-end; }
+[data-⚓️-area="leading"]  { position-area: inline-start; }
+[data-⚓️-area="trailing"] { position-area: inline-end; }
+
+[data-⚓️-align-x="center"] { justify-self: anchor-center; }
+[data-⚓️-align-y="center"] { align-self: anchor-center; }
+[data-⚓️-center-all]       { place-self: anchor-center; }
+
+[data-⚓️-align-self="center"] { margin: auto; }
+[data-⚓️-align-self="start"]  { margin-inline-end: auto; }
+[data-⚓️-align-self="end"]    { margin-inline-start: auto; }
+
+
+/* =========================================
+   7. Collision Resolution (@position-try)
+   ========================================= */
+/* Native flip keywords. With the top-layer reset in section 1 and the
+   logical insets in section 4 they work on popovers, plain elements and
+   every attribute, above/before included (named or implicit form), in both
+   directions — no custom @position-try blocks needed. */
+[data-⚓️-try="flip-y"]   { position-try-fallbacks: flip-block; }
+[data-⚓️-try="flip-x"]   { position-try-fallbacks: flip-inline; }
+[data-⚓️-try="flip-all"] { position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
+
+[data-⚓️-try-order="most-y"] { position-try-order: most-block-size; }
+[data-⚓️-try-order="most-x"] { position-try-order: most-inline-size; }
+
+
+/* =========================================
+   8. Visibility State
+   ========================================= */
+/* The CSSWG renamed the plural keywords to singular (anchors-visible ->
+   anchor-visible, anchors-valid -> anchor-valid) and Chrome 157 ships the
+   singular names, keeping the plurals as deprecated aliases; anchor-valid
+   itself is brand new there (the old plural anchors-valid was never
+   shippable). Each value therefore declares the plural first and the
+   singular second: a browser that doesn't know a keyword drops that whole
+   declaration at parse time, so older engines keep the plural (where it
+   exists) and newer ones take the singular, with no @supports needed. */
+[data-⚓️-visibility="always"]              { position-visibility: always; }
+[data-⚓️-visibility="valid"]               { position-visibility: anchors-valid; position-visibility: anchor-valid; }
+[data-⚓️-visibility="visible"]             { position-visibility: anchors-visible; position-visibility: anchor-visible; }
+[data-⚓️-visibility="no-overflow"]         { position-visibility: no-overflow; }
+[data-⚓️-visibility="valid-no-overflow"]   { position-visibility: anchors-valid no-overflow; position-visibility: anchor-valid no-overflow; }
+[data-⚓️-visibility="visible-no-overflow"] { position-visibility: anchors-visible no-overflow; position-visibility: anchor-visible no-overflow; }
+[data-⚓️-visibility="all"]                 { position-visibility: anchors-valid anchors-visible no-overflow; position-visibility: anchor-valid anchor-visible no-overflow; }
+
+
+/* =========================================
+   9. AIM (Anchor Interpolated Morphing)
+   ========================================= */
+/* Enable keyword interpolation (like height: auto) globally for targets */
+[data-⚓️-root], [data-⚓️-to] {
+  interpolate-size: allow-keywords;
+}
+
+/* The Morph Transition Utility */
+[data-⚓️-transition="morph"] {
+  /* Use a nice spatial bezier for the geometry, and ease for opacity/colors */
+  transition:
+    inset 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+    width 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+    height 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+    position-area 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+    translate 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+    opacity 0.4s ease;
+}
+
+/* The Glide Transition Utility: geometry only, short, no entry animation and
+   no opacity — for layouts that reflow while visible (a grid re-flowing on
+   resize, a list re-sorting) rather than things that appear. Same
+   properties as morph so tween/fill/anchor resizes all animate. */
+[data-⚓️-transition="glide"] {
+  transition:
+    inset 0.25s cubic-bezier(0.25, 1, 0.5, 1),
+    width 0.25s cubic-bezier(0.25, 1, 0.5, 1),
+    height 0.25s cubic-bezier(0.25, 1, 0.5, 1),
+    translate 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/*
+  ENTRY MORPH: @starting-style
+  Tells the browser to start the element's lifecycle perfectly collapsed
+  inside the bounding box of the anchor before it transitions to its final layout.
+*/
+@starting-style {
+
+  /* Explicit Routing */
+  :is(dialog, [popover])[data-⚓️-morph-from^="--"],
+  [data-⚓️-morph-from^="--"]:not([hidden]) {
+    inset-block-start: anchor(attr(data-⚓️-morph-from type(<custom-ident>)) start);
+    inset-block-end: anchor(attr(data-⚓️-morph-from type(<custom-ident>)) end);
+    inset-inline-start: anchor(attr(data-⚓️-morph-from type(<custom-ident>)) start);
+    inset-inline-end: anchor(attr(data-⚓️-morph-from type(<custom-ident>)) end);
+
+    width: anchor-size(attr(data-⚓️-morph-from type(<custom-ident>)) inline);
+    height: anchor-size(attr(data-⚓️-morph-from type(<custom-ident>)) block);
+
+    opacity: 0;
+  }
+
+  /* Implicit Boolean (Defaults to the element's target) */
+  :is(dialog, [popover])[data-⚓️-morph-from=""],
+  [data-⚓️-morph-from=""]:not([hidden]) {
+    inset-block-start: anchor(start);
+    inset-block-end: anchor(end);
+    inset-inline-start: anchor(start);
+    inset-inline-end: anchor(end);
+
+    width: anchor-size(inline);
+    height: anchor-size(block);
+
+    opacity: 0;
+  }
+}
+
+
+/* =========================================
+   10. Reduced Motion
+   ========================================= */
+/* Keep the opacity fade (no spatial travel) and snap geometry: morph
+   otherwise animates inset/size/position-area/translate for 0.5s and runs
+   the @starting-style entry from a collapsed box. */
+@media (prefers-reduced-motion: reduce) {
+  [data-⚓️-transition="morph"] {
+    transition: opacity 0.2s ease;
+  }
+
+  [data-⚓️-transition="glide"] {
+    transition: none;
+  }
+}
+
+/* ===== demo ===== */
+/* Demo styling only. Every position comes from data-⚓️-* attributes. */
+:root {
+  --bg: oklch(16% 0.015 250);
+  --ink: oklch(93% 0.01 250);
+  --muted: oklch(68% 0.02 250);
+  --line: oklch(32% 0.02 250);
+  --accent: oklch(78% 0.15 165);
+  color-scheme: dark;
+  font: 400 1rem/1.5 system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  display: grid;
+  gap: 1.25rem;
+  justify-items: center;
+}
+
+.intro { max-width: 64ch; }
+.intro h1 { margin: 0 0 0.4rem; font-size: 1.4rem; letter-spacing: -0.01em; }
+.intro p { margin: 0; color: var(--muted); }
+code { font: 0.85em ui-monospace, monospace; color: var(--accent); white-space: nowrap; }
+
+/* ---------- controls ---------- */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.corners {
+  display: grid;
+  grid-template-columns: repeat(2, 2.2rem);
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+}
+.corners label { display: grid; cursor: pointer; }
+.corners input { position: absolute; opacity: 0; pointer-events: none; }
+.corners span {
+  display: grid;
+  place-items: center;
+  block-size: 2.2rem;
+  border-radius: 0.45rem;
+  color: var(--muted);
+  transition: background 0.2s, color 0.2s;
+}
+.corners input:checked + span { background: var(--accent); color: var(--bg); font-weight: 700; }
+.corners input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.primary, .secondary {
+  font: 600 0.95rem system-ui;
+  padding: 0.6rem 1.1rem;
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+.primary { border: 0; background: var(--accent); color: var(--bg); }
+.secondary { border: 1px solid var(--line); background: none; color: var(--ink); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.xray-toggle {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  font: 500 0.85rem ui-monospace, monospace;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  cursor: pointer;
+}
+
+/* ---------- the screen ---------- */
+.screen {
+  width: min(100%, 60rem);
+  block-size: clamp(30rem, 62vh, 38rem);
+  border: 1px solid var(--line);
+  border-radius: 1.1rem;
+  overflow: clip;
+  background: oklch(20% 0.02 250);
+}
+
+.wallpaper {
+  block-size: 100%;
+  background:
+    radial-gradient(40% 50% at 20% 25%, oklch(45% 0.12 280 / 0.55), transparent 70%),
+    radial-gradient(45% 55% at 80% 75%, oklch(50% 0.12 165 / 0.4), transparent 70%),
+    radial-gradient(30% 35% at 70% 20%, oklch(55% 0.13 30 / 0.3), transparent 70%);
+}
+
+/* Corner anchors: small dots, pinned by the library, nudged in by margin. */
+.corner {
+  margin: 1rem;
+  inline-size: 0.9rem;
+  block-size: 0.9rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid oklch(80% 0.02 250 / 0.5);
+  background: none;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, scale 0.2s;
+}
+.corner:hover { scale: 1.3; }
+body:has(input[value="--tl"]:checked) .corner[data-⚓️-name="--tl"],
+body:has(input[value="--tr"]:checked) .corner[data-⚓️-name="--tr"],
+body:has(input[value="--bl"]:checked) .corner[data-⚓️-name="--bl"],
+body:has(input[value="--br"]:checked) .corner[data-⚓️-name="--br"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 6px oklch(78% 0.15 165 / 0.2);
+}
+
+/* ---------- toasts ---------- */
+/* The .toast is a transparent frame whose padding is the gap to its anchor
+   (corner dot or the toast in front), so no side-specific margins exist
+   and every re-link is a pure inset/translate tween. */
+.toast {
+  inline-size: min(19rem, calc(100vw - 4rem));
+  padding: 0.3rem 0;
+}
+
+.card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 0.75rem;
+  padding: 0.8rem 0.8rem 0.9rem;
+  border-radius: 0.85rem;
+  background: oklch(26% 0.02 250 / 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid oklch(40% 0.02 250);
+  box-shadow: 0 14px 30px -14px oklch(5% 0 0 / 0.8);
+  overflow: hidden;
+  transition: opacity 0.2s ease, scale 0.2s ease;
+}
+.toast.leaving .card { opacity: 0; scale: 0.92; }
+
+.icon {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 0.55rem;
+  background: oklch(78% 0.15 165 / 0.15);
+  color: var(--accent);
+  font-weight: 700;
+}
+.text { display: grid; line-height: 1.3; }
+.text strong { font-size: 0.95rem; }
+.text span { font-size: 0.85rem; color: var(--muted); }
+
+.close {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 1.2rem;
+  line-height: 1;
+  padding: 0.1rem 0.3rem;
+  border-radius: 0.3rem;
+  cursor: pointer;
+}
+.close:hover { color: var(--ink); background: oklch(35% 0.02 250); }
+
+/* Auto-dismiss: the bar's animationend is the timer; hovering pauses it. */
+.timer {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 3px;
+  background: var(--accent);
+  transform-origin: left;
+  animation: drain 6s linear forwards;
+}
+.timer:dir(rtl) { transform-origin: right; }
+.toasts:hover .timer { animation-play-state: paused; }
+@keyframes drain { to { scale: 0 1; } }
+
+/* ---------- X-ray ---------- */
+.xray [data-⚓️-name] { outline: 2px dashed oklch(70% 0.2 25); outline-offset: 2px; }
+.xray .toast::after {
+  content: "to=" attr(data-⚓️-to) " side=" attr(data-⚓️-side);
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0.5rem;
+  translate: 0 -40%;
+  padding: 0.05rem 0.4rem;
+  border-radius: 0.3rem;
+  font: 600 0.66rem ui-monospace, monospace;
+  background: oklch(70% 0.2 25);
+  color: white;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card { transition: opacity 0.15s ease; }
+  .toast.leaving .card { scale: 1; }
+}
+
+</style></head><body>
+<header class="intro">
+  <h1>Corner toasts</h1>
+  <p>
+    Pick a corner and fire some toasts. Each corner anchor carries its own
+    <code>data-⚓️-side</code> (top corners stack <em>below</em>, bottom corners stack <em>above</em>)
+    and cross-axis <code>data-⚓️-align-*</code>. Toasts chain: the newest anchors to the corner, every
+    older one anchors to the toast in front of it. Switch corners and the whole stack
+    tweens across the screen (<code>data-⚓️-tween</code> + <code>morph</code>). JS only re-links anchor names.
+  </p>
+</header>
+
+<div class="controls">
+  <fieldset class="corners" aria-label="Toast corner">
+    <label><input type="radio" name="corner" value="--tl"><span>↖</span></label>
+    <label><input type="radio" name="corner" value="--tr"><span>↗</span></label>
+    <label><input type="radio" name="corner" value="--bl"><span>↙</span></label>
+    <label><input type="radio" name="corner" value="--br" checked><span>↘</span></label>
+  </fieldset>
+  <button class="primary" id="toast">Toast</button>
+  <button class="secondary" id="burst">Burst ×3</button>
+  <label class="xray-toggle"><input type="checkbox" id="xray"> X-ray</label>
+</div>
+
+<div class="screen" data-⚓️-root>
+  <div class="wallpaper" aria-hidden="true"></div>
+
+  <!-- Corner anchors. Where they live decides which way toasts stack. -->
+  <button class="corner" aria-label="Top left" data-⚓️-name="--tl" data-⚓️-pin-top data-⚓️-pin-leading
+    data-toast-side="below" data-toast-align="leading"></button>
+  <button class="corner" aria-label="Top right" data-⚓️-name="--tr" data-⚓️-pin-top data-⚓️-pin-trailing
+    data-toast-side="below" data-toast-align="trailing"></button>
+  <button class="corner" aria-label="Bottom left" data-⚓️-name="--bl" data-⚓️-pin-bottom data-⚓️-pin-leading
+    data-toast-side="above" data-toast-align="leading"></button>
+  <button class="corner" aria-label="Bottom right" data-⚓️-name="--br" data-⚓️-pin-bottom data-⚓️-pin-trailing
+    data-toast-side="above" data-toast-align="trailing"></button>
+
+  <!-- Newest toast first in DOM: an anchor must precede whatever anchors to it. -->
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+</div>
+
+<template id="toast-tpl">
+  <div class="toast" data-⚓️-tween data-⚓️-transition="morph">
+    <div class="card">
+      <span class="icon" aria-hidden="true"></span>
+      <div class="text"><strong></strong><span></span></div>
+      <button class="close" aria-label="Dismiss">×</button>
+      <i class="timer" aria-hidden="true"></i>
+    </div>
+  </div>
+</template>
+
+<script>
+// State only: a newest-first list of toasts and the chosen corner. relink()
+// rewrites anchor names/sides; the library + browser place and tween them.
+const layer = document.getElementById("toasts");
+const tpl = document.getElementById("toast-tpl");
+const MAX = 4;
+const MESSAGES = [
+  ["✓", "Saved", "All changes synced."],
+  ["↑", "Upload complete", "3 files, 4.2 MB."],
+  ["⧉", "Link copied", "Paste it anywhere."],
+  ["✦", "New comment", "Mara replied on “Q3 plan”."],
+  ["↺", "Restored", "Version from 10:42 is back."],
+  ["☾", "Focus on", "Notifications muted for 1h."],
+];
+let stack = []; // newest first
+let n = 0;
+
+const corner = () => document.querySelector('input[name="corner"]:checked').value;
+
+function relink() {
+  const c = document.querySelector(`[data-⚓️-name="${corner()}"]`).dataset;
+  const align = "⚓️Align" + c.toastAlign[0].toUpperCase() + c.toastAlign.slice(1);
+  stack.forEach((t, i) => {
+    t.dataset["⚓️To"] = i === 0 ? corner() : stack[i - 1].dataset["⚓️Name"];
+    t.dataset["⚓️Side"] = c.toastSide;
+    delete t.dataset["⚓️AlignLeading"];
+    delete t.dataset["⚓️AlignTrailing"];
+    t.dataset[align] = "";
+  });
+}
+
+function toast() {
+  const [icon, title, body] = MESSAGES[n % MESSAGES.length];
+  const t = tpl.content.firstElementChild.cloneNode(true);
+  t.dataset["⚓️Name"] = `--toast-${++n}`;
+  t.dataset["⚓️MorphFrom"] = corner(); // grow out of the corner dot
+  t.querySelector(".icon").textContent = icon;
+  t.querySelector("strong").textContent = title;
+  t.querySelector(".text span").textContent = body;
+  t.querySelector(".close").onclick = () => dismiss(t);
+  t.querySelector(".timer").addEventListener("animationend", () => dismiss(t));
+  stack.unshift(t);
+  relink();
+  layer.prepend(t);
+  stack.slice(MAX).forEach(dismiss);
+}
+
+function dismiss(t) {
+  if (t.classList.contains("leaving")) return;
+  t.classList.add("leaving");
+  t.querySelector(".card").addEventListener("transitionend", () => {
+    stack = stack.filter((x) => x !== t);
+    t.remove();
+    relink(); // the toast behind it re-anchors and glides into the gap
+  }, { once: true });
+}
+
+document.getElementById("toast").onclick = toast;
+document.getElementById("burst").onclick = () => [0, 180, 360].forEach((d) => setTimeout(toast, d));
+document.querySelectorAll('input[name="corner"]').forEach((r) => (r.onchange = relink));
+document.querySelectorAll(".corner").forEach((b) => (b.onclick = () => {
+  document.querySelector(`input[value="${b.dataset["⚓️Name"]}"]`).checked = true;
+  relink();
+}));
+document.getElementById("xray").onchange = (e) => document.body.classList.toggle("xray", e.target.checked);
+
+toast();
+
+</script></body></html>

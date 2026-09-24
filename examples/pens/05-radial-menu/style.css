@@ -1,0 +1,152 @@
+/* Demo styling only. Each item's place around the hub is its data-⚓️-side
+   value (plus data-⚓️-align-x/y to centre it on the cross axis). */
+:root {
+  color-scheme: dark;
+  --bg: oklch(15% 0.02 285);
+  --surface: oklch(23% 0.03 285);
+  --line: oklch(38% 0.05 285);
+  --text: oklch(94% 0.01 285);
+  --muted: oklch(70% 0.03 285);
+  --accent: oklch(78% 0.15 160);
+  --danger: oklch(70% 0.18 25);
+  --gap: 0.6rem;
+  background:
+    radial-gradient(circle at 50% 60%, oklch(24% 0.06 285), transparent 60%),
+    var(--bg);
+  color: var(--text);
+  font: 400 1rem/1.45 system-ui, sans-serif;
+}
+
+*, ::before, ::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+}
+
+.page {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  gap: 1rem;
+}
+
+.intro { max-inline-size: 62ch; }
+h1 { margin: 0 0 0.3rem; font-size: 1.4rem; letter-spacing: -0.01em; }
+.intro p { margin: 0 0 0.6rem; color: var(--muted); font-size: 0.92rem; }
+code { font: 0.85em ui-monospace, monospace; color: oklch(85% 0.1 160); }
+
+.xray { display: inline-flex; gap: 0.4rem; align-items: center; color: var(--muted); font-size: 0.9rem; cursor: pointer; }
+
+.stage {
+  display: grid;
+  place-items: center;
+  min-block-size: 22rem;
+}
+
+.menu { grid-area: 1 / 1; margin: 0; padding: 0; list-style: none; }
+
+.item { view-transition-name: match-element; }
+/* while a view transition reorders the items, let it do all the moving */
+.reordering .item { transition: none; }
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+svg {
+  inline-size: 1.4rem;
+  block-size: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hub {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  inline-size: 4.25rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid oklch(from var(--accent) 60% c h);
+  background: oklch(from var(--accent) 35% calc(c * 0.6) h);
+  color: var(--text);
+  box-shadow: 0 0.5rem 2rem oklch(from var(--accent) 40% c h / 0.35);
+  transition: scale 0.15s;
+}
+.hub svg { inline-size: 1.8rem; block-size: 1.8rem; transition: rotate 0.35s cubic-bezier(0.25, 1, 0.5, 1); }
+.hub:active { scale: 0.94; }
+/* rotate the glyph, not the hub: the hub is the anchor, and Chrome anchors to its transformed box */
+.hub[aria-expanded="true"] svg { rotate: 45deg; }
+
+/* The item box carries the gap as padding, so the same gap applies on
+   whichever side it sits and nothing side-specific has to animate. */
+.item { padding: var(--gap); }
+.item button {
+  display: grid;
+  place-items: center;
+  gap: 0.15rem;
+  inline-size: 4.75rem;
+  aspect-ratio: 1;
+  border-radius: 1.25rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: 0 0.4rem 1.2rem oklch(0% 0 0 / 0.35);
+}
+.item button:hover { border-color: var(--accent); color: var(--accent); }
+.item button.danger:hover { border-color: var(--danger); color: var(--danger); }
+/* the item currently on top is the most recently used one */
+.item[data-⚓️-side="above"] button { border-color: oklch(from var(--accent) 55% calc(c * 0.7) h); }
+
+.status {
+  grid-area: 1 / 1;
+  align-self: end;
+  margin: 0;
+  min-block-size: 1.5em;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* reordering across axes uses a view transition (see script.js) */
+::view-transition-group(*) { animation-duration: 0.4s; animation-timing-function: cubic-bezier(0.25, 1, 0.5, 1); }
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* X-ray: outline the anchor and label each item with its live side */
+body:has(#xray:checked) [data-⚓️-name] { outline: 1px dashed oklch(82% 0.15 90); outline-offset: 4px; }
+body:has(#xray:checked) .item { outline: 1px dashed oklch(82% 0.15 90 / 0.5); }
+body:has(#xray:checked) .item::after {
+  content: attr(data-⚓️-side);
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  translate: -50% -50%;
+  padding: 0 0.3rem;
+  border-radius: 0.3rem;
+  background: oklch(82% 0.15 90);
+  color: oklch(20% 0.02 90);
+  font: 700 0.6rem/1.5 ui-monospace, monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub, .hub svg { transition: none; }
+  ::view-transition-group(*) { animation-duration: 0s; }
+}

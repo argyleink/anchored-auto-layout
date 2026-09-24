@@ -1,0 +1,5 @@
+{
+  "title": "Filter, sort & drag grid that glides · anchored-auto-layout",
+  "description": "Filter chips hide cells, sort buttons and drag/Alt+arrow reorder only change CSS order; every swatch is anchored to its grid cell with data-⚓️-fill + data-⚓️-transition=\"glide\" + data-⚓️-scope-name, so it glides to its new cell (Bramus's animated-grid technique). The dragged tile never follows the pointer: JS only moves its cell. Chrome-only (CSS anchor positioning + attr() types).",
+  "tags": "anchor-positioning,css,grid,sortable,filter,animation"
+}

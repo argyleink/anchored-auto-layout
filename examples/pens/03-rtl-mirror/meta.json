@@ -1,0 +1,5 @@
+{
+  "title": "RTL mirror: logical anchor sides with anchored-auto-layout",
+  "description": "A chat UI whose tooltips, timestamps, reaction badge, presence dot, hint and menu are all placed with logical data-⚓️-* sides (before/after/align-trailing). One button flips dir and everything mirrors with zero RTL CSS; a view transition animates the swap. Library CSS is inlined at the top of the CSS pane. Chrome-only (CSS anchor positioning, anchor-scope, view-transition match-element).",
+  "tags": "anchor-positioning,css,rtl,i18n,logical-properties,view-transitions"
+}

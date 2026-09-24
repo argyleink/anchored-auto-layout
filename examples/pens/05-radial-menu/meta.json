@@ -1,0 +1,5 @@
+{
+  "title": "Compass menu · anchored-auto-layout",
+  "description": "A radial/compass action menu: four items placed above/after/below/before a hub with data-⚓️-side, opening out of the hub with data-⚓️-morph-from. Picking an item moves it to the top (most-recently-used first) by reassigning side values; arrow keys follow the sides. Chrome/Chromium only (CSS anchor positioning, attr() types, view transitions).",
+  "tags": "anchor-positioning,css,radial-menu,data-attributes,view-transitions"
+}

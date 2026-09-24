@@ -1,0 +1,5 @@
+{
+  "title": "Chat sides · anchored-auto-layout",
+  "description": "Chat bubbles placed with data-⚓️-side=\"before|after\" around dots on a centre spine. Swap seats flips one attribute per bubble and data-⚓️-tween swings them across; new messages morph out of the spine; the typing indicator is anchored to the slot after the last message and glides down. Chrome/Chromium only (CSS anchor positioning + attr() types).",
+  "tags": "anchor-positioning,css,chat,data-attributes,animation"
+}

@@ -1,0 +1,5 @@
+{
+  "title": "The tooltip that argues · anchored-auto-layout",
+  "description": "Click to cycle the requested side (data-⚓️-side), drag the button or jump it to a corner: data-⚓️-try=\"flip-all\" lets the browser overrule the request when there's no room, and the tooltip reports asked vs got purely from @container anchored(fallback) queries — no JS measuring. Chrome/Chromium only (anchor positioning, anchored container queries, attr() types).",
+  "tags": "anchor-positioning,css,tooltip,position-try,container-queries"
+}

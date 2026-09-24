@@ -1,0 +1,241 @@
+/* Demo styling only. Squares, month labels, the handle and the tooltip are
+   all placed by data-⚓️-* attributes; nothing here sets a position. */
+:root {
+  --sq: 14px;
+  --gap: 3px;
+  --l0: oklch(26% 0.015 160);
+  --l1: oklch(42% 0.08 160);
+  --l2: oklch(56% 0.12 158);
+  --l3: oklch(70% 0.15 155);
+  --l4: oklch(86% 0.17 150);
+  color-scheme: dark;
+  background: oklch(15% 0.01 200);
+  color: oklch(91% 0.01 200);
+  font: 400 1rem/1.5 system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+
+.intro {
+  max-width: 64ch;
+  margin-block-end: 1.5rem;
+}
+
+h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.intro p {
+  margin: 0;
+  color: oklch(72% 0.015 200);
+  text-wrap: pretty;
+}
+
+code {
+  font: 0.88em ui-monospace, monospace;
+  color: var(--l3);
+  white-space: nowrap;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.25rem;
+  margin-block-start: 1.25rem;
+}
+
+.intro .total {
+  color: oklch(91% 0.01 200);
+  font-weight: 600;
+}
+
+.xray-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+  color: oklch(75% 0.015 200);
+  cursor: pointer;
+}
+
+.xray-toggle input { accent-color: var(--l3); }
+
+/* ---------- layout (all of this reflows instantly) ---------- */
+.stage {
+  /* room for the handle, which sits after the frame */
+  padding-inline-end: 1.75rem;
+}
+
+.frame {
+  inline-size: min(100%, calc(53 * (var(--sq) + var(--gap)) + 2.5rem));
+  min-inline-size: 160px;
+  box-sizing: border-box;
+  padding: 0.5rem 1.25rem 1rem;
+  border: 1px solid oklch(30% 0.015 200);
+  border-radius: 1rem;
+  background: oklch(18% 0.012 200);
+}
+
+.weeks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--sq));
+  column-gap: var(--gap);
+  row-gap: 1.6rem; /* each wrapped band gets room for its month labels */
+  padding-block-start: 1.4rem;
+  border-radius: 0.25rem;
+}
+
+.weeks:focus-visible {
+  outline: 2px solid var(--l3);
+  outline-offset: 6px;
+}
+
+.week {
+  display: grid;
+  grid-template-rows: repeat(7, var(--sq));
+  row-gap: var(--gap);
+}
+
+/* ---------- the visible pieces (looks only) ---------- */
+.sq {
+  border-radius: 3px;
+  background: var(--l0);
+  transition-duration: 0.4s;
+}
+.sq[data-l="1"] { background: var(--l1); }
+.sq[data-l="2"] { background: var(--l2); }
+.sq[data-l="3"] { background: var(--l3); }
+.sq[data-l="4"] { background: var(--l4); }
+.sq[data-pad] { opacity: 0.25; }
+.sq[data-⚓️-name="--hot"] { box-shadow: 0 0 0 2px oklch(98% 0 0); }
+
+.month {
+  padding-block-end: 0.2rem;
+  font-size: 0.72rem;
+  color: oklch(70% 0.02 200);
+  white-space: nowrap;
+  transition-duration: 0.4s;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--gap);
+  margin-block-start: 1rem;
+  font-size: 0.72rem;
+  color: oklch(65% 0.02 200);
+}
+
+.legend i {
+  inline-size: var(--sq);
+  block-size: var(--sq);
+  border-radius: 3px;
+  background: var(--l0);
+}
+.legend i[data-l="1"] { background: var(--l1); }
+.legend i[data-l="2"] { background: var(--l2); }
+.legend i[data-l="3"] { background: var(--l3); }
+.legend i[data-l="4"] { background: var(--l4); }
+.legend i:first-of-type { margin-inline-start: 0.25rem; }
+.legend i:last-of-type  { margin-inline-end: 0.25rem; }
+
+.handle {
+  inline-size: 0.75rem;
+  block-size: 3.5rem;
+  margin-inline-start: 0.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: oklch(40% 0.02 200);
+  cursor: ew-resize;
+  touch-action: none;
+  transition: background-color 0.2s;
+}
+.handle:hover,
+.handle:focus-visible { background: var(--l3); }
+.handle:focus-visible {
+  outline: 2px solid var(--l3);
+  outline-offset: 3px;
+}
+
+.tip {
+  margin: 0 0 0.5rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.5rem;
+  background: oklch(96% 0.01 200);
+  color: oklch(20% 0.01 200);
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 8px 20px -8px oklch(0% 0 0 / 0.7);
+  z-index: 1;
+  transition-duration: 0.3s;
+}
+
+/* The notch points at the day: at the tip's start edge normally, at its end
+   edge once data-⚓️-try has flipped it (the library makes every target an
+   anchored query container, so the notch can ask which fallback won). */
+.tip-text::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: calc(var(--sq) / 2 - 5px);
+  border: 5px solid transparent;
+  border-block-start-color: oklch(96% 0.01 200);
+}
+
+@container anchored(fallback: flip-inline) {
+  .tip-text::before {
+    inset-inline-start: auto;
+    inset-inline-end: calc(var(--sq) / 2 - 5px);
+  }
+}
+
+/* ---------- X-ray: outline anchors, show the tooltip's live side ---------- */
+body:has([name="xray"]:checked) {
+  & [data-⚓️-name]:not(.sq) {
+    outline: 1px dashed oklch(80% 0.15 330);
+    outline-offset: 1px;
+  }
+  & .day {
+    outline: 1px dotted oklch(80% 0.1 230 / 0.6);
+  }
+  & .sq { opacity: 0.55; }
+
+  & .handle::after,
+  & .tip::after {
+    content: " side=" attr(data-⚓️-side);
+    font: 0.62rem ui-monospace, monospace;
+    color: oklch(80% 0.15 330);
+  }
+  & .tip::after { color: oklch(55% 0.2 330); }
+  /* Flag a data-⚓️-try flip without changing the tip's size (extra text
+     would make the flipped tip wider, so it wouldn't fit either way and the
+     browser would refuse the flip). */
+  @container anchored(fallback: flip-inline) {
+    & .tip-text {
+      text-decoration: underline wavy oklch(60% 0.22 330);
+      text-underline-offset: 3px;
+    }
+  }
+  & .handle::after {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-end: 0;
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .handle { transition: none; }
+}

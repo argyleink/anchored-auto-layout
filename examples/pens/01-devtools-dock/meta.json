@@ -1,0 +1,5 @@
+{
+  "title": "DevTools dock side with data-⚓️-side (anchored-auto-layout)",
+  "description": "A DevTools panel docked before/below/after the page it inspects. One data-⚓️-side value moves it, data-⚓️-sync-width/height size it from the page, data-⚓️-tween makes it swing instead of jump. JS only swaps attribute values. Library CSS is inlined at the top of the CSS pane. Chrome-only (CSS anchor positioning, attr(), sibling-index()).",
+  "tags": "anchor-positioning,css,devtools,data-attributes"
+}

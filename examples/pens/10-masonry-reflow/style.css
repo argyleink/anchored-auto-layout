@@ -1,0 +1,189 @@
+/* Demo styling only. Every card's position AND size comes from
+   data-⚓️-fill on its cell; the glide comes from data-⚓️-transition. */
+:root {
+  --col: 14rem;
+  color-scheme: dark;
+  background: oklch(16% 0.012 270);
+  color: oklch(90% 0.01 270);
+  font: 400 1rem/1.5 system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+
+.intro {
+  max-width: 62ch;
+  margin-block-end: 1.5rem;
+}
+
+h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.intro p {
+  margin: 0;
+  color: oklch(72% 0.015 270);
+  text-wrap: pretty;
+}
+
+code {
+  font: 0.88em ui-monospace, monospace;
+  color: oklch(84% 0.09 190);
+  white-space: nowrap;
+}
+
+/* ---------- controls ---------- */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-block-start: 1.25rem;
+}
+
+.segmented {
+  display: flex;
+  border: 0;
+  padding: 3px;
+  margin: 0;
+  border-radius: 999px;
+  background: oklch(24% 0.015 270);
+}
+
+.segmented legend {
+  /* visually hidden but still labels the group */
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.segmented label {
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  cursor: pointer;
+  color: oklch(75% 0.015 270);
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segmented label:has(:checked) {
+  background: oklch(90% 0.01 270);
+  color: oklch(18% 0.01 270);
+}
+
+.segmented label:has(:focus-visible),
+.xray-toggle:has(:focus-visible) {
+  outline: 2px solid oklch(80% 0.12 190);
+  outline-offset: 2px;
+}
+
+.xray-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+  color: oklch(75% 0.015 270);
+  cursor: pointer;
+}
+
+.xray-toggle input { accent-color: oklch(80% 0.12 190); }
+
+body:has([name="col"][value="s"]:checked) { --col: 10rem; }
+body:has([name="col"][value="l"]:checked) { --col: 19rem; }
+
+/* ---------- the board: plain multi-column, reflows instantly ---------- */
+.board {
+  inline-size: min(100%, 72rem);
+  min-inline-size: 11rem;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+  padding: 1rem 1.25rem 0.25rem 0;
+  border-inline-end: 2px dashed oklch(38% 0.02 270);
+  resize: horizontal;
+  overflow: hidden;
+}
+
+.columns {
+  columns: var(--col);
+  column-gap: 1rem;
+}
+
+/* Invisible structure: this is what the multi-column layout actually moves. */
+.cell {
+  height: var(--h);
+  margin-block-end: 1rem;
+  break-inside: avoid;
+}
+
+/* ---------- the visible card (looks only) ---------- */
+.card {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: oklch(23% 0.02 var(--hue));
+  box-shadow:
+    0 0 0 1px oklch(40% 0.05 var(--hue) / 0.6),
+    0 10px 30px -12px oklch(0% 0 0 / 0.7);
+  transition-duration: 0.45s;
+}
+
+.art {
+  background:
+    radial-gradient(circle at 30% 25%, oklch(85% 0.12 calc(var(--hue) + 40) / 0.9), transparent 45%),
+    radial-gradient(circle at 80% 90%, oklch(55% 0.18 calc(var(--hue) - 30)), transparent 60%),
+    linear-gradient(160deg, oklch(62% 0.14 var(--hue)), oklch(28% 0.08 calc(var(--hue) + 60)));
+}
+
+.caption {
+  display: grid;
+  margin: 0;
+  padding: 0.6rem 0.8rem 0.7rem;
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+.caption strong {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.caption span { color: oklch(70% 0.04 var(--hue)); }
+
+/* ---------- X-ray: show the anchors (cells) under the cards ---------- */
+body:has([name="xray"]:checked) {
+  & .cell {
+    outline: 1px dashed oklch(80% 0.14 190);
+    outline-offset: -1px;
+    border-radius: 1rem;
+  }
+  & .cell::before {
+    content: attr(data-⚓️-name) " ⚓️";
+    display: block;
+    padding: 0.3rem 0.5rem;
+    font: 0.7rem ui-monospace, monospace;
+    color: oklch(85% 0.14 190);
+  }
+  & .card {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segmented label { transition: none; }
+}

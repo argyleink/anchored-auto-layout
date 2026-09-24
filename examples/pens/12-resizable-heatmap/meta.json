@@ -1,0 +1,5 @@
+{
+  "title": "Resizable heat-map that re-flows · anchored-auto-layout",
+  "description": "A GitHub-style contribution calendar: drag the handle and the weeks wrap into bands while 371 day squares glide to their new spots (data-⚓️-fill + data-⚓️-transition=\"glide\", one scoped --day name per cell). Month labels sit data-⚓️-side=\"above\" their first week, the handle sits data-⚓️-side=\"after\" the frame, and the tooltip glides between days as hovering moves a --hot anchor name. JS only generates data and handles pointer/keys. Chrome-only (CSS anchor positioning + attr() types).",
+  "tags": "anchor-positioning,css,heatmap,calendar,animation,resize"
+}
