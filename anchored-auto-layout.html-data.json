@@ -71,7 +71,11 @@
     },
     {
       "name": "data-⚓️-fill",
-      "description": "Fills the anchor's full box on both axes (`inset: anchor(inside)`). Use instead of stretch-x + stretch-y when the target also transitions; pair with an explicit width/height so it doesn't collapse mid-animation."
+      "description": "Fills the anchor's full box on both axes (`inset: anchor(inside)` plus width/height from `anchor-size()`). Use instead of stretch-x + stretch-y when the target also transitions — it doesn't collapse mid-animation."
+    },
+    {
+      "name": "data-⚓️-tween",
+      "description": "Opt-in: makes above/before/align-bottom/align-trailing swaps (e.g. below → above) tween instead of snap, via a start inset + percentage translate. Horizontal writing modes only; don't combine with data-⚓️-try. Use with data-⚓️-transition=morph|glide."
     },
     {
       "name": "data-⚓️-sync-width",
@@ -146,8 +150,11 @@
     },
     {
       "name": "data-⚓️-transition",
-      "description": "Entry-morph animation (AIM).",
-      "values": [{ "name": "morph", "description": "Animates the element in from data-⚓️-morph-from's collapsed starting-style to its resolved layout." }]
+      "description": "Transition preset for anchored layout changes.",
+      "values": [
+        { "name": "morph", "description": "Animates the element in from data-⚓️-morph-from's collapsed starting-style to its resolved layout, and animates later geometry changes (0.5s)." },
+        { "name": "glide", "description": "Short (0.25s) geometry-only transition for layouts that reflow while visible (grid reflow, re-sorting) — no entry animation, no opacity." }
+      ]
     },
     {
       "name": "data-⚓️-morph-from",

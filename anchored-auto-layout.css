@@ -139,34 +139,56 @@
 }
 
 /* Anchor Fill — both axes at once, via the single `inset: anchor(inside)`
-   form rather than data-⚓️-stretch-x + data-⚓️-stretch-y combined. Looks
-   redundant with that combo (same static result: fills the anchor's
-   box) but isn't interchangeable: confirmed live that transitioning 4
-   independent longhand insets (stretch-x's 2 + stretch-y's 2, each with
-   its own separate anchor() call) desyncs during a fast reflow — e.g. a
-   CSS grid's tiles re-anchoring as the grid's own column count changes
-   — producing a real, visible collapse-to-zero-width glitch before
-   snapping to the correct size, even when the old and new widths are
-   identical and only the position actually needed to move. The single
-   `inset: anchor(inside)` shorthand does not have this problem (verified
-   against the same reflow scenario) — empirically it doesn't
-   collapse (why isn't established: Chrome still reports four separate
-   inset-* transitions for it, so it isn't literally one atomic tween). Use this
-   whenever the target needs to both fill its anchor AND participate in a
-   transition/morph across a reflow; stretch-x + stretch-y are still fine
-   for a non-animated fill, or one animated on only one axis.
+   form rather than data-⚓️-stretch-x + data-⚓️-stretch-y combined, PLUS an
+   explicit `width`/`height` read from the same anchor with anchor-size().
+   Both halves matter for anything that transitions:
+   1. stretch-x + stretch-y (4 independent longhand insets) visibly
+      collapses the box to ~0px wide mid-transition when its anchor moves
+      (e.g. a CSS grid's tiles re-anchoring as the column count changes),
+      even though the old and new size are identical. The single `inset`
+      shorthand doesn't. (Chrome still reports four separate inset-*
+      transitions for it, so why isn't established.)
+   2. Even with the shorthand, a box sized purely by its insets collapses the
+      same way; an explicit width/height makes the size authoritative so only
+      the position animates. fill supplies it from the anchor itself, so
+      there's nothing extra to remember — and if the anchor resizes the fill
+      resizes with it. Author CSS that sets its own width/height (same
+      specificity, later in the cascade) wins. */
+[data-⚓️-fill^="--"] {
+  inset: anchor(attr(data-⚓️-fill type(<custom-ident>)) inside);
+  width: anchor-size(attr(data-⚓️-fill type(<custom-ident>)) inline);
+  height: anchor-size(attr(data-⚓️-fill type(<custom-ident>)) block);
+}
+[data-⚓️-fill=""] {
+  inset: anchor(inside);
+  width: anchor-size(inline);
+  height: anchor-size(block);
+}
 
-   Second gotcha, also confirmed live: even with the single-shorthand
-   form, a target relying PURELY on the 4 insets for its size (no
-   explicit width/height) still shows the same zero-collapse glitch
-   while animating — the browser seems to derive the used width/height
-   from momentarily-desynced interpolated inset values rather than
-   computing it as one atomic box. Pairing data-⚓️-fill with an explicit
-   width/height (matching whatever size the anchor is expected to be)
-   fixes it: the box's size is then authoritative and fixed, only its
-   position is left for the transition to actually animate. */
-[data-⚓️-fill^="--"] { inset: anchor(attr(data-⚓️-fill type(<custom-ident>)) inside); }
-[data-⚓️-fill=""]    { inset: anchor(inside); }
+/* Tweenable end edges (opt-in: data-⚓️-tween). above/before/align-bottom/
+   align-trailing normally use the END inset (inset-*-end) — logical and
+   RTL/vertical-correct, but swapping between a start attribute and an end
+   one changes WHICH inset is used and inset can't interpolate from `auto`,
+   so below<->above snaps. data-⚓️-tween puts every edge attribute on the
+   same START inset and gets the "shift back by my own size" from a
+   percentage translate, which interpolates. The shift is a physical
+   `translate`: correct in horizontal writing modes (the inline sign flips
+   under :dir(rtl)), NOT in vertical ones, and native flips (data-⚓️-try)
+   don't reset it, so don't combine the two. Pair with
+   data-⚓️-transition="morph" or "glide". */
+[data-⚓️-tween] {
+  translate: var(--⚓️-tx, 0%) var(--⚓️-ty, 0%);
+}
+[data-⚓️-tween][data-⚓️-above=""]      { inset-block-end: auto; inset-block-start: anchor(start); --⚓️-ty: -100%; }
+[data-⚓️-tween][data-⚓️-above^="--"]   { inset-block-end: auto; inset-block-start: anchor(attr(data-⚓️-above type(<custom-ident>)) start); --⚓️-ty: -100%; }
+[data-⚓️-tween][data-⚓️-align-bottom=""]     { inset-block-end: auto; inset-block-start: anchor(end); --⚓️-ty: -100%; }
+[data-⚓️-tween][data-⚓️-align-bottom^="--"]  { inset-block-end: auto; inset-block-start: anchor(attr(data-⚓️-align-bottom type(<custom-ident>)) end); --⚓️-ty: -100%; }
+[data-⚓️-tween][data-⚓️-before=""]     { inset-inline-end: auto; inset-inline-start: anchor(start); --⚓️-tx: -100%; }
+[data-⚓️-tween][data-⚓️-before^="--"]  { inset-inline-end: auto; inset-inline-start: anchor(attr(data-⚓️-before type(<custom-ident>)) start); --⚓️-tx: -100%; }
+[data-⚓️-tween][data-⚓️-align-trailing=""]    { inset-inline-end: auto; inset-inline-start: anchor(end); --⚓️-tx: -100%; }
+[data-⚓️-tween][data-⚓️-align-trailing^="--"] { inset-inline-end: auto; inset-inline-start: anchor(attr(data-⚓️-align-trailing type(<custom-ident>)) end); --⚓️-tx: -100%; }
+[data-⚓️-tween][data-⚓️-before]:dir(rtl),
+[data-⚓️-tween][data-⚓️-align-trailing]:dir(rtl) { --⚓️-tx: 100%; }
 
 
 /* =========================================
@@ -261,6 +283,18 @@
     opacity 0.4s ease;
 }
 
+/* The Glide Transition Utility: geometry only, short, no entry animation and
+   no opacity — for layouts that reflow while visible (a grid re-flowing on
+   resize, a list re-sorting) rather than things that appear. Same
+   properties as morph so tween/fill/anchor resizes all animate. */
+[data-⚓️-transition="glide"] {
+  transition:
+    inset 0.25s cubic-bezier(0.25, 1, 0.5, 1),
+    width 0.25s cubic-bezier(0.25, 1, 0.5, 1),
+    height 0.25s cubic-bezier(0.25, 1, 0.5, 1),
+    translate 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
 /*
   ENTRY MORPH: @starting-style
   Tells the browser to start the element's lifecycle perfectly collapsed
@@ -307,5 +341,9 @@
 @media (prefers-reduced-motion: reduce) {
   [data-⚓️-transition="morph"] {
     transition: opacity 0.2s ease;
+  }
+
+  [data-⚓️-transition="glide"] {
+    transition: none;
   }
 }

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tween, glide, fill sizing</title>
+<link rel="stylesheet" href="../anchored-auto-layout.css">
+<link rel="stylesheet" href="support/harness.css">
+<style>
+  body { min-height: 1200px; }
+  .stage { position: relative; height: 200px; margin-bottom: 1rem; }
+  .anc { position: absolute; left: 200px; top: 100px; width: 100px; height: 30px; }
+  .box { width: 40px; height: 20px; background: #333; }
+  #mover { position: absolute; left: 20px; top: 20px; width: 60px; height: 40px; transition: left .3s linear; }
+</style>
+</head>
+<body>
+<h1>Tween / glide / fill sizing <a href="index.html">← all tests</a></h1>
+<p class="description">
+  <code>data-⚓️-tween</code> makes edge attributes swap smoothly (below↔above),
+  correct at rest in LTR and RTL; <code>data-⚓️-transition="glide"</code> is a
+  short geometry-only preset; <code>data-⚓️-fill</code> sizes itself from its
+  anchor and doesn't collapse while its anchor moves.
+</p>
+
+<div class="stage" data-⚓️-root>
+  <button class="anc" data-⚓️-name="--t1">a</button>
+  <div id="tw" class="box" data-⚓️-to="--t1" data-⚓️-below data-⚓️-tween data-⚓️-transition="glide"></div>
+</div>
+
+<div class="stage" data-⚓️-root>
+  <button class="anc" data-⚓️-name="--t2">a</button>
+  <div id="tb" class="box" data-⚓️-to="--t2" data-⚓️-above data-⚓️-align-leading data-⚓️-tween></div>
+  <div id="tbot" class="box" data-⚓️-to="--t2" data-⚓️-align-bottom data-⚓️-after data-⚓️-tween></div>
+  <div id="tbef" class="box" data-⚓️-to="--t2" data-⚓️-before data-⚓️-align-top data-⚓️-tween></div>
+  <div id="ttrail" class="box" data-⚓️-to="--t2" data-⚓️-below data-⚓️-align-trailing data-⚓️-tween></div>
+</div>
+
+<div class="stage" dir="rtl" data-⚓️-root>
+  <button class="anc" id="ranc" data-⚓️-name="--t3">a</button>
+  <div id="rbef" class="box" data-⚓️-to="--t3" data-⚓️-before data-⚓️-align-top data-⚓️-tween></div>
+  <div id="rtrail" class="box" data-⚓️-to="--t3" data-⚓️-below data-⚓️-align-trailing data-⚓️-tween></div>
+</div>
+
+<div class="stage" data-⚓️-root>
+  <div id="mover" data-⚓️-name="--mv"></div>
+  <div id="fillbox" data-⚓️-to="--mv" data-⚓️-fill data-⚓️-transition="glide" style="background:#c33"></div>
+</div>
+
+<script src="support/harness.js"></script>
+<script>
+const R = (id) => document.getElementById(id).getBoundingClientRect();
+const raf = () => new Promise((r) => requestAnimationFrame(r));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+window.addEventListener("load", async () => {
+  await sleep(100);
+
+  // ---- swap tween: sample below -> above ----
+  const anc = document.querySelector('[data-⚓️-name="--t1"]').getBoundingClientRect();
+  const tw = document.getElementById("tw");
+  const pre = Object.keys(tw.dataset).length && [...tw.attributes].map((a) => a.name);
+  const belowAttr = pre.find((n) => n.endsWith("-below"));
+  const aboveAttr = belowAttr.replace("-below", "-above");
+  const belowTop = R("tw").top;
+  tw.removeAttribute(belowAttr); tw.setAttribute(aboveAttr, "");
+  const samples = [];
+  const t0 = performance.now();
+  while (performance.now() - t0 < 500) { samples.push(R("tw").top); await raf(); }
+  const aboveTop = R("tw").top;
+
+  test(() => {
+    assert_approx_equals(belowTop, anc.bottom, 1, "below rests on the anchor's bottom");
+    assert_approx_equals(aboveTop + 20, anc.top, 1, "above ends with its bottom on the anchor's top");
+    const between = samples.filter((y) => y < belowTop - 3 && y > aboveTop + 3);
+    assert_true(between.length >= 3, `swap tweens through intermediate positions (saw ${between.length})`);
+  }, "data-⚓️-tween: below → above swap tweens (no snap)");
+
+  // ---- rest positions, LTR ----
+  const a2 = document.querySelector('[data-⚓️-name="--t2"]').getBoundingClientRect();
+  test(() => {
+    const u = R("tb"), bot = R("tbot"), bef = R("tbef"), tr = R("ttrail");
+    assert_approx_equals(u.bottom, a2.top, 1, "above");
+    assert_approx_equals(u.left, a2.left, 1, "above + align-leading");
+    assert_approx_equals(bot.bottom, a2.bottom, 1, "align-bottom");
+    assert_approx_equals(bot.left, a2.right, 1, "after");
+    assert_approx_equals(bef.right, a2.left, 1, "before");
+    assert_approx_equals(bef.top, a2.top, 1, "before + align-top");
+    assert_approx_equals(tr.right, a2.right, 1, "align-trailing");
+    assert_approx_equals(tr.top, a2.bottom, 1, "below");
+  }, "data-⚓️-tween: every end edge rests where the logical form puts it (LTR)");
+
+  // ---- rest positions, RTL ----
+  const a3 = R("ranc");
+  test(() => {
+    const b = R("rbef"), t = R("rtrail");
+    assert_approx_equals(b.left, a3.right, 1, "RTL before = right of anchor");
+    assert_approx_equals(t.left, a3.left, 1, "RTL align-trailing = anchor's left edge");
+  }, "data-⚓️-tween: RTL flips the inline shift");
+
+  // ---- fill sizes itself and doesn't collapse while its anchor moves ----
+  const mv = document.getElementById("mover");
+  const fb = document.getElementById("fillbox");
+  test(() => {
+    const m = R("mover"), f = R("fillbox");
+    assert_approx_equals(f.width, m.width, 1, "fill width = anchor width, no explicit size on the element");
+    assert_approx_equals(f.height, m.height, 1, "fill height = anchor height");
+  }, "data-⚓️-fill sizes itself from its anchor");
+
+  mv.style.left = "260px";
+  let minW = Infinity, minH = Infinity, moved = 0;
+  const t1 = performance.now();
+  while (performance.now() - t1 < 400) {
+    const f = R("fillbox"); minW = Math.min(minW, f.width); minH = Math.min(minH, f.height);
+    if (f.left > 25 && f.left < 255) moved++;
+    await raf();
+  }
+  test(() => {
+    assert_true(minW >= 59 && minH >= 39, `never collapses while animating (min ${minW}×${minH})`);
+    assert_true(moved >= 2, `and glides through intermediate positions (${moved})`);
+  }, "data-⚓️-fill + glide: no collapse while the anchor moves");
+
+  // ---- glide preset ----
+  test(() => {
+    const cs = getComputedStyle(document.getElementById("tw"));
+    assert_true(cs.transitionProperty.includes("inset") && cs.transitionProperty.includes("translate"), "geometry transitions");
+    assert_true(!cs.transitionProperty.includes("opacity"), "no opacity transition (not an entry effect)");
+    assert_equals(cs.transitionDuration.split(",")[0].trim(), "0.25s");
+  }, 'data-⚓️-transition="glide": short, geometry only');
+
+  done();
+});
+</script>
+</body>
+</html>
