@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>logical sides with dir on a wrapper (popover)</title>
+<link rel="stylesheet" href="../anchored-auto-layout.css">
+<link rel="stylesheet" href="support/harness.css">
+<style>
+  .stage { position: relative; height: 200px; }
+  .anc { position: absolute; left: 200px; top: 80px; width: 100px; height: 30px; }
+  .box { width: 40px; height: 20px; background: #333; }
+</style>
+</head>
+<body>
+<h1>dir on a wrapper, popover target <a href="index.html">← all tests</a></h1>
+<p class="description">
+  Logical sides must resolve against the target's own direction, not the containing block's
+  (a popover's is the viewport, always LTR here), so <code>dir="rtl"</code> on an ancestor
+  mirrors before/after exactly like <code>dir</code> on <code>&lt;html&gt;</code>.
+</p>
+<div class="stage" dir="rtl" data-⚓️-root>
+  <button class="anc" id="anc" data-⚓️-name="--w">a</button>
+  <div popover="manual" id="bf" class="box" data-⚓️-to="--w" data-⚓️-side="before"></div>
+  <div popover="manual" id="af" class="box" data-⚓️-to="--w" data-⚓️-after></div>
+</div>
+<script src="support/harness.js"></script>
+<script>
+const R = (id) => document.getElementById(id).getBoundingClientRect();
+window.addEventListener("load", async () => {
+  document.getElementById("bf").showPopover();
+  document.getElementById("af").showPopover();
+  await new Promise((r) => setTimeout(r, 150));
+  const a = R("anc");
+  test(() => {
+    assert_approx_equals(R("bf").left, a.right, 1, "before = anchor's right in RTL");
+    assert_approx_equals(R("af").right, a.left, 1, "after = anchor's left in RTL");
+  }, "popover before/after mirror when dir=rtl is on a wrapper");
+  done();
+});
+</script>
+</body>
+</html>

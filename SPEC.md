@@ -30,7 +30,6 @@ A zero-JS, HTML-first constraint layout engine mapping CSS Anchor Positioning to
 |---|---|---|
 | Parent Pins | `data-⚓️-pin-[top\|bottom\|leading\|trailing\|x\|y\|all]` | Pins target to its relative containing block. |
 | Outside Edges | `data-⚓️-[above\|below\|before\|after]` | Positions target entirely outside the anchor's edge. |
-| Side | `data-⚓️-side="[above|below|before|after]"` | The four outside-edge attributes as one attribute whose value is the side (implicit anchor: the element's `data-⚓️-to`). Identical positioning to the boolean forms, but state-driven UIs change one value instead of removing/adding attributes, and above+below can't both be set. Works with `data-⚓️-tween`. Named per-edge anchors still use the boolean forms. |
 | Side | `data-⚓️-side="[above\|below\|before\|after]"` | The same four outside edges as one attribute whose value is the side. Behaves identically to the booleans (logical, RTL-mirroring, native `data-⚓️-try` flips, tweens with `data-⚓️-tween`) but a state change is one value swap instead of remove-one/add-another, and two sides can't be set at once. Implicit anchor only (`data-⚓️-to`). |
 | Inside Align | `data-⚓️-align-[top\|bottom\|leading\|trailing]` | Flushes target to the inside edge of the anchor. |
 | Stretch Bounds | `data-⚓️-stretch-[x\|y]` | Spans the target across the anchor's full axis. |
