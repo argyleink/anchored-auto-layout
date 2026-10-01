@@ -1,0 +1,5 @@
+{
+  "title": "Split, stretch & snap table panel (anchored-auto-layout)",
+  "description": "A context panel docked to the trailing edge of a chat pane, recreating the 'tables that split, stretch and snap into place' interaction from Operate (Alvish Baldha). Drag the grip: the panel is data-⚓️-to the chat pane (align-trailing + stretch-y), the grip is data-⚓️-side=before of the panel, and ghost stops are anchored to the pane too. Give it width and the table grows columns (name + date, then value, then owners + labelled header) via container queries; release and it snaps to the nearest stop. Arrow keys step through the stops. Library CSS is inlined at the top of the CSS pane. Chrome-only (CSS anchor positioning).",
+  "tags": "anchor-positioning,css,table,resizable,container-queries"
+}

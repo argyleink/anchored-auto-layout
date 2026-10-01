@@ -1,0 +1,47 @@
+<main class="demo">
+  <header class="intro">
+    <h1>Split, stretch, snap</h1>
+    <p>
+      A table panel docked beside a chat. Drag the grip (or use the arrow keys): the more width you
+      give it, the more columns it shows; let go and it snaps to the nearest stop. The panel is
+      <code>data-⚓️-to</code> the chat pane, flush to its trailing edge and stretched to its height. The grip rides
+      the panel with <code>data-⚓️-side="before"</code>. The script only writes one number, the panel width.
+    </p>
+  </header>
+
+  <div class="controls">
+    <output class="readout" id="readout" aria-live="polite"></output>
+    <label class="xray-toggle"><input type="checkbox" id="xray"> X-ray</label>
+  </div>
+
+  <div class="window">
+    <div class="viewport" data-⚓️-root>
+      <section class="chat" data-⚓️-name="--chat" aria-label="Chat">
+        <div class="bubble me">Which deals are closest to closing?</div>
+        <div class="bubble">Pulled your pipeline into the panel. Widen it to see value, owners and close dates.</div>
+        <div class="bubble me">Nice. Show me the biggest one.</div>
+      </section>
+
+      <div class="stops" aria-hidden="true"></div>
+
+      <section class="panel" aria-label="Deals"
+        data-⚓️-name="--panel"
+        data-⚓️-to="--chat"
+        data-⚓️-align-trailing
+        data-⚓️-stretch-y>
+        <header class="panel-head"><b>Deals</b><span class="count">11</span></header>
+        <div class="panel-body">
+          <div class="row labels" aria-hidden="true">
+            <span class="c-name">Company</span><span class="c-value">Value</span><span class="c-owners">Owners</span><span class="c-date">Close</span><span class="c-who"></span>
+          </div>
+          <div class="rows"></div>
+        </div>
+      </section>
+
+      <div class="grip" role="separator" aria-orientation="vertical" aria-label="Resize deals panel" tabindex="0"
+        data-⚓️-to="--panel"
+        data-⚓️-side="before"
+        data-⚓️-stretch-y></div>
+    </div>
+  </div>
+</main>

@@ -1,0 +1,120 @@
+/* Demo styling only. The panel, grip and ghost stops are placed by data-⚓️-* attributes;
+   this file sets looks, the width the script writes, and which columns a given width shows. */
+:root {
+  color-scheme: dark;
+  --bg: oklch(16% 0.012 260);
+  --ink: oklch(90% 0.01 260);
+  --muted: oklch(68% 0.015 260);
+  --line: oklch(32% 0.02 260);
+  --accent: oklch(78% 0.14 200);
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1rem/1.5 system-ui, sans-serif;
+}
+body { margin: 0; }
+.demo { max-width: 64rem; margin-inline: auto; padding: clamp(1rem, 4vw, 2.5rem); display: grid; gap: 1.25rem; }
+.intro h1 { margin: 0 0 0.35rem; font-size: 1.5rem; font-weight: 650; letter-spacing: -0.01em; }
+.intro p { margin: 0; color: var(--muted); max-width: 66ch; }
+code { font: 0.88em ui-monospace, monospace; color: var(--accent); }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
+.readout { font: 500 0.85rem ui-monospace, monospace; color: var(--muted); padding: 0.4rem 0.7rem; border: 1px solid var(--line); border-radius: 0.6rem; background: oklch(20% 0.014 260); }
+.xray-toggle { display: flex; gap: 0.4rem; align-items: center; color: var(--muted); font-size: 0.9rem; cursor: pointer; }
+.xray-toggle input { accent-color: var(--accent); }
+
+/* ---------- window ---------- */
+.window { border: 1px solid var(--line); border-radius: 0.9rem; overflow: hidden; box-shadow: 0 1.5rem 3rem -1rem oklch(0% 0 0 / 0.6); }
+.viewport {
+  --panel-w: 320px;
+  height: clamp(26rem, 68vh, 36rem);
+  display: grid;
+  background: oklch(95.5% 0.003 100);
+  color: oklch(25% 0.01 260);
+}
+
+.chat { display: grid; align-content: start; gap: 0.6rem; padding: 1.25rem; overflow: hidden; }
+.bubble { max-width: 22rem; padding: 0.55rem 0.8rem; border-radius: 1rem; background: oklch(100% 0 0); box-shadow: 0 1px 2px oklch(0% 0 0 / 0.08); font-size: 0.9rem; }
+.bubble.me { justify-self: start; background: oklch(90% 0.004 100); }
+
+/* ---------- panel: the width is the only number; transitions only after release ---------- */
+.panel {
+  width: var(--panel-w);
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  margin: 0.6rem;                /* breathing room inside the chat pane */
+  border-radius: 0.8rem;
+  background: oklch(100% 0 0);
+  box-shadow: 0 0 0 1px oklch(0% 0 0 / 0.07), 0 6px 20px -8px oklch(0% 0 0 / 0.25);
+  font-size: 0.78rem;
+  overflow: hidden;
+}
+.viewport.snapping .panel { transition: width 0.5s var(--ease); }
+.panel-head { display: flex; align-items: center; gap: 0.4rem; padding: 0.7rem 0.9rem; }
+.panel-head .count { color: oklch(60% 0.01 260); }
+.panel-body { flex: 1; min-height: 0; overflow: auto; padding-inline: 0.5rem; padding-block-end: 0.6rem; }
+
+/* ---------- which columns a width shows ---------- */
+.row { --cols: minmax(0, 1fr) auto 1.5rem; display: grid; grid-template-columns: var(--cols); align-items: center; gap: 0.6rem; padding: 0.42rem 0.5rem; border-radius: 0.4rem; white-space: nowrap; }
+.row:not(.group):not(.labels):hover { background: oklch(97% 0.003 100); }
+.c-name { display: flex; align-items: center; gap: 0.5rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.c-name .inline-value { color: oklch(58% 0.01 260); font-size: 0.72rem; }
+.c-value, .c-owners, .labels { display: none; }
+.c-date { color: oklch(45% 0.01 260); text-align: end; }
+.group { grid-template-columns: 1fr; background: oklch(96.5% 0.003 100); font-weight: 560; }
+.group .n { padding-inline: 0.3rem; border-radius: 99px; background: oklch(92% 0.004 100); color: oklch(50% 0.01 260); font-size: 0.68rem; }
+
+@container (width >= 400px) {
+  .row { --cols: minmax(0, 1fr) 4.5rem auto 1.5rem; }
+  .c-value { display: block; color: oklch(40% 0.01 260); }
+  .inline-value { display: none; }
+}
+@container (width >= 560px) {
+  .row { --cols: minmax(0, 1fr) 5rem 5rem 5rem 1.5rem; }
+  .c-owners { display: flex; }
+  .labels { display: grid; position: sticky; inset-block-start: 0; z-index: 1; background: oklch(100% 0 0); color: oklch(58% 0.01 260); font-size: 0.7rem; letter-spacing: 0.02em; text-transform: uppercase; }
+  .labels .c-date { color: inherit; }
+}
+
+/* ---------- little bits ---------- */
+.logo { flex: none; display: grid; place-items: center; width: 1.05rem; aspect-ratio: 1; border-radius: 0.28rem; background: oklch(55% 0.17 var(--h)); color: white; font: 700 0.6rem/1 system-ui; }
+.avatar { flex: none; display: inline-block; width: 1.2rem; aspect-ratio: 1; border-radius: 50%; background: linear-gradient(135deg, oklch(70% 0.1 var(--h)), oklch(40% 0.1 var(--h))); box-shadow: 0 0 0 2px oklch(100% 0 0); }
+.c-owners .avatar + .avatar { margin-inline-start: -0.4rem; }
+.c-who { display: flex; justify-content: end; }
+.none { color: oklch(70% 0.005 260); }
+
+/* ---------- grip: sits on the panel's leading edge, straddling the gap ---------- */
+.grip {
+  inline-size: 1.1rem;
+  margin-inline-end: -0.45rem;
+  cursor: ew-resize;
+  touch-action: none;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+}
+.grip::before { content: ""; inline-size: 0.2rem; block-size: 2.2rem; border-radius: 99px; background: oklch(0% 0 0 / 0.25); transition: background 0.2s, block-size 0.2s var(--ease); }
+.grip:hover::before, .viewport[data-dragging] .grip::before { background: oklch(55% 0.17 250); block-size: 3.2rem; }
+.grip:focus-visible { outline: 2px solid oklch(55% 0.17 250); outline-offset: -2px; border-radius: 0.4rem; }
+
+/* ---------- ghost stops: anchored to the chat pane, shown only while dragging ---------- */
+.stops { display: contents; }
+.stop {
+  width: calc(var(--w) + 0.6rem);
+  border-inline-start: 1px dashed oklch(55% 0.17 250 / 0.55);
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.stop span { position: absolute; inset-block-end: 0.4rem; inset-inline-start: 0.4rem; font: 600 0.65rem ui-monospace, monospace; color: oklch(55% 0.17 250); }
+.viewport[data-dragging] .stop { opacity: 1; }
+.stop.near { background: oklch(55% 0.17 250 / 0.07); }
+
+/* ---------- X-ray ---------- */
+.demo:has(#xray:checked) [data-⚓️-name] { outline: 2px dashed oklch(55% 0.17 250); outline-offset: -2px; }
+.demo:has(#xray:checked) [data-⚓️-to] { outline: 2px solid oklch(65% 0.2 330); outline-offset: -2px; }
+.demo:has(#xray:checked) .stop { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .viewport.snapping .panel, .grip::before, .stop { transition: none; }
+}
