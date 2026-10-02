@@ -423,7 +423,18 @@ code { font: 0.88em ui-monospace, monospace; color: var(--accent); }
 .viewport.snapping .panel { transition: width 0.3s var(--ease); }
 .panel-head { display: flex; align-items: center; gap: 0.4rem; padding: 0.7rem 0.9rem; }
 .panel-head .count { color: oklch(60% 0.01 260); }
-.panel-body { position: relative; flex: 1; min-height: 0; overflow: auto; padding-inline: 0.5rem; padding-block-end: 0.6rem; }
+.panel-body {
+  position: relative; flex: 1; min-height: 0; padding-inline: 0.5rem; padding-block-end: 0.3rem;
+  overflow-x: hidden; overflow-y: auto;
+  /* thin, themed, and reserved up front so it never appears mid-glide or nudges the slots */
+  scrollbar-width: thin;
+  scrollbar-color: oklch(0% 0 0 / 0.22) transparent;
+  scrollbar-gutter: stable;
+}
+.panel-body:hover { scrollbar-color: oklch(0% 0 0 / 0.38) transparent; }
+/* values overshoot their slot while they glide; clip them to the rows so a transform can't grow the
+   scroll area. The rows are the values' containing block (labels keep .panel-body's). */
+.rows { position: relative; overflow: clip; }
 
 /* ---------- rows: a grid of invisible slots whose area + alignment depend on the width ---------- */
 .row {
