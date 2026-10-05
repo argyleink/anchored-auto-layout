@@ -463,4 +463,5 @@
   .annotated .ann-notes { display: grid; gap: 0.5rem; margin-block-start: var(--space-4); padding: 0; }
   .annotated .ann-note[data-⚓️-after] { position: static; inline-size: auto; margin: 0; }
   .annotated .ann-leaders, .nav-marker, .side-marker, .toc-marker { display: none; }
+  [popover][data-⚓️-to] { inset: 0; margin: auto; width: fit-content; height: fit-content; }
 }

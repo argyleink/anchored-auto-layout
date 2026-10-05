@@ -1,0 +1,18 @@
+---
+import Docs from "../layouts/Docs.astro";
+import CodeBlock from "../components/CodeBlock.astro";
+import { readRoot } from "../lib/markdown";
+const txt = readRoot("llms.txt");
+---
+
+<Docs
+  title="llms.txt"
+  eyebrow="Use it"
+  lede="For the assistant in your editor. <code>/llms.txt</code> is the repo's own file; <code>/llms-full.txt</code> adds the spec and every attribute's generated reference in one plain-text file."
+>
+  <p>
+    <a class="btn" href="/llms.txt">/llms.txt</a>{" "}
+    <a class="btn" href="/llms-full.txt">/llms-full.txt</a>
+  </p>
+  <CodeBlock lang="txt" caption="llms.txt" code={txt} />
+</Docs>

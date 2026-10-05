@@ -1,0 +1,129 @@
+---
+import Docs from "../../layouts/Docs.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
+import Callout from "../../components/Callout.astro";
+import { readRoot, render, section } from "../../lib/markdown";
+
+// What the library leans on, what leans on it, and how to test for it.
+// The last column is filled in by your browser when the page loads.
+const features = [
+  { name: "Typed attr()", test: "css:anchor-name: attr(data-x type(<custom-ident>))", chrome: "133", used: "Every attribute that takes a --name. Without it no anchor name resolves.", critical: true },
+  { name: "Anchor positioning", test: "css:anchor-name: --x", chrome: "125", used: "Everything: anchor(), position-anchor, anchor-size().", critical: true },
+  { name: "position-area", test: "css:position-area: block-end", chrome: "129", used: "data-⚓️-area" },
+  { name: "anchor-center", test: "css:justify-self: anchor-center", chrome: "125", used: "data-⚓️-align-x, -align-y, -center-all" },
+  { name: "position-try-fallbacks", test: "css:position-try-fallbacks: flip-block", chrome: "128", used: "data-⚓️-try" },
+  { name: "position-try-order", test: "css:position-try-order: most-block-size", chrome: "125", used: "data-⚓️-try-order" },
+  { name: "anchor-scope", test: "css:anchor-scope: all", chrome: "131", used: "data-⚓️-scope, -scope-name" },
+  { name: "position-visibility: anchor-visible", test: "css:position-visibility: anchors-visible", chrome: "125", used: "data-⚓️-visibility=\"visible\" (plural spelling; singular from 157)" },
+  { name: "position-visibility: anchor-valid", test: "css:position-visibility: anchor-valid", chrome: "157", used: "data-⚓️-visibility values that include valid" },
+  { name: "Anchored container queries", test: "css:container-type: anchored", chrome: "143", used: "Every target; lets insides query the chosen fallback" },
+  { name: "@starting-style", test: "js:CSSStartingStyleRule", chrome: "117", used: "data-⚓️-morph-from" },
+  { name: "interpolate-size", test: "css:interpolate-size: allow-keywords", chrome: "129", used: "Morphs to and from auto sizes" },
+  { name: "popover=\"hint\"", test: "hint", chrome: "133", used: "Optional; this site's tooltips" },
+];
+
+const limits = render(section(readRoot("SPEC.md"), "Known Browser Limitations (verified live, not authoring bugs)")).html;
+const toc = [
+  { id: "matrix", text: "What it needs" },
+  { id: "elsewhere", text: "Safari and Firefox" },
+  { id: "fallbacks", text: "Fallbacks" },
+  { id: "limitations", text: "Known limitations" },
+];
+---
+
+<Docs
+  title="Browser support"
+  eyebrow="Reference"
+  lede="Chromium today. The right-hand column is your browser, tested as this page loaded."
+  toc={toc}
+  wide
+>
+  <h2 id="matrix">What it needs</h2>
+  <div class="table-scroll">
+    <table class="support">
+      <thead>
+        <tr><th scope="col">Platform feature</th><th scope="col">Used by</th><th scope="col">Chromium</th><th scope="col">This browser</th></tr>
+      </thead>
+      <tbody>
+        {features.map((f) => (
+          <tr class:list={[{ critical: f.critical }]}>
+            <th scope="row">{f.name}</th>
+            <td>{f.used}</td>
+            <td class="ver">{f.chrome}+</td>
+            <td class="live" data-test={f.test}><span class="pending">…</span></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="small">Chromium versions are the first stable release with the feature unflagged, per Chrome Platform Status. The live column is the one to trust.</p>
+
+  <h2 id="elsewhere">Safari and Firefox</h2>
+  <p>
+    Both have been shipping anchor positioning. Neither ships typed <code>attr()</code>, and that is the one the library can't
+    do without: <code>anchor-name: attr(data-⚓️-name type(&lt;custom-ident&gt;))</code> is how a name gets from your markup into CSS.
+    Until it lands, the attributes are inert there, so plan a fallback.
+  </p>
+
+  <h2 id="fallbacks">Fallbacks</h2>
+  <p>
+    Test for typed <code>attr()</code>, not for anchor positioning. A browser can have the second without the first.
+  </p>
+  <CodeBlock lang="css" code={`@supports not (anchor-name: attr(data-x type(<custom-ident>))) {
+  /* sidenotes and annotations go back into the flow */
+  .sidenote[data-⚓️-to] { position: static; }
+
+  /* popovers: the library's reset clears the UA centring, so put it back */
+  [popover][data-⚓️-to] { inset: 0; margin: auto; width: fit-content; height: fit-content; }
+
+  /* decoration that only makes sense attached to something */
+  .nav-marker { display: none; }
+}`} />
+  <p>
+    That's what this site does. Its skeleton is grid, so the pages read the same everywhere; in a browser without typed
+    <code>attr()</code> the margin notes fold inline, the markers disappear and popovers open centred.
+  </p>
+  <Callout label="Reduced motion">
+    <p>
+      Nothing to do. Under <code>prefers-reduced-motion: reduce</code>, <code>morph</code> keeps only its opacity fade and
+      <code>glide</code> snaps.
+    </p>
+  </Callout>
+
+  <h2 id="limitations">Known limitations</h2>
+  <p>From <a href="/docs/spec/#known-browser-limitations-verified-live-not-authoring-bugs">SPEC.md</a>, verified in Chromium, rendered here unedited.</p>
+  <div class="limits" set:html={limits} />
+</Docs>
+
+<script>
+  const probe = (test: string) => {
+    if (test.startsWith("css:")) {
+      const t = test.slice(4);
+      const i = t.indexOf(":");
+      return CSS.supports(t.slice(0, i).trim(), t.slice(i + 1).trim());
+    }
+    if (test.startsWith("js:")) return test.slice(3) in window;
+    if (test === "hint") {
+      const el = document.createElement("div");
+      el.setAttribute("popover", "hint");
+      return (el as any).popover === "hint";
+    }
+    return false;
+  };
+  document.querySelectorAll<HTMLElement>("[data-test]").forEach((td) => {
+    const ok = probe(td.dataset.test!);
+    td.textContent = ok ? "Yes" : "No";
+    td.classList.add(ok ? "yes" : "no");
+  });
+</script>
+
+<style>
+  .support th[scope="row"] { font-family: var(--sans); font-size: 0.9rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ink); border-block-end-color: var(--rule); }
+  .support .critical th[scope="row"]::after { content: " — required"; font-weight: 400; color: var(--red); font-size: 0.8rem; }
+  .support .ver { font-family: var(--mono); font-size: 0.8rem; white-space: nowrap; }
+  .support .live { font-family: var(--mono); font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+  .support .live.no { color: var(--red); }
+  .small { font-size: 0.82rem; }
+  .limits :global(li) { margin-block-start: 0.8em; }
+  .limits :global(ul) { padding-inline-start: 1.2em; }
+</style>

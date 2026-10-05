@@ -1,0 +1,19 @@
+---
+// SPEC.md, rendered verbatim at build time.
+import Docs from "../../layouts/Docs.astro";
+import { readRoot, render } from "../../lib/markdown";
+
+const md = readRoot("SPEC.md").replace(/^# .*\n/, "");
+const { html, headings } = render(md);
+const toc = headings.filter((h) => h.depth === 2).map((h) => ({ id: h.id, text: h.text.replace(/\s*\(.*\)$/, "") }));
+---
+
+<Docs
+  title="Full spec"
+  eyebrow="Reference · SPEC.md"
+  lede="The library's specification, rendered from <code>SPEC.md</code> in the repo on every build. The Known Browser Limitations section is the honest list of what doesn't work yet."
+  toc={toc}
+  wide
+>
+  <Fragment set:html={html} />
+</Docs>
