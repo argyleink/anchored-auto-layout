@@ -32,8 +32,9 @@ const outsideControl = {
   options: ["above", "below", "before", "after"].map((s) => ({ label: s, attrs: outside(s) })),
 };
 
+// Flush to one edge, centred on the other axis, so all four read apart.
 const inside = (edge: string) =>
-  a({ ...to, [edge]: "", [edge === "align-top" || edge === "align-bottom" ? "align-leading" : "align-top"]: "" });
+  a({ ...to, [edge]: "", [edge === "align-top" || edge === "align-bottom" ? "align-x" : "align-y"]: "center" });
 const insideControl = {
   label: "Edge",
   options: ["align-top", "align-bottom", "align-leading", "align-trailing"].map((e) => ({ label: e.replace("align-", ""), attrs: inside(e) })),
