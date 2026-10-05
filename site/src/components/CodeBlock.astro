@@ -1,0 +1,28 @@
+---
+// Highlighted code with a caption bar and a copy button. The "Copied" toast
+// is one shared popover (in Base.astro) re-anchored above whichever button
+// was pressed — see the copy handler there.
+import { Code } from "astro:components";
+import { inkTheme } from "../lib/ink-theme";
+
+interface Props {
+  code: string;
+  lang?: "html" | "css" | "js" | "json" | "bash" | "txt";
+  caption?: string;
+  /** anchor-name for the <pre>, for code annotations */
+  name?: string;
+}
+
+const { code, lang = "html", caption, name } = Astro.props;
+const label = caption ?? { html: "HTML", css: "CSS", js: "JS", json: "JSON", bash: "Terminal", txt: "Text" }[lang];
+---
+
+<figure class="code" data-lang={lang}>
+  <figcaption>
+    <span>{label}</span>
+    <button type="button" class="copy" data-copy>Copy</button>
+  </figcaption>
+  <div class="code-body" data-⚓️-name={name}>
+    <Code code={code.trim()} lang={lang === "txt" ? "plaintext" : lang === "bash" ? "shellscript" : lang} theme={inkTheme as any} />
+  </div>
+</figure>
