@@ -303,7 +303,6 @@ const capabilities = [
   .h-anchor:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
   .h-target {
     padding: 0.55rem 0.8rem;
-    margin: 10px;
     font-family: var(--mono);
     font-size: 0.72rem;
     letter-spacing: 0.06em;
@@ -312,6 +311,13 @@ const capabilities = [
     color: var(--paper);
     pointer-events: none;
   }
+  /* The gap. With data-⚓️-tween, above/before sit on the START inset and
+     are pulled back by translate: -100%, so their gap is a negative start
+     margin, not an end margin. */
+  .h-target[data-⚓️-side="below"] { margin-block-start: 10px; }
+  .h-target[data-⚓️-side="above"] { margin-block-start: -10px; }
+  .h-target[data-⚓️-side="after"] { margin-inline-start: 10px; }
+  .h-target[data-⚓️-side="before"] { margin-inline-start: -10px; }
   .stage-hint { position: absolute; inset-block-end: 0.6rem; inset-inline-start: 0.75rem; }
 
   .hero-demo figcaption { display: grid; gap: 0.6rem; padding: 0.7rem 0.8rem; border-block-start: 1.5px solid var(--ink); }

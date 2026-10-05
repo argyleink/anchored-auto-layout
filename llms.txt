@@ -15,7 +15,7 @@ v1.0.0. Brand-new, unreleased, private repo (not yet on npm or a public URL) —
 
 ## Site
 
-- [site/](site/): Astro + Svelte demo/docs/playground site. Not yet deployed publicly. `/docs` renders SPEC.md, `/playground` is a live Svelte-driven attribute configurator, `/` is the marketing home page with a working live demo in the hero.
+- [site/](site/): Astro docsite (Svelte only for the playground), not yet deployed publicly. It dogfoods the library from this repo for its own anchored UI. `/docs/` getting started, `/docs/concepts/`, `/docs/reference/` (every attribute generated from `anchored-auto-layout.css` + html-data, with live stages), `/docs/browser-support/`, `/docs/spec/` (SPEC.md rendered), `/recipes/` (every `examples/` demo running live), `/playground/`, and `/llms-full.txt` (this file + SPEC.md + the generated attribute reference in one plain-text file).
 
 ## Tests
 

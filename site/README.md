@@ -1,43 +1,46 @@
-# Astro Starter Kit: Minimal
+# anchored-auto-layout docsite
+
+Astro, web platform first. Svelte is used only for the playground. Design rationale: [`docs/design-study.md`](../docs/design-study.md).
 
 ```sh
-npm create astro@latest -- --template minimal
+npm run dev      # runs scripts/sync-css.mjs first
+npm run build
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Nothing is copied by hand
 
-## 🚀 Project Structure
+`scripts/sync-css.mjs` runs before `dev` and `build` and copies from the repo root into `public/` (all gitignored):
 
-Inside of your Astro project, you'll see the following folders and files:
+- `anchored-auto-layout.css`: the site dogfoods the library from this repo, never a CDN.
+- `llms.txt`
+- every `examples/pens/*` demo, plus `examples/bramus-grid-reflow`, as a live page at `/recipes-live/<slug>/index.html` linking the repo's CSS.
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+Pages that render repo files at build time:
+
+| Route | Source |
+|---|---|
+| `/docs/reference/` | `anchored-auto-layout.css` (attributes, forms, declarations) + `anchored-auto-layout.html-data.json` (descriptions). See `src/lib/reference.ts`; drift between the two is printed on the page. |
+| `/docs/spec/` | `SPEC.md` |
+| `/docs/browser-support/` | the Known Browser Limitations section of `SPEC.md` |
+| `/llms/`, `/llms-full.txt` | `llms.txt`, `SPEC.md`, generated reference |
+| `/recipes/*` | `examples/pens/*`, `examples/bramus-grid-reflow` |
+
+Recipe thumbnails are committed. Regenerate them after changing a demo, with the dev server up, from the repo root:
+
+```sh
+node site/scripts/recipe-thumbs.mjs http://localhost:4321
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Where the site uses the library
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+The page skeleton is CSS grid. Anything that hangs off something else uses `data-⚓️-*`:
 
-Any static assets, like images, can be placed in the `public/` directory.
+- header nav underline (`stretch-x` + `align-bottom` + `glide`; CSS moves the anchor name on hover)
+- docs sidebar page marker and scroll-spy TOC marker (`before` + `stretch-y`)
+- sidenotes (`align-top` on the mark + `after="--prose"`) and code annotations (notes, plus elbow leaders that use four anchors)
+- glossary tooltips and the copy toast (`popover` + `above` + `align-x="center"`, `try="flip-y"`)
+- phone menu and constraint-reveal legend (`popover` + `below` + `align-trailing`, `morph-from`)
+- recipe gallery preview (`align-top` + `after` + `try="flip-y"` + `glide`, no script)
+- recipe source-tab marker, landing-page capability marker, hero demo, and every live stage on the reference page (`scope="all"`)
 
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+The **Show constraints** button in the header outlines all of these on any page.
