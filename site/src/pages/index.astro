@@ -1,4 +1,392 @@
 ---
 import Base from "../layouts/Base.astro";
+import CodeBlock from "../components/CodeBlock.astro";
+import { libraryBytes, allAttrs } from "../lib/reference";
+import { recipes } from "../lib/recipes";
+
+const kb = (libraryBytes / 1024).toFixed(1);
+const nn = (n: number) => String(n).padStart(2, "0");
+
+const before = `import { computePosition, autoUpdate,
+         offset, flip } from "@floating-ui/dom";
+
+const btn = document.querySelector("#save");
+const tip = document.querySelector("#tip");
+
+const cleanup = autoUpdate(btn, tip, () => {
+  computePosition(btn, tip, {
+    placement: "bottom",
+    middleware: [offset(8), flip()],
+  }).then(({ x, y }) => {
+    Object.assign(tip.style, {
+      left: \`\${x}px\`, top: \`\${y}px\`,
+    });
+  });
+});
+// …and call cleanup() when it closes`;
+
+const after = `<button id="save" data-⚓️-name="--save">Save</button>
+
+<div popover data-⚓️-to="--save"
+     data-⚓️-below
+     data-⚓️-align-x="center"
+     data-⚓️-try="flip-y">
+  Saved to drafts
+</div>`;
+
+const capabilities = [
+  { attr: "data-⚓️-below", name: "Edges", text: "Outside, inside, across. Four outside edges, four inside alignments, two stretches. Logical, so they mirror in right-to-left text." },
+  { attr: "data-⚓️-try", name: "Collisions", text: "No room below? The browser flips it above. No measuring, no listeners." },
+  { attr: "popover", name: "The top layer", text: "Above every z-index on the page and still attached to its button. The library clears the browser's popover centring for you." },
+  { attr: "data-⚓️-sync-width", name: "Size maths", text: "Half the anchor's width minus 16px is a multiplier and an offset in a style attribute." },
+  { attr: "data-⚓️-transition", name: "Motion", text: "Entry morphs out of the anchor, glides between layouts, and snaps when the reader prefers less motion." },
+  { attr: "data-⚓️-scope-name", name: "Components", text: "Repeat a card fifty times; each badge finds its own card." },
+];
 ---
-<Base title="Home"><div class="page"><h1>placeholder</h1></div></Base>
+
+<Base title="Home">
+  <section class="page hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="label">CSS anchor positioning, written as attributes</p>
+      <h1 id="hero-title">Layout by<br />relationship.</h1>
+      <p class="pitch">
+        Say what an element is next to. The browser keeps it there through scroll, resize, right-to-left text and the top
+        layer. No JavaScript, no measuring, no portals.
+      </p>
+      <p class="ctas">
+        <a class="btn btn-ink" href="/docs/">Get started</a>
+        <a class="btn" href="/recipes/">See {recipes.length} recipes</a>
+      </p>
+      <p class="label meta">One CSS file · {kb} KB · {allAttrs.length} attributes · Chromium 133+</p>
+    </div>
+
+    <figure class="hero-demo" aria-labelledby="hero-demo-cap">
+      <!-- Drag the anchor; the target follows because it's anchored, not
+           because anything recomputes. The script below only moves the
+           anchor (that's your input) and swaps attribute values. -->
+      <div class="hero-stage" data-⚓️-root data-⚓️-scope="all" data-hero-stage>
+        <button
+          type="button"
+          class="h-anchor"
+          data-⚓️-name="--anchor"
+          data-hero-anchor
+          aria-label="The anchor. Drag it, or focus it and use the arrow keys."
+          style="inset-inline-start: 34%; inset-block-start: 42%"
+        >--anchor</button>
+        <div
+          class="h-target"
+          data-hero-target
+          data-⚓️-to="--anchor"
+          data-⚓️-side="after"
+          data-⚓️-align-y="center"
+          data-⚓️-tween
+          data-⚓️-transition="glide"
+        >target</div>
+        <p class="stage-hint label" aria-hidden="true">Drag the anchor</p>
+      </div>
+      <figcaption id="hero-demo-cap">
+        <div class="seg" role="group" aria-label="data-⚓️-side">
+          <span class="label">data-⚓️-side</span>
+          {["above", "below", "before", "after"].map((s) => (
+            <button type="button" aria-pressed={String(s === "after")} data-side={s}>{s}</button>
+          ))}
+        </div>
+        <code class="readout" data-hero-readout>&lt;div data-⚓️-to="--anchor" data-⚓️-side="after" data-⚓️-align-y="center" data-⚓️-tween data-⚓️-transition="glide"&gt;</code>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="page facts" aria-label="At a glance">
+    <dl>
+      <div><dt class="label">Positioning JS</dt><dd>0 lines</dd></div>
+      <div><dt class="label">Weight</dt><dd>{kb} KB, one file</dd></div>
+      <div><dt class="label">Vocabulary</dt><dd>{allAttrs.length} attributes</dd></div>
+      <div><dt class="label">Direction</dt><dd>RTL by construction</dd></div>
+    </dl>
+  </section>
+
+  <section class="page argument" aria-labelledby="argument-title">
+    <header class="sec-head">
+      <p class="label">The argument</p>
+      <h2 id="argument-title">The browser already knows where the button is.</h2>
+      <p>
+        For years, keeping a tooltip on its button meant asking JavaScript where the button was, every frame it might have
+        moved. Floating UI does that better than anything, and it works in every browser today. But the browser can now do
+        it itself. Here's the same tooltip both ways.
+      </p>
+    </header>
+    <div class="compare">
+      <div class="compare-col">
+        <p class="label">With a positioning library · JS</p>
+        <CodeBlock lang="js" code={before} caption="tooltip.js" />
+      </div>
+      <div class="compare-col">
+        <p class="label">With anchored-auto-layout · HTML</p>
+        <CodeBlock lang="html" code={after} caption="index.html" />
+        <p class="compare-note">
+          Eight lines of markup and no cleanup, because nothing is listening. The trade: it needs a browser with anchor
+          positioning and typed <code>attr()</code>, which today means Chromium. <a href="/docs/browser-support/">Support and fallbacks</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="page caps" aria-labelledby="caps-title">
+    <header class="sec-head">
+      <p class="label">What's in the file</p>
+      <h2 id="caps-title">Six things you'll stop writing JavaScript for.</h2>
+    </header>
+    <ol class="cap-list" role="list" data-⚓️-root>
+      {capabilities.map((c, i) => (
+        <li data-⚓️-name={i === 0 ? "--cap-current" : undefined} data-xray-skip>
+          <a href={c.attr === "popover" ? "/docs/concepts/#top-layer" : `/docs/reference/#${c.attr.replace("data-⚓️-", "")}`}>
+            <code class="cap-attr">{c.attr}</code>
+            <span class="cap-name">{c.name}</span>
+            <span class="cap-text">{c.text}</span>
+          </a>
+        </li>
+      ))}
+      <!-- the marker hangs before whichever row you point at -->
+      <span class="cap-marker" aria-hidden="true" data-⚓️-to="--cap-current" data-⚓️-before data-⚓️-stretch-y data-⚓️-transition="glide" data-xray-skip></span>
+    </ol>
+  </section>
+
+  <section class="page dogfood" aria-labelledby="dogfood-title">
+    <div class="dogfood-copy">
+      <p class="label">Dogfood</p>
+      <h2 id="dogfood-title">This site is built with it.</h2>
+      <p>
+        The skeleton is CSS grid, because that's what grid is for. Everything that hangs off something else is the library,
+        loaded from this repo: the underline under the current nav item, the bar beside the row you're pointing at above,
+        the sidebar markers and margin notes in the docs, every tooltip, the menu on your phone, the "Copied" toast, the
+        preview in the recipe gallery.
+      </p>
+      <p>
+        <button type="button" class="btn btn-ink" data-xray-toggle-proxy>Show the constraints</button>
+      </p>
+    </div>
+    <ul class="dogfood-list" role="list">
+      <li><code>data-⚓️-stretch-x</code> <span>nav underline, source tabs</span></li>
+      <li><code>data-⚓️-stretch-y</code> <span>sidebar &amp; TOC markers</span></li>
+      <li><code>data-⚓️-align-top</code> + <code>data-⚓️-after</code> <span>margin notes, code annotations, gallery preview</span></li>
+      <li><code>data-⚓️-above</code> + <code>data-⚓️-align-x</code> <span>tooltips, copy toast</span></li>
+      <li><code>data-⚓️-below</code> + <code>data-⚓️-morph-from</code> <span>phone menu</span></li>
+      <li><code>data-⚓️-scope</code> <span>every live stage in the reference</span></li>
+    </ul>
+  </section>
+
+  <section class="page recipes" aria-labelledby="recipes-title">
+    <header class="sec-head">
+      <p class="label">Recipes</p>
+      <h2 id="recipes-title">Things that used to need a library.</h2>
+    </header>
+    <ol class="r-list" role="list">
+      {recipes.slice(0, 8).map((r) => (
+        <li><a href={`/recipes/${r.slug}/`}><span class="n">{nn(r.number)}</span>{r.title}</a></li>
+      ))}
+    </ol>
+    <p><a class="more" href="/recipes/">All {recipes.length} recipes</a></p>
+  </section>
+</Base>
+
+<script>
+  // The header button owns the reveal; this one just presses it.
+  document.querySelector("[data-xray-toggle-proxy]")?.addEventListener("click", () =>
+    document.querySelector<HTMLButtonElement>("[data-xray-toggle]")?.click(),
+  );
+
+  const stage = document.querySelector<HTMLElement>("[data-hero-stage]");
+  const anchor = document.querySelector<HTMLElement>("[data-hero-anchor]");
+  const target = document.querySelector<HTMLElement>("[data-hero-target]");
+  const readout = document.querySelector<HTMLElement>("[data-hero-readout]");
+  if (stage && anchor && target && readout) {
+    const show = () => {
+      const attrs = [...target.attributes]
+        .filter((a) => a.name.startsWith("data-⚓️-"))
+        .map((a) => (a.value === "" ? a.name : `${a.name}="${a.value}"`));
+      readout.textContent = `<div ${attrs.join(" ")}>`;
+    };
+
+    // Side: one value swap, plus the centring on the other axis.
+    const buttons = document.querySelectorAll<HTMLButtonElement>("[data-side]");
+    buttons.forEach((b) =>
+      b.addEventListener("click", () => {
+        const side = b.dataset.side!;
+        const vertical = side === "above" || side === "below";
+        target.setAttribute("data-⚓️-side", side);
+        target.removeAttribute(vertical ? "data-⚓️-align-y" : "data-⚓️-align-x");
+        target.setAttribute(vertical ? "data-⚓️-align-x" : "data-⚓️-align-y", "center");
+        buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        show();
+      }),
+    );
+
+    // Dragging moves the anchor. That's user input, not layout: the target
+    // is never touched.
+    const place = (xPct: number, yPct: number) => {
+      const cx = Math.min(80, Math.max(0, xPct));
+      const cy = Math.min(85, Math.max(0, yPct));
+      anchor.style.insetInlineStart = `${cx}%`;
+      anchor.style.insetBlockStart = `${cy}%`;
+    };
+    let drag: { dx: number; dy: number } | null = null;
+    anchor.addEventListener("pointerdown", (e) => {
+      const r = anchor.getBoundingClientRect();
+      drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+      anchor.setPointerCapture(e.pointerId);
+      stage.classList.add("dragging");
+    });
+    anchor.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      const s = stage.getBoundingClientRect();
+      place(((e.clientX - drag.dx - s.left) / s.width) * 100, ((e.clientY - drag.dy - s.top) / s.height) * 100);
+    });
+    const end = () => { drag = null; stage.classList.remove("dragging"); };
+    anchor.addEventListener("pointerup", end);
+    anchor.addEventListener("pointercancel", end);
+    anchor.addEventListener("keydown", (e) => {
+      const step = e.shiftKey ? 10 : 3;
+      const d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      place(parseFloat(anchor.style.insetInlineStart) + d[0], parseFloat(anchor.style.insetBlockStart) + d[1]);
+    });
+    show();
+  }
+</script>
+
+<style>
+  /* --- Hero ---------------------------------------------------------------- */
+  .hero {
+    display: grid;
+    gap: var(--space-12);
+    padding-block: var(--space-16) var(--space-12);
+  }
+  @media (min-width: 64rem) {
+    .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; padding-block: var(--space-24) var(--space-16); }
+  }
+  .hero h1 {
+    margin-block: var(--space-4) var(--space-6);
+    font-size: clamp(3.2rem, 1.5rem + 7vw, 7.5rem);
+    font-stretch: 62%;
+    font-weight: 900;
+    line-height: 0.88;
+    letter-spacing: -0.01em;
+  }
+  .pitch { max-inline-size: 30rem; font-size: var(--step-1); line-height: 1.4; color: var(--ink-2); }
+  .ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block: var(--space-8) var(--space-4); }
+  .meta { color: var(--ink-3); }
+
+  .hero-demo { border: 1.5px solid var(--ink); background: var(--paper-raised); min-inline-size: 0; }
+  .hero-stage {
+    block-size: clamp(18rem, 40vw, 26rem);
+    overflow: clip;
+    background-image:
+      linear-gradient(var(--rule) 1px, transparent 1px),
+      linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-position: -1px -1px;
+    touch-action: none;
+  }
+  .h-anchor {
+    position: absolute;
+    inline-size: 7.5rem;
+    block-size: 3.5rem;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--red);
+    background: color-mix(in oklab, var(--red) 7%, var(--paper-raised));
+    border: 1.5px dashed var(--red);
+    cursor: grab;
+  }
+  .dragging .h-anchor { cursor: grabbing; border-style: solid; }
+  .h-anchor:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+  .h-target {
+    padding: 0.55rem 0.8rem;
+    margin: 10px;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: var(--ink);
+    color: var(--paper);
+    pointer-events: none;
+  }
+  .stage-hint { position: absolute; inset-block-end: 0.6rem; inset-inline-start: 0.75rem; }
+
+  .hero-demo figcaption { display: grid; gap: 0.6rem; padding: 0.7rem 0.8rem; border-block-start: 1.5px solid var(--ink); }
+  .seg { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
+  .seg .label { margin-inline-end: 0.5rem; }
+  .seg button {
+    padding: 0.25rem 0.6rem;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    background: transparent;
+    border: 1px solid var(--rule);
+    cursor: pointer;
+  }
+  .seg button:hover { border-color: var(--ink); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .readout { display: block; background: none !important; padding: 0 !important; font-size: 0.72rem; color: var(--ink-2); overflow-wrap: anywhere; }
+
+  /* --- Facts strip ---------------------------------------------------------- */
+  .facts dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-block: 1.5px solid var(--ink);
+  }
+  @media (min-width: 52rem) { .facts dl { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .facts dl > div { padding: var(--space-4) var(--space-4) var(--space-6) 0; }
+  .facts dl > div + div { padding-inline-start: var(--space-4); border-inline-start: 1px solid var(--rule); }
+  @media (max-width: 51.99rem) {
+    .facts dl > div:nth-child(3) { padding-inline-start: 0; border-inline-start: 0; }
+    .facts dl > div:nth-child(n + 3) { border-block-start: 1px solid var(--rule); }
+  }
+  .facts dd { margin-block-start: 0.4rem; font-weight: 800; font-stretch: 70%; font-size: var(--step-2); line-height: 1; }
+
+  /* --- Sections -------------------------------------------------------------- */
+  .sec-head { max-inline-size: 46rem; margin-block-end: var(--space-8); }
+  .sec-head h2 { margin-block: var(--space-3) var(--space-4); }
+  .sec-head p:not(.label) { color: var(--ink-2); font-size: var(--step-0); }
+  .argument, .caps, .dogfood, .recipes { padding-block-start: var(--space-24); }
+
+  .compare { display: grid; gap: var(--space-8); }
+  @media (min-width: 64rem) { .compare { grid-template-columns: 1.15fr 1fr; align-items: start; } }
+  .compare-col { display: grid; gap: var(--space-3); min-inline-size: 0; }
+  .compare-note { font-size: 0.9rem; color: var(--ink-2); }
+
+  .cap-list { border-block-start: 1.5px solid var(--ink); margin-inline-start: 0.9rem; }
+  .cap-list li { border-block-end: 1px solid var(--rule); }
+  .cap-list a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+    padding: var(--space-4) 0 var(--space-4) var(--space-2);
+    text-decoration: none;
+  }
+  @media (min-width: 52rem) {
+    .cap-list a { grid-template-columns: 15rem 11rem minmax(0, 1fr); gap: var(--space-6); align-items: baseline; }
+  }
+  .cap-attr { background: none !important; padding: 0 !important; font-size: 0.8rem; color: var(--ink-2); }
+  .cap-name { font-weight: 800; font-stretch: 72%; font-size: var(--step-1); }
+  .cap-text { color: var(--ink-2); }
+  .cap-list:has(li:is(:hover, :focus-within)) li[data-⚓️-name] { anchor-name: none; }
+  .cap-list li:is(:hover, :focus-within) { anchor-name: --cap-current; }
+  .cap-marker { inline-size: 4px; margin-inline-end: 0.6rem; background: var(--red); pointer-events: none; }
+
+  .dogfood { display: grid; gap: var(--space-8); }
+  @media (min-width: 64rem) { .dogfood { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-16); align-items: end; } }
+  .dogfood-copy h2 { margin-block: var(--space-3) var(--space-4); }
+  .dogfood-copy p:not(.label) { color: var(--ink-2); max-inline-size: 36rem; }
+  .dogfood-copy p + p { margin-block-start: var(--space-4); }
+  .dogfood-list { border-block-start: 1.5px solid var(--ink); }
+  .dogfood-list li { display: flex; flex-wrap: wrap; gap: 0.3rem 0.6rem; align-items: baseline; padding-block: 0.6rem; border-block-end: 1px solid var(--rule); font-size: 0.9rem; }
+  .dogfood-list span { color: var(--ink-2); margin-inline-start: auto; }
+
+  .r-list { border-block-start: 1.5px solid var(--ink); columns: 2 22rem; column-gap: var(--space-12); }
+  .r-list li { break-inside: avoid; border-block-end: 1px solid var(--rule); }
+  .r-list a { display: flex; gap: 0.9rem; padding-block: 0.7rem; font-weight: 700; font-stretch: 85%; text-decoration: none; }
+  .r-list a:hover { text-decoration: underline; }
+  .r-list .n { font-family: var(--mono); font-size: 0.78rem; font-weight: 600; color: var(--red); padding-block-start: 0.15rem; }
+  .more { display: inline-block; margin-block-start: var(--space-6); font-family: var(--mono); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+</style>
