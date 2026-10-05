@@ -1,0 +1,283 @@
+---
+// Generated, not written: every attribute, form and declaration below comes
+// from anchored-auto-layout.css and anchored-auto-layout.html-data.json at
+// build time (src/lib/reference.ts). The only hand-written text is the
+// one-paragraph intro per CSS section.
+import Docs from "../../layouts/Docs.astro";
+import AttrStage from "../../components/AttrStage.astro";
+import { sections, allAttrs, customProperties, sharedRules, drift, libraryBytes } from "../../lib/reference";
+import { demos } from "../../lib/demos";
+import { recipes } from "../../lib/recipes";
+
+const intros: Record<string, string> = {
+  "The Core Relationship & Resets":
+    "Three attributes make every relationship: a name on the anchor, a pointer on the target, and a positioned box to hold them. Targets also get a top-layer reset, anchored container queries and <code>box-sizing: border-box</code> for free.",
+  "Anchor Scoping (Component Isolation)":
+    "Repeat a component and its anchor names repeat with it. Scoping fences each copy's names to its own subtree, so the badge in card two finds card two.",
+  "Parent Constraints (Pin to Bounding Box)":
+    "Relative to the containing block, not an anchor. For the parts of a layout that hang off their parent's edges.",
+  "Anchor Edge Bindings":
+    "The core vocabulary. Outside edges put the target beyond one of the anchor's edges, inside alignment flushes it to one, stretch spans an axis. All logical: <code>before</code> and <code>after</code> mirror in RTL with no extra CSS.",
+  "Sizing Synchronization (with Auto Layout Math)":
+    "Size from the anchor: <code>(anchor × multiplier) + offset</code>, with the multiplier and offset as custom properties you can set inline.",
+  "Position Area & Alignment":
+    "Coarser tools: a <code>position-area</code> region, centring on the anchor, and margin alignment inside a stretch.",
+  "Collision Resolution (@position-try)":
+    "Let the browser try the other side when the preferred one doesn't fit. Native flip keywords, no custom <code>@position-try</code> blocks.",
+  "Visibility State": "Hide a target when its anchor scrolls out of view, or when it would overflow.",
+  "AIM (Anchor Interpolated Morphing)":
+    "Motion between anchored layouts: an entry morph out of the anchor's box, and two transition presets. Both snap geometry under <code>prefers-reduced-motion</code>.",
+};
+
+const usedIn = (name: string) => recipes.filter((r) => r.attrs.includes(name));
+const toc = sections.flatMap((s) => [
+  { id: s.id, text: s.title.replace(/\s*\(.*\)$/, ""), depth: 2 as const },
+]);
+const formLabel = { presence: "present", boolean: "boolean", named: "named", value: "value" } as const;
+const rulesText = (rules: { selector: string; decls: string[]; context?: string }[]) =>
+  rules
+    .map((r) => {
+      const body = r.decls.map((d) => `  ${d};`).join("\n");
+      const block = `${r.selector} {\n${body}\n}`;
+      return r.context ? `${r.context} {\n${block.replace(/^/gm, "  ")}\n}` : block;
+    })
+    .join("\n");
+const driftCount = drift.inCssNotHtmlData.length + drift.inHtmlDataNotCss.length + drift.duplicatedInHtmlData.length;
+---
+
+<Docs
+  title="Attributes"
+  eyebrow="Reference"
+  lede={`All ${allAttrs.length} attributes, the exact CSS each one applies, and a live stage for the ones you can see. Generated from the library's own files on every build.`}
+  toc={toc}
+  wide
+>
+  <section class="provenance" aria-label="Where this page comes from">
+    <p class="label">Source</p>
+    <p>
+      <a href="/anchored-auto-layout.css"><code>anchored-auto-layout.css</code></a> ({(libraryBytes / 1024).toFixed(1)}&nbsp;KB) for
+      attributes, forms and declarations; <code>anchored-auto-layout.html-data.json</code> for descriptions.
+      {driftCount === 0 ? (
+        <span>The two agree.</span>
+      ) : (
+        <span class="drift">
+          Drift found:
+          {drift.inCssNotHtmlData.length > 0 && <> in the CSS but undocumented: <code>{drift.inCssNotHtmlData.join(", ")}</code>.</>}
+          {drift.inHtmlDataNotCss.length > 0 && <> documented but not in the CSS: <code>{drift.inHtmlDataNotCss.join(", ")}</code>.</>}
+          {drift.duplicatedInHtmlData.length > 0 && <> listed twice in html-data: <code>{drift.duplicatedInHtmlData.join(", ")}</code> (the richer entry is shown).</>}
+        </span>
+      )}
+    </p>
+  </section>
+
+  <h2 id="quick-reference">Quick reference</h2>
+  <div class="table-scroll">
+    <table class="ref quick">
+      <thead><tr><th scope="col">Attribute</th><th scope="col">Values</th><th scope="col">Does</th></tr></thead>
+      <tbody>
+        {sections.map((s) => s.attrs.map((a) => (
+          <tr>
+            <td><a href={`#${a.name}`}><code>{a.full}</code></a></td>
+            <td class="vals">
+              {a.forms.map((f) => (f.kind === "value" ? `"${f.value}"` : f.kind === "named" ? `"--name"` : "—")).filter((v, i, all) => all.indexOf(v) === i).join(" ")}
+            </td>
+            <td>{a.description.split(/(?<=\.)\s/)[0]}</td>
+          </tr>
+        )))}
+      </tbody>
+    </table>
+  </div>
+
+  <p class="shared">
+    Not repeated below: {sharedRules.map((r) => <><strong>{r.selectorCount}</strong> of the attributes also take their element out of flow with <code>{r.decls.join("; ")}</code>, and</>)}
+    every <code>data-⚓️-to</code> target gets <code>container-type: anchored</code>, which makes it a containing block for
+    <code>position: fixed</code> descendants.
+  </p>
+
+  {sections.map((s) => (
+    <section class="ref-section" aria-labelledby={s.id}>
+      <h2 id={s.id}><span class="sec-n">{String(s.number).padStart(2, "0")}</span> {s.title}</h2>
+      {intros[s.title] && <p class="intro" set:html={intros[s.title]} />}
+
+      {s.attrs.map((a) => {
+        const demo = demos[a.name];
+        const own = a.forms.filter((f) => f.rules.some((r) => !r.combined));
+        const combined = a.forms.flatMap((f) => f.rules.filter((r) => r.combined));
+        const used = usedIn(a.name);
+        return (
+          <article class:list={["attr", { "has-stage": !!demo }]} id={a.name} data-attr={a.name}>
+            <header class="attr-head">
+              <h3><code>{a.full}</code></h3>
+              <p>{a.description}</p>
+            </header>
+            <div class="attr-body">
+              <div class="table-scroll">
+                <table class="ref forms">
+                  <thead><tr><th scope="col">Form</th><th scope="col">Styles</th></tr></thead>
+                  <tbody>
+                    {own.map((f) => (
+                      <tr>
+                        <td class="form">
+                          <code>{f.example}</code>
+                          <span class="kind">{formLabel[f.kind]}</span>
+                          {f.value && a.valueNotes[f.value] && <span class="vnote">{a.valueNotes[f.value]}</span>}
+                        </td>
+                        <td><pre class="styles">{rulesText(f.rules.filter((r) => !r.combined))}</pre></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {demo && <AttrStage demo={demo} id={a.name} />}
+            </div>
+            {(combined.length > 0 || used.length > 0) && (
+              <div class="attr-foot">
+                {combined.length > 0 && (
+                  <details>
+                    <summary class="label">Combined rules ({combined.length})</summary>
+                    <pre class="styles">{rulesText(combined)}</pre>
+                  </details>
+                )}
+                {used.length > 0 && (
+                  <p class="used">
+                    <span class="label">Used in</span>
+                    {used.map((r) => <a class="chip" href={`/recipes/${r.slug}/`} title={r.title} aria-label={`Recipe ${r.number}: ${r.title}`}>{String(r.number).padStart(2, "0")}</a>)}
+                  </p>
+                )}
+              </div>
+            )}
+          </article>
+        );
+      })}
+    </section>
+  ))}
+
+  <h2 id="custom-properties">Custom properties</h2>
+  <table class="ref">
+    <thead><tr><th scope="col">Property</th><th scope="col">Default</th></tr></thead>
+    <tbody>
+      {customProperties.map((p) => <tr><td><code>{p.name}</code></td><td><code>{p.fallback}</code></td></tr>)}
+    </tbody>
+  </table>
+</Docs>
+
+<script>
+  // Stage controls only swap attributes; the library does the layout.
+  document.querySelectorAll<HTMLElement>("[data-stage]").forEach((fig) => {
+    const target = fig.querySelector<HTMLElement>(".st-target");
+    const readout = fig.querySelector<HTMLElement>("[data-readout]")!;
+    const show = () => {
+      const el = target ?? fig.querySelector<HTMLElement>(".st-card")!;
+      const attrs = [...el.attributes]
+        .filter((at) => at.name.startsWith("data-⚓️-") || at.name === "style")
+        .map((at) => (at.value === "" ? at.name : `${at.name}="${at.value}"`));
+      readout.textContent = `<${target ? "div" : "div class=\"card\""} ${attrs.join(" ")}>`;
+    };
+    fig.querySelectorAll<HTMLElement>(".st-group").forEach((group) => {
+      const buttons = [...group.querySelectorAll<HTMLButtonElement>("button")];
+      const opts = buttons.map((b) => JSON.parse(b.dataset.opt!));
+      const keys = new Set(opts.flatMap((o) => Object.keys(o.attrs ?? {})));
+      buttons.forEach((b, i) =>
+        b.addEventListener("click", () => {
+          const o = opts[i];
+          const els = o.on ? [...fig.querySelectorAll<HTMLElement>(o.on)] : [target!];
+          for (const el of els) {
+            if (o.attrs) {
+              keys.forEach((k) => el.removeAttribute(k));
+              Object.entries(o.attrs as Record<string, string>).forEach(([k, v]) => el.setAttribute(k, v));
+            }
+            if (o.style) el.setAttribute("style", o.style);
+          }
+          buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+          show();
+        }),
+      );
+    });
+    show();
+  });
+</script>
+
+<style>
+  .provenance {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-4);
+    align-items: baseline;
+    padding-block: var(--space-3);
+    border-block: 1px solid var(--rule);
+    font-size: 0.88rem;
+  }
+  .provenance p { color: var(--ink-2); }
+  .drift { color: var(--ink); }
+
+  .quick td { font-size: 0.85rem; }
+  .quick td:first-child { white-space: nowrap; }
+  .quick td:first-child a { text-decoration: none; }
+  .quick td:first-child a:hover code { background: var(--ink); color: var(--paper); }
+  .quick .vals { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-2); }
+  .shared { font-size: 0.88rem; }
+
+  .sec-n { font-family: var(--mono); font-size: 0.4em; font-weight: 500; vertical-align: 0.9em; color: var(--red); letter-spacing: 0.05em; }
+  .intro { max-inline-size: var(--measure); font-size: var(--step-1); line-height: 1.45; }
+
+  .attr {
+    margin-block-start: var(--space-12);
+    padding-block-start: var(--space-6);
+    border-block-start: 1px solid var(--rule);
+  }
+  .attr-head h3 code {
+    background: none;
+    padding: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .attr-head p { margin-block-start: var(--space-2); max-inline-size: var(--measure); }
+
+  .attr-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    margin-block-start: var(--space-4);
+    align-items: start;
+  }
+  @media (min-width: 64rem) {
+    .has-stage .attr-body { grid-template-columns: minmax(0, 1fr) minmax(17rem, 21rem); }
+  }
+
+  .forms .form { inline-size: 40%; }
+  .forms .form code { white-space: nowrap; }
+  .kind {
+    display: block;
+    margin-block-start: 0.3rem;
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .vnote { display: block; margin-block-start: 0.25rem; font-size: 0.8rem; color: var(--ink-2); }
+  pre.styles {
+    margin: 0;
+    font-size: 0.74rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--ink-2);
+  }
+
+  .attr-foot { margin-block-start: var(--space-4); display: grid; gap: var(--space-3); }
+  .attr-foot summary { cursor: pointer; }
+  .attr-foot details pre { margin-block-start: var(--space-2); }
+  .used { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: baseline; font-size: 0.85rem; }
+  .used .label { color: var(--ink); }
+  .chip {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    padding: 0.1rem 0.35rem;
+    border: 1px solid var(--rule);
+    text-decoration: none;
+  }
+  .chip:hover { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+
+</style>
