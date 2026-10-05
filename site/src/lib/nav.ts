@@ -1,4 +1,6 @@
-export const docsNav = [
+export type NavItem = { href: string; label: string };
+
+export const docsNav: { group: string; items: NavItem[] }[] = [
   {
     group: "Start",
     items: [
@@ -25,10 +27,17 @@ export const docsNav = [
 ];
 
 export const topNav = [
-  { href: "/docs/", label: "Docs", match: ["/docs/", "/docs/concepts/", "/docs/browser-support/", "/docs/spec/"] },
+  { href: "/docs/", label: "Docs", match: ["/docs/", "/docs/concepts/", "/docs/browser-support/", "/docs/spec/", "/llms/"] },
   { href: "/docs/reference/", label: "Reference", match: ["/docs/reference/"] },
   { href: "/recipes/", label: "Recipes", match: ["/recipes/"] },
   { href: "/playground/", label: "Playground", match: ["/playground/"] },
 ];
 
 export const normalize = (p: string) => (p.endsWith("/") ? p : p + "/");
+
+export const slugify = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/<[^>]+>/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");

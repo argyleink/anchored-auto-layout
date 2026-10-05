@@ -1,0 +1,15 @@
+---
+// A sidenote. On wide screens it hangs in the margin: its top is anchored to
+// the reference mark, its leading edge to the article's trailing edge — two
+// different anchors on one element. Narrower, it folds inline under the
+// paragraph (see .sidenote in global.css).
+interface Props { n: number }
+const { n } = Astro.props;
+---
+<sup class="sn-ref" data-⚓️-name={`--sn-${n}`}>{n}</sup><span
+  class="sidenote"
+  role="note"
+  data-⚓️-to={`--sn-${n}`}
+  data-⚓️-align-top
+  data-⚓️-after="--prose"
+><span class="sn-n">{n}</span> <slot /></span>

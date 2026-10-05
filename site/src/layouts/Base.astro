@@ -1,0 +1,381 @@
+---
+import "../styles/global.css";
+import Mark from "../components/Mark.astro";
+import { topNav, docsNav, normalize } from "../lib/nav";
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = "Layout by relationship: CSS anchor positioning as HTML attributes. Zero JavaScript." } = Astro.props;
+const path = normalize(Astro.url.pathname);
+const current = topNav.find((n) => n.match.some((m) => path === m || (m !== "/docs/" && path.startsWith(m))));
+const fullTitle = path === "/" ? "Anchored Auto Layout — layout by relationship" : `${title} · Anchored Auto Layout`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- The site dogfoods the library from the repo, copied in at build time
+         by scripts/sync-css.mjs. Never a CDN, never a stale copy. -->
+    <link rel="stylesheet" href="/anchored-auto-layout.css" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
+    <title>{fullTitle}</title>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+
+    <header class="site-header">
+      <div class="page header-row">
+        <a class="wordmark" href="/" aria-label="Anchored Auto Layout, home">
+          <Mark />
+          <span>Anchored Auto Layout</span>
+        </a>
+
+        <!-- The underline under the current section is one element anchored
+             to whichever link carries --nav-current. Hovering or focusing
+             another link moves the name there (CSS only, see below) and the
+             marker glides after it. -->
+        <nav class="top-nav" aria-label="Main" data-⚓️-root>
+          {topNav.map((n) => (
+            <a
+              href={n.href}
+              aria-current={current?.href === n.href ? "page" : undefined}
+              data-⚓️-name={current?.href === n.href ? "--nav-current" : undefined}
+              data-xray-skip
+            >{n.label}</a>
+          ))}
+          <span
+            class="nav-marker"
+            aria-hidden="true"
+            data-⚓️-to="--nav-current"
+            data-⚓️-stretch-x
+            data-⚓️-align-bottom
+            data-⚓️-transition="glide"
+            data-xray-skip
+          ></span>
+        </nav>
+
+        <div class="tools">
+          <button class="xray-btn" type="button" aria-pressed="false" data-xray-toggle data-⚓️-name="--xray-btn" data-xray-skip>
+            <span class="xray-dot" aria-hidden="true"></span>
+            <span class="xray-text">Show constraints</span>
+          </button>
+          <a class="gh" href="https://github.com/argyleink/anchored-auto-layout" aria-label="Source on GitHub">
+            <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          </a>
+          <button class="menu-btn" type="button" popovertarget="site-menu" data-⚓️-name="--menu-btn" data-xray-skip>Menu</button>
+        </div>
+      </div>
+
+      <!-- Small screens: the whole site map in one popover, hung off the
+           Menu button's trailing edge and morphing out of it. -->
+      <nav
+        id="site-menu"
+        class="site-menu"
+        popover
+        aria-label="Site"
+        data-⚓️-to="--menu-btn"
+        data-⚓️-below
+        data-⚓️-align-trailing
+        data-⚓️-transition="morph"
+        data-⚓️-morph-from
+      >
+        <a href="/" aria-current={path === "/" ? "page" : undefined}>Home</a>
+        {docsNav.map((g) => (
+          <div class="menu-group">
+            <p class="label">{g.group}</p>
+            {g.items.map((i) => (
+              <a href={i.href} aria-current={path === normalize(i.href) ? "page" : undefined}>{i.label}</a>
+            ))}
+          </div>
+        ))}
+      </nav>
+
+      <!-- The legend for the constraint reveal, hung under its button. -->
+      <div
+        id="xray-legend"
+        class="xray-legend"
+        popover="manual"
+        data-⚓️-to="--xray-btn"
+        data-⚓️-below
+        data-⚓️-align-trailing
+        data-⚓️-try="flip-x"
+        data-xray-skip
+      >
+        <p><strong data-xray-count>0</strong> anchors and <strong data-xray-targets>0</strong> anchored elements on this page.</p>
+        <ul role="list">
+          <li><span class="sw sw-anchor"></span> anchor <code>data-⚓️-name</code></li>
+          <li><span class="sw sw-target"></span> positioned by an anchor</li>
+          <li><span class="sw sw-root"></span> <code>data-⚓️-root</code></li>
+        </ul>
+        <p class="small">Page skeleton is plain grid. Everything outlined is placed by <code>/anchored-auto-layout.css</code> with zero positioning JavaScript.</p>
+      </div>
+    </header>
+
+    <main id="content">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="page footer-row">
+        <p class="label">anchored-auto-layout v1.0.0 · MIT · by <a href="https://nerdy.dev">Adam Argyle</a></p>
+        <p class="label">
+          <a href="/llms.txt">llms.txt</a> ·
+          <a href="/docs/spec/">spec</a> ·
+          <a href="https://github.com/argyleink/anchored-auto-layout">source</a>
+        </p>
+      </div>
+    </footer>
+
+    <div id="copied" class="toast" popover="manual" role="status" data-⚓️-to="--copy-current" data-⚓️-above data-⚓️-align-x="center" data-xray-skip>Copied</div>
+
+    <script>
+      // ---- Copy buttons ---------------------------------------------------
+      // One toast for the whole page: move the anchor name to the pressed
+      // button and the toast is above it. No coordinates.
+      const toast = document.getElementById("copied") as HTMLElement;
+      let toastTimer = 0;
+      document.addEventListener("click", async (e) => {
+        const btn = (e.target as Element).closest<HTMLButtonElement>("[data-copy]");
+        if (!btn) return;
+        const src = btn.closest("figure")?.querySelector("pre")?.innerText ?? btn.dataset.copy ?? "";
+        try {
+          await navigator.clipboard.writeText(src.trimEnd());
+          toast.textContent = "Copied";
+        } catch {
+          toast.textContent = "Copy failed";
+        }
+        document.querySelectorAll('[data-⚓️-name="--copy-current"]').forEach((el) => el.removeAttribute("data-⚓️-name"));
+        btn.setAttribute("data-⚓️-name", "--copy-current");
+        if (toast.matches(":popover-open")) toast.hidePopover();
+        toast.showPopover();
+        clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toast.hidePopover(), 1400);
+      });
+
+      // ---- Glossary tooltips ----------------------------------------------
+      // Click/tap is native (popovertarget). Hover and focus open it too.
+      document.querySelectorAll<HTMLButtonElement>("[data-term]").forEach((term) => {
+        const tip = document.getElementById(term.getAttribute("popovertarget")!) as HTMLElement;
+        let t = 0;
+        const show = () => { clearTimeout(t); if (!tip.matches(":popover-open")) tip.showPopover(); };
+        const hide = () => { t = window.setTimeout(() => tip.matches(":popover-open") && tip.hidePopover(), 120); };
+        term.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && show());
+        term.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && hide());
+        term.addEventListener("focus", show);
+        term.addEventListener("blur", hide);
+      });
+
+      // ---- Constraint reveal ----------------------------------------------
+      const xrayBtn = document.querySelector<HTMLButtonElement>("[data-xray-toggle]")!;
+      const legend = document.getElementById("xray-legend") as HTMLElement;
+      const setXray = (on: boolean) => {
+        document.documentElement.toggleAttribute("data-xray", on);
+        xrayBtn.setAttribute("aria-pressed", String(on));
+        xrayBtn.querySelector(".xray-text")!.textContent = on ? "Hide constraints" : "Show constraints";
+        sessionStorage.setItem("xray", on ? "1" : "");
+        if (on) {
+          const skip = ":not([data-xray-skip])";
+          legend.querySelector("[data-xray-count]")!.textContent = String(document.querySelectorAll(`[data-⚓️-name]${skip}`).length);
+          legend.querySelector("[data-xray-targets]")!.textContent = String(
+            document.querySelectorAll(`:is([data-⚓️-to],[data-⚓️-after],[data-⚓️-before],[data-⚓️-below],[data-⚓️-above])${skip}`).length,
+          );
+          legend.showPopover();
+        } else if (legend.matches(":popover-open")) legend.hidePopover();
+      };
+      xrayBtn.addEventListener("click", () => setXray(!document.documentElement.hasAttribute("data-xray")));
+      if (sessionStorage.getItem("xray")) setXray(true);
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    inset-inline-start: var(--space-4);
+    inset-block-start: -10rem;
+    z-index: 100;
+    padding: var(--space-2) var(--space-4);
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .skip:focus { inset-block-start: var(--space-2); }
+
+  .site-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 50;
+    background: var(--paper);
+    border-block-end: 1.5px solid var(--ink);
+  }
+
+  .header-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: stretch;
+    gap: var(--space-8);
+    block-size: var(--header-h);
+  }
+
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 800;
+    font-stretch: 72%;
+    font-size: 1.3rem;
+    letter-spacing: 0;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .top-nav {
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-6);
+  }
+
+  .top-nav a {
+    display: flex;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--ink-2);
+  }
+  .top-nav a:hover,
+  .top-nav a[aria-current] { color: var(--ink); }
+
+  /* Move the anchor name to the hovered/focused link. The marker is
+     anchored to the name, not to an element, so it follows. */
+  .top-nav:has(a:is(:hover, :focus-visible)) a[data-⚓️-name] { anchor-name: none; }
+  .top-nav a:is(:hover, :focus-visible) { anchor-name: --nav-current; }
+
+  .nav-marker {
+    block-size: 3px;
+    background: var(--ink);
+    pointer-events: none;
+  }
+  .top-nav:not(:has(a[aria-current], a:hover, a:focus-visible)) .nav-marker { opacity: 0; }
+
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .xray-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.6rem;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: transparent;
+    border: 1px solid var(--rule);
+    cursor: pointer;
+    color: var(--ink-2);
+  }
+  .xray-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .xray-btn[aria-pressed="true"] { border-color: var(--red); color: var(--red); }
+  .xray-dot {
+    inline-size: 0.6rem;
+    block-size: 0.6rem;
+    border: 1.5px dashed var(--red);
+  }
+  .xray-btn[aria-pressed="true"] .xray-dot { background: var(--red); border-style: solid; }
+
+  .gh { display: inline-flex; color: var(--ink-2); }
+  .gh:hover { color: var(--ink); }
+
+  .menu-btn {
+    display: none;
+    padding: 0.35rem 0.7rem;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 1.5px solid var(--ink);
+    background: var(--paper);
+    cursor: pointer;
+  }
+
+  .site-menu {
+    inline-size: min(18rem, calc(100vw - 2 * var(--gutter)));
+    max-block-size: calc(100dvh - var(--header-h) - 1rem);
+    overflow: auto;
+    margin-block-start: 6px;
+    padding: var(--space-4) var(--space-4) var(--space-6);
+    background: var(--paper-raised);
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+    box-shadow: 6px 6px 0 color-mix(in oklab, var(--ink) 12%, transparent);
+  }
+  .site-menu a {
+    display: block;
+    padding-block: 0.35rem;
+    text-decoration: none;
+  }
+  .site-menu a[aria-current] { font-weight: 700; box-shadow: inset 3px 0 0 var(--red); padding-inline-start: 0.6rem; }
+  .menu-group { margin-block-start: var(--space-4); }
+  .menu-group .label { margin-block-end: var(--space-1); }
+
+  .xray-legend {
+    inline-size: 19rem;
+    margin-block-start: 8px;
+    padding: var(--space-4);
+    font-size: 0.85rem;
+    line-height: 1.45;
+    background: var(--paper-raised);
+    color: var(--ink);
+    border: 1.5px solid var(--red);
+  }
+  .xray-legend ul { display: grid; gap: 0.3rem; margin-block: var(--space-3); }
+  .xray-legend li { display: flex; align-items: center; gap: 0.5rem; }
+  .xray-legend .small { color: var(--ink-2); font-size: 0.8rem; }
+  .sw { inline-size: 1.1rem; block-size: 0.75rem; flex: none; }
+  .sw-anchor { outline: 1.5px dashed var(--red); }
+  .sw-target { outline: 1.5px dotted var(--ink); background: repeating-linear-gradient(-45deg, transparent 0 3px, color-mix(in oklab, var(--red) 20%, transparent) 3px 4px); }
+  .sw-root { outline: 1px solid color-mix(in oklab, var(--ink) 35%, transparent); }
+
+  .site-footer {
+    margin-block-start: var(--space-24);
+    border-block-start: 1.5px solid var(--ink);
+  }
+  .footer-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-8) var(--space-12);
+  }
+  .footer-row a { color: var(--ink-2); }
+
+  @media (max-width: 52rem) {
+    .header-row { grid-template-columns: 1fr auto; gap: var(--space-4); }
+    .top-nav { display: none; }
+    .menu-btn { display: inline-block; }
+    .wordmark { font-size: 1.15rem; }
+  }
+
+  @media (max-width: 30rem) {
+    .xray-text { display: none; }
+    .xray-btn { padding: 0.45rem; }
+    .xray-btn::after { content: "X-ray"; }
+    .wordmark span { font-size: 1.05rem; }
+  }
+</style>

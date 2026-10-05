@@ -1,7 +1,7 @@
 ---
 // Highlighted code with a caption bar and a copy button. The "Copied" toast
-// is one shared popover (in Base.astro) re-anchored above whichever button
-// was pressed — see the copy handler there.
+// is one shared popover (Base.astro) re-anchored above whichever button was
+// pressed. `highlight` marks 1-based lines.
 import { Code } from "astro:components";
 import { inkTheme } from "../lib/ink-theme";
 
@@ -9,20 +9,25 @@ interface Props {
   code: string;
   lang?: "html" | "css" | "js" | "json" | "bash" | "txt";
   caption?: string;
-  /** anchor-name for the <pre>, for code annotations */
-  name?: string;
+  highlight?: number[];
 }
 
-const { code, lang = "html", caption, name } = Astro.props;
+const { code, lang = "html", caption, highlight = [] } = Astro.props;
 const label = caption ?? { html: "HTML", css: "CSS", js: "JS", json: "JSON", bash: "Terminal", txt: "Text" }[lang];
+const shikiLang = lang === "txt" ? "plaintext" : lang === "bash" ? "shellscript" : lang;
+const transformers = [
+  {
+    line(node: any, line: number) {
+      if (highlight.includes(line)) this.addClassToHast(node, "hl");
+    },
+  },
+];
 ---
 
 <figure class="code" data-lang={lang}>
   <figcaption>
-    <span>{label}</span>
-    <button type="button" class="copy" data-copy>Copy</button>
+    <span class="label">{label}</span>
+    <button type="button" class="copy" data-copy data-xray-skip>Copy</button>
   </figcaption>
-  <div class="code-body" data-⚓️-name={name}>
-    <Code code={code.trim()} lang={lang === "txt" ? "plaintext" : lang === "bash" ? "shellscript" : lang} theme={inkTheme as any} />
-  </div>
+  <Code code={code.trim()} lang={shikiLang as any} theme={inkTheme as any} transformers={transformers as any} />
 </figure>

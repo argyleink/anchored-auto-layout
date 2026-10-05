@@ -1,0 +1,69 @@
+---
+// Code with margin annotations. Each annotated line becomes an anchor; its
+// note hangs in the margin with its top aligned to that line and its leading
+// edge after the article (two anchors), and a leader line runs from the code
+// block's trailing edge to the note's leading edge (three anchors: after the
+// code, before the note, top of the line) and down to the note's top (a
+// fourth) when the note had to drop below the one before it. The drop is the
+// one hand-written rule: max() of "my line" and "the previous note's bottom",
+// which the attributes can't express yet. No measuring, no JS. Below the
+// wide breakpoint the notes fold into a numbered list under the code.
+import { Code } from "astro:components";
+import { inkTheme } from "../lib/ink-theme";
+
+interface Props {
+  id: string;
+  code: string;
+  lang?: "html" | "css" | "js";
+  caption?: string;
+  notes: { line: number; text: string }[];
+}
+
+const { id, code, lang = "html", caption, notes } = Astro.props;
+const byLine = new Map(notes.map((n, i) => [n.line, i + 1]));
+const transformers = [
+  {
+    line(node: any, line: number) {
+      const n = byLine.get(line);
+      if (!n) return;
+      this.addClassToHast(node, "ann-line");
+      node.properties["data-⚓️-name"] = `--ann-${id}-${n}`;
+      node.properties["data-n"] = String(n);
+    },
+  },
+];
+---
+
+<div class="annotated">
+  <figure class="code" data-lang={lang} data-⚓️-name={`--code-${id}`} data-xray-skip>
+    <figcaption>
+      <span class="label">{caption ?? lang.toUpperCase()}</span>
+      <button type="button" class="copy" data-copy data-xray-skip>Copy</button>
+    </figcaption>
+    <Code code={code.trim()} lang={lang} theme={inkTheme as any} transformers={transformers as any} />
+  </figure>
+  <ol class="ann-notes" role="list">
+    {notes.map((n, i) => (
+      <li
+        class="ann-note"
+        data-n={i + 1}
+        data-⚓️-name={`--note-${id}-${i + 1}`}
+        data-⚓️-align-top={`--ann-${id}-${i + 1}`}
+        data-⚓️-after="--prose"
+        style={i > 0 ? `inset-block-start: max(anchor(--ann-${id}-${i + 1} top), calc(anchor(--note-${id}-${i} bottom) + 0.6rem))` : undefined}
+        set:html={n.text}
+      />
+    ))}
+  </ol>
+  <div class="ann-leaders" aria-hidden="true">
+    {notes.map((_, i) => (
+      <span
+        class="ann-leader"
+        data-⚓️-after={`--code-${id}`}
+        data-⚓️-before={`--note-${id}-${i + 1}`}
+        data-⚓️-align-top={`--ann-${id}-${i + 1}`}
+        data-⚓️-above={`--note-${id}-${i + 1}`}
+      />
+    ))}
+  </div>
+</div>

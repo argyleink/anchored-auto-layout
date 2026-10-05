@@ -1,0 +1,17 @@
+---
+// A glossary term with a tooltip: a native popover anchored above the term,
+// centred on it, flipping below when there's no room above.
+interface Props { id: string; tip: string; title?: string }
+const { id, tip, title } = Astro.props;
+---
+<button class="term" type="button" data-term popovertarget={`tip-${id}`} data-⚓️-name={`--term-${id}`}><slot /></button><span
+  id={`tip-${id}`}
+  class="tip"
+  popover="hint"
+  role="tooltip"
+  data-⚓️-to={`--term-${id}`}
+  data-⚓️-above
+  data-⚓️-align-x="center"
+  data-⚓️-try="flip-y"
+  data-xray-skip
+>{title && <strong>{title}</strong>}{tip}</span>
