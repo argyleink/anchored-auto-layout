@@ -34,7 +34,7 @@ const next = idx >= 0 && idx < flat.length - 1 ? flat[idx + 1] : undefined;
             <p class="label">{g.group}</p>
             <ul role="list">
               {g.items.map((i) => {
-                const here = normalize(i.href) === path;
+                const here = normalize(i.href) === path || (i.href !== "/docs/" && path.startsWith(normalize(i.href)));
                 return (
                   <li>
                     <a

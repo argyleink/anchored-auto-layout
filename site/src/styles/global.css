@@ -123,6 +123,8 @@
   }
 
   h1 { font-size: var(--step-4); }
+  /* The ⚓️ in attribute names, as a glyph, not a colour emoji. */
+  h1, h2, h3, h4, .label { font-variant-emoji: text; }
   h2 { font-size: var(--step-3); }
   h3 { font-size: var(--step-1); font-stretch: 85%; font-weight: 700; line-height: 1.15; }
 

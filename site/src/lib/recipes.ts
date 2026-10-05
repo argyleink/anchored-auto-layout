@@ -37,8 +37,13 @@ function firstSentence(d: string) {
 }
 
 const thumbsDir = path.join(process.cwd(), "public", "recipes-thumbs");
+const usedAttrs = (...srcs: string[]) => {
+  const used = new Set<string>();
+  for (const src of srcs) for (const m of src.matchAll(/data-⚓️-([a-z]+(?:-[a-z]+)*)/g)) used.add(m[1]);
+  return [...used].sort();
+};
 
-export const recipes: Recipe[] = readdirSync(pensDir)
+const pens: Recipe[] = readdirSync(pensDir)
   .filter((d) => statSync(path.join(pensDir, d)).isDirectory())
   .sort()
   .map((slug) => {
@@ -62,8 +67,29 @@ export const recipes: Recipe[] = readdirSync(pensDir)
       js,
       attrs: [...used].sort(),
       pen: read(path.join(dir, "pen.json")),
-      hasThumb: existsSync(path.join(thumbsDir, `${slug}.png`)),
+      hasThumb: existsSync(path.join(thumbsDir, `${slug}.jpg`)),
     } as Recipe & { summary: string };
   });
+
+// The Bramus grid reflow predates the pens folder: a full standalone page
+// whose pen markup sits between <!-- pen:html:start/end --> markers.
+const bramusDir = path.join(repoRoot, "examples", "bramus-grid-reflow");
+const bramusPen = JSON.parse(read(path.join(bramusDir, "pen.json")) || "{}");
+const bramusHtml = (read(path.join(bramusDir, "index.html")).split("<!-- pen:html:start -->")[1] ?? "").split("<!-- pen:html:end -->")[0].trim();
+const bramus = {
+  slug: "bramus-grid-reflow",
+  number: pens.length + 1,
+  title: "Animated grid reflow (after Bramus)",
+  description: bramusPen.description ?? "",
+  summary: firstSentence(bramusPen.description ?? ""),
+  html: bramusHtml,
+  css: read(path.join(bramusDir, "demo.css")),
+  js: "",
+  attrs: usedAttrs(bramusHtml),
+  pen: read(path.join(bramusDir, "pen.json")),
+  hasThumb: existsSync(path.join(thumbsDir, "bramus-grid-reflow.jpg")),
+} as Recipe & { summary: string };
+
+export const recipes: (Recipe & { summary: string })[] = [...(pens as (Recipe & { summary: string })[]), bramus];
 
 export type RecipeWithSummary = Recipe & { summary: string };

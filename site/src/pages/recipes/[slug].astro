@@ -1,0 +1,156 @@
+---
+import Docs from "../../layouts/Docs.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
+import { recipes } from "../../lib/recipes";
+import { allAttrs } from "../../lib/reference";
+
+export function getStaticPaths() {
+  return recipes.map((r, i) => ({ params: { slug: r.slug }, props: { i } }));
+}
+
+const { i } = Astro.props as { i: number };
+const r = recipes[i];
+const prev = recipes[i - 1];
+const next = recipes[i + 1];
+const known = new Set(allAttrs.map((a) => a.name));
+const attrs = r.attrs.filter((a) => known.has(a));
+const live = `/recipes-live/${r.slug}/index.html`;
+const nn = (n: number) => String(n).padStart(2, "0");
+const tabs = [
+  { id: "html", label: "HTML", code: r.html, lang: "html" as const },
+  { id: "css", label: "CSS", code: r.css, lang: "css" as const },
+  ...(r.js.trim() ? [{ id: "js", label: "JS", code: r.js, lang: "js" as const }] : []),
+];
+---
+
+<Docs title={r.title} eyebrow={`Recipe ${nn(r.number)}`} description={r.summary} wide>
+  <p class="desc">{r.description.replace(/\s*Library CSS is inlined[^.]*\.\s*/, " ")}</p>
+
+  <div class="toolbar">
+    <a class="btn" href={live}>Open full page</a>
+    <form action="https://codepen.io/pen/define" method="POST" target="_blank">
+      <input type="hidden" name="data" value={r.pen} />
+      <button class="btn" type="submit">Open in CodePen ↗</button>
+    </form>
+    <span class="label hint">Drag the frame's corner to resize it</span>
+  </div>
+
+  <div class="frame-wrap">
+    <iframe src={live} title={`${r.title}, live demo`} loading="lazy"></iframe>
+  </div>
+
+  <section class="source" aria-label="Source">
+    <div class="tablist" role="tablist" aria-label="Source files" data-⚓️-root>
+      {tabs.map((t, ti) => (
+        <button
+          type="button"
+          role="tab"
+          id={`tab-${t.id}`}
+          aria-controls={`panel-${t.id}`}
+          aria-selected={String(ti === 0)}
+          tabindex={ti === 0 ? 0 : -1}
+          data-⚓️-name={ti === 0 ? "--tab-current" : undefined}
+          data-xray-skip
+        >{t.label}</button>
+      ))}
+      <span class="tab-marker" aria-hidden="true" data-⚓️-to="--tab-current" data-⚓️-stretch-x data-⚓️-align-bottom data-⚓️-transition="glide" data-xray-skip></span>
+    </div>
+    {tabs.map((t, ti) => (
+      <div role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={ti !== 0}>
+        <CodeBlock code={t.code} lang={t.lang} caption={`${t.label} · ${t.code.split("\n").length} lines`} />
+      </div>
+    ))}
+  </section>
+
+  <section class="uses">
+    <p class="label">Attributes in this recipe</p>
+    <p class="chips">
+      {attrs.map((a) => <a href={`/docs/reference/#${a}`}><code>data-⚓️-{a}</code></a>)}
+    </p>
+  </section>
+
+  <nav class="rnav" aria-label="Other recipes">
+    {prev ? <a href={`/recipes/${prev.slug}/`} rel="prev"><span class="label">Previous · {nn(prev.number)}</span>{prev.title}</a> : <span />}
+    {next && <a class="next" href={`/recipes/${next.slug}/`} rel="next"><span class="label">Next · {nn(next.number)}</span>{next.title}</a>}
+  </nav>
+</Docs>
+
+<script>
+  // Tabs: the marker follows the --tab-current name (glide). Script only
+  // moves the name and toggles panels.
+  const list = document.querySelector<HTMLElement>("[role=tablist]");
+  if (list) {
+    const tabs = [...list.querySelectorAll<HTMLButtonElement>("[role=tab]")];
+    const select = (tab: HTMLButtonElement) => {
+      for (const t of tabs) {
+        const on = t === tab;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        if (on) t.setAttribute("data-⚓️-name", "--tab-current");
+        else t.removeAttribute("data-⚓️-name");
+        document.getElementById(t.getAttribute("aria-controls")!)!.hidden = !on;
+      }
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => select(t));
+      t.addEventListener("keydown", (e) => {
+        const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!d) return;
+        const n = tabs[(i + d + tabs.length) % tabs.length];
+        n.focus();
+        select(n);
+      });
+    });
+  }
+</script>
+
+<style>
+  :global(.docs-head h1) { font-size: var(--step-3); max-inline-size: 22ch; }
+  .desc { max-inline-size: var(--measure); font-size: var(--step-0); }
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-block: var(--space-6) var(--space-4); }
+  .toolbar form { display: contents; }
+  .hint { margin-inline-start: auto; }
+
+  .frame-wrap {
+    resize: horizontal;
+    overflow: hidden;
+    inline-size: 100%;
+    min-inline-size: 18rem;
+    max-inline-size: 100%;
+    border: 1.5px solid var(--ink);
+    background: #fff;
+  }
+  .frame-wrap iframe { inline-size: 100%; block-size: min(42rem, 75dvh); border: 0; }
+
+  .source { margin-block-start: var(--space-12); }
+  .tablist { display: flex; gap: 1.5rem; border-block-end: 1px solid var(--rule); margin-block-end: var(--space-4); }
+  .tablist button {
+    padding: 0.5rem 0;
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    background: none;
+    border: 0;
+    color: var(--ink-3);
+    cursor: pointer;
+  }
+  .tablist button[aria-selected="true"] { color: var(--ink); }
+  .tab-marker { block-size: 3px; background: var(--ink); margin-block-end: -1px; }
+
+  .source :global(.code pre) { max-block-size: 36rem; }
+
+  .uses { margin-block-start: var(--space-8); }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-block-start: 0.5rem; }
+  .chips a { text-decoration: none; }
+  .chips a:hover code { background: var(--ink); color: var(--paper); }
+
+  .rnav { display: flex; justify-content: space-between; gap: 1rem; margin-block-start: var(--space-16); padding-block-start: var(--space-6); border-block-start: 1.5px solid var(--ink); }
+  .rnav a { display: grid; gap: 0.2rem; max-inline-size: 45%; font-weight: 800; font-stretch: 78%; font-size: var(--step-1); line-height: 1.15; text-decoration: none; }
+  .rnav .next { text-align: end; }
+
+  @media (max-width: 40rem) {
+    .hint { display: none; }
+    .frame-wrap { resize: none; }
+  }
+</style>
