@@ -370,25 +370,27 @@
 }
 
 /* Constraint reveal: the header button toggles html[data-xray]. Anchors are
-   dashed red and print their name; anchored elements get a dotted outline
-   and a hatch. The shell regions are included, so this shows the page's
-   macro layout too. */
+   dashed red, anchored elements dotted and hatched, and the page's regions
+   print the attributes that place them. */
 @layer utilities {
   html[data-xray] [data-⚓️-name]:not([data-xray-skip]) {
     outline: 1.5px dashed var(--red);
     outline-offset: -1.5px;
   }
-  html[data-xray] [data-⚓️-name]:not([data-xray-skip], .ann-line, .sn-ref, a, li)::before {
-    content: attr(data-⚓️-name);
+  /* Macro regions print their own attributes (data-xray-label). */
+  html[data-xray] [data-xray-label]::before {
+    content: attr(data-xray-label);
     position: absolute;
     z-index: 60;
-    margin: 2px;
+    translate: 0 calc(-100% - 4px);
     padding: 0 0.3rem;
     font: 600 0.66rem/1.5 var(--mono);
     background: var(--red);
     color: #fff;
     pointer-events: none;
   }
+  html[data-xray] .shell-header[data-xray-label]::before { translate: -50% 0; inset-block-end: 2px; inset-inline-start: 50%; }
+  html[data-xray] .shell-main.home[data-xray-label]::before { content: none; }
   html[data-xray] :is([data-⚓️-to], [data-⚓️-after], [data-⚓️-before], [data-⚓️-below], [data-⚓️-above], [data-⚓️-pin-top]):not([data-xray-skip]) {
     outline: 1.5px dotted var(--ink);
     outline-offset: -1.5px;

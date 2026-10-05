@@ -316,13 +316,6 @@
       </label>
     </fieldset>
 
-    <p class="scope-note">
-      Parent pins (<code>data-⚓️-pin-*</code>) and anchor scoping
-      (<code>data-⚓️-scope-name</code>) aren't in this playground — they're a
-      different relationship (parent-relative, not anchor-relative) and are
-      already covered live in <code>tests/02-parent-pins.html</code> and
-      <code>tests/03-anchor-scoping.html</code>.
-    </p>
   </div>
 
   <button
@@ -356,13 +349,16 @@
     >
       <div class="panel-inner">
         <p>Anchored panel</p>
-        <p class="hint">Changing a control re-renders this live. Click the backdrop to close.</p>
+        <p class="hint">Change a control; it re-renders live. Click outside to close.</p>
       </div>
     </div>
   </div>
 
+    <figure class="code snippet-fig">
+    <button type="button" class="copy" data-copy data-xray-skip>Copy</button>
     <pre class="snippet"><code>{#each snippetLines as line, i}{#if line.indent}  {/if}{#each line.tokens as tok}<span class="tok-{tok.t}">{tok.v}</span>{/each}{#if i < snippetLines.length - 1}
 {/if}{/each}</code></pre>
+    </figure>
   </div>
 </div>
 
@@ -549,18 +545,12 @@
     font: inherit;
   }
 
-  .scope-note {
-    font-size: 0.82rem;
-    color: var(--ink-faint);
-    max-width: 42rem;
-  }
-
   /* position (sticky on mobile, overridden to static on desktop where the
      whole .demo-column sticks instead) is set earlier alongside the rest
      of the breakpoint logic - kept there rather than duplicated here. */
   .stage {
     min-height: 20rem;
-    border: 1.5px solid var(--ink);
+    border: 1px solid var(--rule);
     background-image: radial-gradient(var(--rule) 1px, transparent 1px) !important;
     background-size: 12px 12px;
     border-radius: var(--radius);
@@ -623,7 +613,9 @@
     margin-top: var(--space-2);
   }
 
+  .snippet-fig { margin: 0; }
   .snippet {
+    margin: 0;
     background: #0e0e0d;
     color: #d6d6d2;
     padding: var(--space-4);

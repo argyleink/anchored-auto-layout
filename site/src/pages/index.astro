@@ -27,7 +27,7 @@ const more = [
      flow; each one after it is anchored below the one before and stretched
      to the hero's width. The footer hangs below the last. -->
 <Base title="Home" main="home" end="--recipes">
-  <section class="hero" data-⚓️-name="--hero" aria-labelledby="hero-title">
+  <section class="hero" data-⚓️-name="--hero" aria-labelledby="hero-title" data-xray-label="--hero · in flow">
     <h1 id="hero-title">Layout by relationship.</h1>
     <p class="pitch">CSS anchor positioning, written as HTML attributes. No JavaScript.</p>
     <p class="ctas">
@@ -43,6 +43,7 @@ const more = [
     data-⚓️-name="--demo"
     data-⚓️-below="--hero"
     data-⚓️-stretch-x="--hero"
+    data-xray-label="--demo · below=--hero stretch-x=--hero"
   >
     <!-- Drag the anchor; the target follows because it's anchored. The
          script only moves the anchor (your input) and swaps one value. -->
@@ -81,6 +82,7 @@ const more = [
     data-⚓️-name="--more"
     data-⚓️-below="--demo"
     data-⚓️-stretch-x="--hero"
+    data-xray-label="--more · below=--demo stretch-x=--hero"
   >
     <h2 id="more-title">Things you stop writing JavaScript for.</h2>
     <div class="stages">
@@ -99,6 +101,7 @@ const more = [
     data-⚓️-name="--dogfood"
     data-⚓️-below="--more"
     data-⚓️-stretch-x="--hero"
+    data-xray-label="--dogfood · below=--more stretch-x=--hero"
   >
     <h2 id="dogfood-title">This site is laid out with it.</h2>
     <p>Only <code>&lt;main&gt;</code> is in normal flow. Everything else hangs off it.</p>
@@ -112,6 +115,7 @@ const more = [
     data-⚓️-name="--recipes"
     data-⚓️-below="--dogfood"
     data-⚓️-stretch-x="--hero"
+    data-xray-label="--recipes · below=--dogfood stretch-x=--hero"
   >
     <h2 id="recipes-title">Recipes</h2>
     <ul class="thumbs" role="list">

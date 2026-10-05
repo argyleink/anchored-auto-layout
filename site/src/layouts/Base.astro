@@ -41,7 +41,7 @@ const fullTitle = path === "/" ? "Anchored Auto Layout — layout by relationshi
   <body data-⚓️-root>
     <a class="skip" href="#content">Skip to content</a>
 
-    <header class="shell-header shell-region" data-shell="header" data-⚓️-pin-top data-⚓️-pin-x>
+    <header class="shell-header shell-region" data-shell="header" data-⚓️-pin-top data-⚓️-pin-x data-xray-label="header · pin-top pin-x">
       <a class="wordmark" href="/" aria-label="Anchored Auto Layout, home">
         <Mark />
         <span>Anchored Auto Layout</span>
@@ -112,11 +112,11 @@ const fullTitle = path === "/" ? "Anchored Auto Layout — layout by relationshi
 
     <slot name="nav" />
 
-    <main id="content" class:list={["shell-main", main]} data-⚓️-name="--page" data-shell="main">
+    <main id="content" class:list={["shell-main", main]} data-⚓️-name="--page" data-shell="main" data-xray-label="main · name=--page · in flow">
       <slot />
     </main>
 
-    <footer class="shell-footer shell-region" data-shell="footer" data-⚓️-to={end} data-⚓️-below data-⚓️-stretch-x>
+    <footer class="shell-footer shell-region" data-shell="footer" data-⚓️-to={end} data-⚓️-below data-⚓️-stretch-x data-xray-label={`footer · to=${end} below stretch-x`}>
       <p>
         <span>MIT · <a href="https://nerdy.dev">Adam Argyle</a></span>
         <a href="https://github.com/argyleink/anchored-auto-layout">Source</a>
