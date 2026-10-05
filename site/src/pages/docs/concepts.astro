@@ -90,7 +90,7 @@ const edges = [
 
   <h2 id="containing-block">The containing block</h2>
   <p>
-    Targets are absolutely positioned, so they need a positioned ancestor to be relative to.
+    Targets are absolutely positioned, so they need a positioned ancestor to be relative to.{" "}
     <code>data-⚓️-root</code> makes one. The pins (<code>data-⚓️-pin-top</code>, <code>-pin-x</code>, <code>-pin-all</code>…) attach to
     that box's edges without any anchor at all.
   </p>
@@ -102,7 +102,7 @@ const edges = [
 
   <h2 id="sizing">Size from the anchor</h2>
   <p>
-    <code>data-⚓️-sync-width</code> and <code>-sync-height</code> size the target from the anchor:
+    <code>data-⚓️-sync-width</code> and <code>-sync-height</code> size the target from the anchor:{" "}
     <code>(anchor × multiplier) + offset</code>. The multiplier and offset are custom properties, so the maths stays in
     the markup.
   </p>
@@ -119,7 +119,7 @@ const edges = [
 
   <h2 id="collisions">When it doesn't fit</h2>
   <p>
-    <code>data-⚓️-try="flip-y"</code> lets the browser use the opposite side when the preferred one would overflow.
+    <code>data-⚓️-try="flip-y"</code> lets the browser use the opposite side when the preferred one would overflow.{" "}
     <code>flip-x</code> and <code>flip-all</code> do the same on the other axis or both. <code>data-⚓️-try-order</code> picks whichever
     fallback has the most room.
   </p>
@@ -151,7 +151,7 @@ const edges = [
   <h2 id="scope">Repeating components</h2>
   <p>
     Anchor names are global, so a component repeated five times has five <code>--card</code> anchors, and every target picks
-    the last one. <code>data-⚓️-scope-name="--card"</code> on each copy fences the name to that subtree.
+    the last one. <code>data-⚓️-scope-name="--card"</code> on each copy fences the name to that subtree.{" "}
     <code>data-⚓️-scope="all"</code> fences every name. Each live stage on the <a href="/docs/reference/#scope-name">reference page</a> is scoped this way,
     which is why they can all call their anchor <code>--a</code>.
   </p>

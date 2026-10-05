@@ -353,6 +353,15 @@
     border-block-end-color: var(--ink);
   }
   .table-scroll { overflow-x: auto; }
+  /* Plain fenced code from rendered markdown (SPEC.md). */
+  .docs-body > pre {
+    overflow-x: auto;
+    padding: 1rem 0.9rem;
+    background: #0e0e0d;
+    color: #d6d6d2;
+    border-radius: 3px;
+    font-size: 0.82rem;
+  }
 
   /* Sidenotes (Note.astro) — wide: in the margin, anchored. */
   .sn-ref {
@@ -398,7 +407,6 @@
     line-height: 1.45;
     color: var(--ink-2);
   }
-  .ann-note code, .sidenote code { white-space: nowrap; }
   .ann-note::before {
     content: attr(data-n) ". ";
     font-family: var(--mono);

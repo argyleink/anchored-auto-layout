@@ -90,7 +90,7 @@ const driftCount = drift.inCssNotHtmlData.length + drift.inHtmlDataNotCss.length
 
   <p class="shared">
     Not repeated below: {sharedRules.map((r) => <><strong>{r.selectorCount}</strong> of the attributes also take their element out of flow with <code>{r.decls.join("; ")}</code>, and</>)}
-    every <code>data-⚓️-to</code> target gets <code>container-type: anchored</code>, which makes it a containing block for
+    every <code>data-⚓️-to</code> target gets <code>container-type: anchored</code>, which makes it a containing block for{" "}
     <code>position: fixed</code> descendants.
   </p>
 
