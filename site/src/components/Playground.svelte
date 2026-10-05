@@ -482,7 +482,12 @@
     z-index: 5;
     font: inherit;
     padding: var(--space-3) var(--space-6);
-    border-radius: 999px;
+    border-radius: 0;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     border: 1px solid var(--ink);
     background: var(--ink);
     color: var(--paper);
@@ -497,6 +502,7 @@
   }
 
   legend {
+    font-family: var(--mono);
     font-size: 0.72rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -554,7 +560,9 @@
      of the breakpoint logic - kept there rather than duplicated here. */
   .stage {
     min-height: 20rem;
-    border: 1px dashed var(--line);
+    border: 1.5px solid var(--ink);
+    background-image: radial-gradient(var(--rule) 1px, transparent 1px) !important;
+    background-size: 12px 12px;
     border-radius: var(--radius);
     display: grid;
     place-items: center;
@@ -564,7 +572,12 @@
   .trigger {
     font: inherit;
     padding: var(--space-3) var(--space-6);
-    border-radius: 999px;
+    border-radius: 0;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     border: 1px solid var(--ink);
     background: var(--ink);
     color: var(--paper);
@@ -576,7 +589,8 @@
     border: 1px solid var(--line);
     border-radius: var(--radius);
     background: var(--paper);
-    box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.18);
+    border-color: var(--ink);
+    box-shadow: 6px 6px 0 color-mix(in oklab, var(--ink) 12%, transparent);
     padding: var(--space-4) var(--space-6);
     /* min/max-width, not width: an explicit width would silently win over
        stretch-x/sync-width's computed width (the same over-constrained
@@ -610,8 +624,8 @@
   }
 
   .snippet {
-    background: var(--ink);
-    color: var(--paper);
+    background: #0e0e0d;
+    color: #d6d6d2;
     padding: var(--space-4);
     border-radius: var(--radius);
     overflow-x: auto;
@@ -638,14 +652,16 @@
      generic highlighter dependency, since nothing else on the site needs
      one and a generic tokenizer wouldn't know to treat data-⚓️-* as a unit. */
   .tok-punct {
-    color: var(--ink-faint);
+    color: #6f6f6b;
   }
 
   .tok-attr {
-    color: #7dd3fc;
+    color: #ffffff;
+    font-weight: 700;
   }
 
   .tok-string {
-    color: #fbbf7a;
+    color: #c9c9c4;
+    font-style: italic;
   }
 </style>

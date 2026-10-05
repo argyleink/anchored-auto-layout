@@ -1,35 +1,24 @@
 ---
-import Layout from "../layouts/Layout.astro";
+import Base from "../layouts/Base.astro";
 import Playground from "../components/Playground.svelte";
 ---
 
-<Layout
-  title="Playground"
-  description="Configure Anchored Auto Layout attributes live and watch the CSS Anchor Positioning engine handle it."
-  bodyHeightDesktop="1700px"
-  bodyHeightMobile="2900px"
->
-  <section class="wrap">
-    <p class="eyebrow">Playground</p>
-    <h1>Configure it live</h1>
-    <p class="lede">
-      Every control below maps to a real <code>data-⚓️-*</code> attribute on the
-      panel. Nothing here is JavaScript positioning &mdash; the browser's native
-      anchor engine does the math, the flipping, and the morph.
-    </p>
-
+<Base title="Playground" description="Flip Anchored Auto Layout attributes on a live panel and read the markup.">
+  <div class="page pg">
+    <header class="pg-head">
+      <p class="label">Use it · Playground</p>
+      <h1>Playground</h1>
+      <p class="lede">
+        Every control sets a real <code>data-⚓️-*</code> attribute on the panel. The browser's anchor engine does the
+        placing, flipping and morphing; the Svelte here only writes attributes. Copy the markup when it looks right.
+      </p>
+    </header>
     <Playground client:load />
-  </section>
-</Layout>
+  </div>
+</Base>
 
 <style>
-  h1 {
-    font-size: clamp(2rem, 4vw, 2.75rem);
-    margin-block: var(--space-2) var(--space-4);
-  }
-
-  .lede {
-    max-width: 40rem;
-    margin-bottom: var(--space-12);
-  }
+  .pg-head { padding-block: var(--space-12) var(--space-8); max-inline-size: 44rem; }
+  .pg-head .label { margin-block-end: var(--space-3); }
+  .lede { margin-block-start: var(--space-4); font-size: var(--step-1); line-height: 1.4; color: var(--ink-2); }
 </style>
