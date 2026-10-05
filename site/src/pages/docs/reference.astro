@@ -42,6 +42,8 @@ const rulesText = (rules: { selector: string; decls: string[]; context?: string 
       return r.context ? `${r.context} {\n${block.replace(/^/gm, "  ")}\n}` : block;
     })
     .join("\n");
+// html-data descriptions use markdown backticks; render them as code.
+const md = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/`([^`]+)`/g, "<code>$1</code>");
 const driftCount = drift.inCssNotHtmlData.length + drift.inHtmlDataNotCss.length + drift.duplicatedInHtmlData.length;
 ---
 
@@ -56,7 +58,7 @@ const driftCount = drift.inCssNotHtmlData.length + drift.inHtmlDataNotCss.length
     <p class="label">Source</p>
     <p>
       <a href="/anchored-auto-layout.css"><code>anchored-auto-layout.css</code></a> ({(libraryBytes / 1024).toFixed(1)}&nbsp;KB) for
-      attributes, forms and declarations; <code>anchored-auto-layout.html-data.json</code> for descriptions.
+      attributes, forms and declarations; <code>anchored-auto-layout.html-data.json</code> for descriptions.{" "}
       {driftCount === 0 ? (
         <span>The two agree.</span>
       ) : (
@@ -81,7 +83,7 @@ const driftCount = drift.inCssNotHtmlData.length + drift.inHtmlDataNotCss.length
             <td class="vals">
               {a.forms.map((f) => (f.kind === "value" ? `"${f.value}"` : f.kind === "named" ? `"--name"` : "—")).filter((v, i, all) => all.indexOf(v) === i).join(" ")}
             </td>
-            <td>{a.description.split(/(?<=\.)\s/)[0]}</td>
+            <td set:html={md(a.description.split(/(?<=[a-z]{2}\.)\s/)[0])} />
           </tr>
         )))}
       </tbody>
@@ -89,7 +91,7 @@ const driftCount = drift.inCssNotHtmlData.length + drift.inHtmlDataNotCss.length
   </div>
 
   <p class="shared">
-    Not repeated below: {sharedRules.map((r) => <><strong>{r.selectorCount}</strong> of the attributes also take their element out of flow with <code>{r.decls.join("; ")}</code>, and</>)}
+    Not repeated below: {sharedRules.map((r) => <><strong>{r.selectorCount}</strong> of the attributes also take their element out of flow with <code>{r.decls.join("; ")}</code>, and </>)}
     every <code>data-⚓️-to</code> target gets <code>container-type: anchored</code>, which makes it a containing block for{" "}
     <code>position: fixed</code> descendants.
   </p>
@@ -108,7 +110,7 @@ const driftCount = drift.inCssNotHtmlData.length + drift.inHtmlDataNotCss.length
           <article class:list={["attr", { "has-stage": !!demo }]} id={a.name} data-attr={a.name}>
             <header class="attr-head">
               <h3><code>{a.full}</code></h3>
-              <p>{a.description}</p>
+              <p set:html={md(a.description)} />
             </header>
             <div class="attr-body">
               <div class="table-scroll">
@@ -120,7 +122,7 @@ const driftCount = drift.inCssNotHtmlData.length + drift.inHtmlDataNotCss.length
                         <td class="form">
                           <code>{f.example}</code>
                           <span class="kind">{formLabel[f.kind]}</span>
-                          {f.value && a.valueNotes[f.value] && <span class="vnote">{a.valueNotes[f.value]}</span>}
+                          {f.value && a.valueNotes[f.value] && <span class="vnote" set:html={md(a.valueNotes[f.value])} />}
                         </td>
                         <td><pre class="styles">{rulesText(f.rules.filter((r) => !r.combined))}</pre></td>
                       </tr>
@@ -211,6 +213,13 @@ const driftCount = drift.inCssNotHtmlData.length + drift.inHtmlDataNotCss.length
   .drift { color: var(--ink); }
 
   .quick td { font-size: 0.85rem; }
+  @media (max-width: 40rem) {
+    .quick thead { display: none; }
+    .quick tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding-block: 0.5rem; border-block-end: 1px solid var(--rule); }
+    .quick td { border: 0; padding: 0.1rem 0; }
+    .quick td:last-child { grid-column: 1 / -1; color: var(--ink-2); }
+    .quick .vals { text-align: end; }
+  }
   .quick td:first-child { white-space: nowrap; }
   .quick td:first-child a { text-decoration: none; }
   .quick td:first-child a:hover code { background: var(--ink); color: var(--paper); }
