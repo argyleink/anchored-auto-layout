@@ -31,16 +31,28 @@ Recipe thumbnails are committed. Regenerate them after changing a demo, with the
 node site/scripts/recipe-thumbs.mjs http://localhost:4321
 ```
 
-## Where the site uses the library
+## The site is laid out by the library
 
-The page skeleton is CSS grid. Anything that hangs off something else uses `data-⚓️-*`:
+`<main>` (`data-⚓️-name="--page"`) is the only region in normal flow. Everything else is placed by `data-⚓️-*` attributes:
 
-- header nav underline (`stretch-x` + `align-bottom` + `glide`; CSS moves the anchor name on hover)
-- docs sidebar page marker and scroll-spy TOC marker (`before` + `stretch-y`)
-- sidenotes (`align-top` on the mark + `after="--prose"`) and code annotations (notes, plus elbow leaders that use four anchors)
-- glossary tooltips and the copy toast (`popover` + `above` + `align-x="center"`, `try="flip-y"`)
-- phone menu and constraint-reveal legend (`popover` + `below` + `align-trailing`, `morph-from`)
-- recipe gallery preview (`align-top` + `after` + `try="flip-y"` + `glide`, no script)
-- recipe source-tab marker, landing-page capability marker, hero demo, and every live stage on the reference page (`scope="all"`)
+| Region | Attributes | Plain CSS it still needs |
+|---|---|---|
+| `<body>` | `data-⚓️-root` | |
+| header | `data-⚓️-pin-top` `data-⚓️-pin-x` | `position: fixed` (the library only does absolute) |
+| docs sidebar | `data-⚓️-before="--page"` `data-⚓️-stretch-y="--page"` | width; the list inside is `position: sticky` |
+| footer | `data-⚓️-to="<last region>"` `data-⚓️-below` `data-⚓️-stretch-x` | |
+| landing regions | each `data-⚓️-below="<previous>"` `data-⚓️-stretch-x="--hero"` | gaps |
+| main | — | its own margins (it is the anchor) |
 
-The **Show constraints** button in the header outlines all of these on any page.
+Which regions exist at which width is `display` in media queries; without typed `attr()` an `@supports not` block in `global.css` puts every region back into source-order flow. Smaller anchored pieces: header underline, sidebar and TOC markers, margin notes, tooltips, copy toast, phone menu, source-tab marker, the hero demo and every live stage. **Constraints** in the header outlines all of it.
+
+## Checking it
+
+```sh
+npm run build && npx astro preview --port 4322   # from site/
+node site/scripts/audit.mjs http://localhost:4322                  # from the repo root
+node site/scripts/audit.mjs http://localhost:4322 --engine firefox # or webkit
+node site/scripts/audit.mjs http://localhost:4322 --no-attr        # simulated old engine
+```
+
+The audit exercises every interactive claim on every page at 1440 and 390 wide (and reduced motion) and fails on console errors or sideways scroll.

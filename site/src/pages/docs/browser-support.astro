@@ -64,7 +64,7 @@ const toc = [
   <p>
     In our tests, Firefox&nbsp;155 and WebKit&nbsp;26.6 pass both required probes and lay this site out with the library.
     Neither had anchored container queries or <code>interpolate-size</code>, so fallback-aware styles and morphs to{" "}
-    <code>auto</code> sizes don't apply there.
+    <code>auto</code> sizes don't apply there, and WebKit took a <code>flip-y</code> fallback the popover didn't need.
   </p>
 
   <h2 id="fallbacks">Fallbacks</h2>

@@ -62,6 +62,8 @@ const path = normalize(Astro.url.pathname);
     text-decoration: none;
   }
   .sitemap a:hover { color: var(--ink); }
+  /* inside a scroller: keep the ring from being clipped */
+  .sitemap a:focus-visible { outline-offset: -2px; }
   .sitemap a[aria-current] { color: var(--ink); font-weight: 650; }
 
   .toc { margin-block: 0.15rem 0.5rem; padding-inline-start: 0.75rem; }
