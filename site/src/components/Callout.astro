@@ -1,9 +1,8 @@
 ---
-// A plain callout: a rule, a label, the text. No icon, no tint.
-interface Props { label?: string; tone?: "note" | "limit" }
-const { label = "Note", tone = "note" } = Astro.props;
+// A plain callout: a rule and the text.
+interface Props { tone?: "note" | "limit" }
+const { tone = "note" } = Astro.props;
 ---
 <aside class:list={["callout", tone]}>
-  <p class="label">{label}</p>
-  <div class="flow"><slot /></div>
+  <slot />
 </aside>

@@ -1,8 +1,10 @@
-/* The docsite's own styles. Positions that are *relationships* (markers,
-   popovers, sidenotes, annotations, tooltips) come from data-⚓️-* attributes
-   and /anchored-auto-layout.css; this file only sets looks and the page
-   skeleton, which is plain grid/flow on purpose. */
-@layer reset, tokens, base, layout, components, utilities;
+/* The docsite's own styles: looks, and the micro layout inside components.
+   The macro layout (header, sidebar, main, footer, the landing page's
+   regions) is placed by data-⚓️-* attributes and /anchored-auto-layout.css;
+   the few lines it needs from this file are in the unlayered "Shell"
+   section at the bottom, because the library itself is unlayered and a
+   layered rule could never override it. */
+@layer reset, tokens, base, components, utilities;
 
 @font-face {
   font-family: "Archivo";
@@ -41,26 +43,24 @@
   :root {
     color-scheme: light dark;
 
-    --paper: light-dark(#f4f3ef, #121211);
-    --paper-raised: light-dark(#fbfaf7, #191918);
-    --wash: light-dark(#e9e7e0, #1f1f1d);
+    --paper: light-dark(#f6f5f1, #121211);
+    --paper-raised: light-dark(#fcfbf8, #191918);
+    --wash: light-dark(#ebe9e3, #1f1f1d);
     --ink: light-dark(#151514, #ecebe6);
-    --ink-2: light-dark(#4f4e4a, #b1b0aa);
-    --ink-3: light-dark(#7d7c76, #7c7b75);
-    --rule: light-dark(#d6d4cc, #2d2d2a);
-    /* The one colour on the site. Red means "this is an anchor relationship":
-       dimension lines, the constraint reveal, leader lines, live markers. */
+    --ink-2: light-dark(#55544f, #a9a8a2);
+    --ink-3: light-dark(#85847e, #75746f);
+    --rule: light-dark(#dddbd3, #2a2a28);
+    /* The one colour. Red means "anchor relationship". */
     --red: light-dark(#cf3418, #ff6b4e);
 
     --sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
     --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
 
-    --step--1: clamp(0.82rem, 0.8rem + 0.1vw, 0.88rem);
-    --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
-    --step-1: clamp(1.2rem, 1.1rem + 0.5vw, 1.4rem);
-    --step-2: clamp(1.5rem, 1.3rem + 1vw, 2rem);
-    --step-3: clamp(2rem, 1.6rem + 2vw, 3rem);
-    --step-4: clamp(2.6rem, 1.8rem + 4.2vw, 5.4rem);
+    /* Four sizes: small, body, heading, display. */
+    --small: 0.84rem;
+    --body: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+    --heading: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
+    --display: clamp(2.6rem, 1.6rem + 4.5vw, 5.25rem);
 
     --space-1: 0.25rem;
     --space-2: 0.5rem;
@@ -71,14 +71,18 @@
     --space-12: 3rem;
     --space-16: 4rem;
     --space-24: 6rem;
+    --space-32: 8rem;
 
+    /* Shell geometry (used by the Shell section below). */
+    --bar: 3.5rem;
+    --side: 12rem;
+    --col-gap: clamp(3rem, 5vw, 6rem);
     --measure: 40rem;
-    --page: 84rem;
-    --gutter: clamp(1rem, 4vw, 2.5rem);
-    --header-h: 3.5rem;
+    --wide: 60rem;
+    --gutter: clamp(1.25rem, 5vw, 3rem);
     --ease: cubic-bezier(0.25, 1, 0.5, 1);
 
-    /* Aliases the existing Svelte playground reads. */
+    /* Aliases the Svelte playground reads. */
     --accent: var(--ink);
     --accent-soft: var(--wash);
     --line: var(--rule);
@@ -87,7 +91,7 @@
     --paper-dim: var(--paper-raised);
     --font-mono: var(--mono);
     --font-sans: var(--sans);
-    --radius: 4px;
+    --radius: 3px;
   }
 }
 
@@ -95,7 +99,7 @@
   html {
     background: var(--paper);
     color: var(--ink);
-    scroll-padding-block-start: calc(var(--header-h) + var(--space-6));
+    scroll-padding-block-start: calc(var(--bar) + var(--space-8));
     hanging-punctuation: first last;
   }
 
@@ -106,27 +110,21 @@
 
   body {
     font-family: var(--sans);
-    font-size: var(--step-0);
+    font-size: var(--body);
     line-height: 1.6;
-    font-variation-settings: normal;
-    font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
-    min-block-size: 100dvh;
   }
 
-  h1, h2, h3, h4 {
+  h1, h2, h3 {
     font-weight: 800;
-    font-stretch: 70%;
-    line-height: 1;
-    letter-spacing: -0.005em;
+    font-stretch: 72%;
+    line-height: 1.05;
     text-wrap: balance;
+    font-variant-emoji: text;
   }
-
-  h1 { font-size: var(--step-4); }
-  /* The ⚓️ in attribute names, as a glyph, not a colour emoji. */
-  h1, h2, h3, h4, .label { font-variant-emoji: text; }
-  h2 { font-size: var(--step-3); }
-  h3 { font-size: var(--step-1); font-stretch: 85%; font-weight: 700; line-height: 1.15; }
+  h1 { font-size: var(--display); line-height: 0.95; }
+  h2 { font-size: var(--heading); }
+  h3 { font-size: var(--body); font-stretch: 90%; font-weight: 700; line-height: 1.3; }
 
   p, li { text-wrap: pretty; }
 
@@ -138,46 +136,28 @@
   a:hover { text-decoration-thickness: 2px; }
 
   :focus-visible {
-    outline: 2px solid var(--ink);
+    outline: 2px solid var(--red);
     outline-offset: 2px;
   }
 
   code, kbd, pre, samp { font-family: var(--mono); font-size: 0.86em; }
-
   :not(pre) > code {
     background: var(--wash);
-    padding: 0.1em 0.35em;
+    padding: 0.1em 0.3em;
     border-radius: 2px;
     overflow-wrap: anywhere;
   }
 
   ::selection { background: var(--ink); color: var(--paper); }
-
   hr { border: 0; border-block-start: 1px solid var(--rule); }
-
-  /* The library's emoji namespace renders as text-presentation inside code so
-     it doesn't punch a colour hole in a monochrome page. */
-  .emoji-text { font-variant-emoji: text; }
-}
-
-@layer layout {
-  .page {
-    max-inline-size: var(--page);
-    margin-inline: auto;
-    padding-inline: var(--gutter);
-  }
-
-  .flow > * + * { margin-block-start: var(--flow, 1em); }
 }
 
 @layer components {
-  /* Mono, uppercase, tracked: the voice of every piece of UI chrome. */
+  /* Mono, quiet: used sparingly for UI chrome. */
   .label {
     font-family: var(--mono);
     font-size: 0.72rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: 0.04em;
     color: var(--ink-3);
   }
 
@@ -185,55 +165,70 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    padding: 0.7em 1.1em;
-    font-family: var(--mono);
-    font-size: 0.78rem;
+    padding: 0.6em 1em;
+    font-size: var(--small);
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     text-decoration: none;
-    border: 1.5px solid var(--ink);
+    border: 1px solid var(--ink);
+    border-radius: var(--radius);
     background: transparent;
     color: var(--ink);
     cursor: pointer;
   }
-  .btn:hover { background: var(--wash); text-decoration: none; }
+  .btn:hover { background: var(--wash); }
   .btn-ink { background: var(--ink); color: var(--paper); }
   .btn-ink:hover { background: var(--ink-2); border-color: var(--ink-2); }
 
-  /* Code blocks: CodeBlock.astro */
+  /* Segmented control (hero, concepts diagram, reference stages). */
+  .seg { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
+  .seg button {
+    padding: 0.25rem 0.6rem;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    background: transparent;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+  .seg button:hover { border-color: var(--ink); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  /* Code blocks: CodeBlock.astro. The copy button sits on the block. */
   .code {
     position: relative;
-    background: #0e0e0d;
+    background: #0f0f0e;
     color: #d6d6d2;
-    border-radius: 3px;
-    font-size: 0.86rem;
+    border-radius: var(--radius);
+    font-size: 0.85rem;
     min-inline-size: 0;
   }
   .code figcaption {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.4rem 0.5rem 0.4rem 0.9rem;
-    border-block-end: 1px solid #262624;
+    padding: 0.7rem 1.1rem 0;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: #8d8c86;
   }
-  .code figcaption .label { color: #8d8c86; }
   .code .copy {
+    position: absolute;
+    inset-block-start: 0.5rem;
+    inset-inline-end: 0.5rem;
+    padding: 0.2rem 0.5rem;
     font-family: var(--mono);
     font-size: 0.68rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #b8b7b1;
-    background: transparent;
-    border: 1px solid #3a3a37;
-    padding: 0.25rem 0.55rem;
+    color: #a3a29c;
+    background: #0f0f0e;
+    border: 1px solid #33332f;
+    border-radius: var(--radius);
     cursor: pointer;
+    opacity: 0;
   }
+  .code:is(:hover, :focus-within) .copy { opacity: 1; }
+  @media (hover: none) { .code .copy { opacity: 1; } }
   .code .copy:hover { color: #fff; border-color: #8d8c86; }
   .code .copy:focus-visible { outline-color: #fff; }
   .code pre {
     margin: 0;
-    padding: 1rem 0.9rem 1.1rem;
+    padding: 1rem 1.1rem;
     overflow-x: auto;
     background: transparent !important;
     line-height: 1.65;
@@ -242,21 +237,19 @@
   .code pre code { font-size: inherit; }
   .code .line.hl {
     background: #262624;
-    box-shadow: -0.9rem 0 0 #262624, 0.9rem 0 0 #262624, inset 2px 0 0 var(--red);
+    box-shadow: -1.1rem 0 0 #262624, 1.1rem 0 0 #262624, inset 2px 0 0 var(--red);
   }
 
-  /* The one shared "Copied" popover (Base.astro), re-anchored to whichever
-     copy button was pressed. */
+  /* The one shared "Copied" popover, re-anchored to the pressed button. */
   .toast {
     margin-block-end: 6px;
-    padding: 0.3rem 0.55rem;
+    padding: 0.25rem 0.5rem;
     font-family: var(--mono);
     font-size: 0.7rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     background: var(--ink);
     color: var(--paper);
     border: 0;
+    border-radius: var(--radius);
   }
 
   /* Glossary tooltips: Term.astro */
@@ -275,33 +268,131 @@
     inline-size: max-content;
     max-inline-size: min(18rem, 90vw);
     margin-block: 8px;
-    padding: 0.6rem 0.75rem;
-    font-size: 0.85rem;
+    padding: 0.55rem 0.7rem;
+    font-size: var(--small);
     line-height: 1.45;
     background: var(--ink);
     color: var(--paper);
     border: 0;
+    border-radius: var(--radius);
   }
-  .tip strong { font-family: var(--mono); font-size: 0.78rem; font-weight: 600; display: block; margin-block-end: 0.15rem; }
+
+  /* Long-form content. */
+  .prose > * + * { margin-block-start: 1.1em; }
+  .prose > :is(h2, h3) + * { margin-block-start: 0.6em; }
+  .prose h2 { margin-block-start: 3.5em; }
+  .prose h3 { margin-block-start: 2.2em; }
+  .prose > :first-child { margin-block-start: 0; }
+  .prose :is(h2, h3) a { text-decoration: none; }
+  .prose p, .prose li { color: var(--ink-2); }
+  .prose strong { color: var(--ink); }
+  .prose :is(ul, ol):not([role="list"]) { padding-inline-start: 1.2em; }
+  .prose li + li { margin-block-start: 0.35em; }
+  .prose li::marker { color: var(--ink-3); }
+  .prose > pre {
+    overflow-x: auto;
+    padding: 1rem 1.1rem;
+    background: #0f0f0e;
+    color: #d6d6d2;
+    border-radius: var(--radius);
+    font-size: 0.82rem;
+  }
+
+  table.ref, .prose table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: var(--small);
+  }
+  :is(table.ref, .prose table) :is(th, td) {
+    text-align: start;
+    vertical-align: top;
+    padding: 0.6rem 1rem 0.6rem 0;
+    border-block-end: 1px solid var(--rule);
+  }
+  :is(table.ref, .prose table) th {
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+  .table-scroll { overflow-x: auto; }
+
+  /* Sidenotes (Note.astro): in the margin when there is one, anchored. */
+  .sn-ref {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--red);
+    padding-inline: 0.1em;
+  }
+  .sidenote {
+    inline-size: 13rem;
+    margin-inline-start: var(--col-gap);
+    font-size: var(--small);
+    line-height: 1.45;
+    color: var(--ink-3);
+  }
+  .sn-n { font-family: var(--mono); font-weight: 700; color: var(--red); margin-inline-end: 0.2em; }
+
+  /* Annotated code (AnnotatedCode.astro) */
+  .ann-line::after {
+    content: attr(data-n);
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.2rem;
+    block-size: 1.2rem;
+    margin-inline-start: 0.75rem;
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: #0f0f0e;
+    background: var(--red);
+    border-radius: 50%;
+    vertical-align: 0.1em;
+  }
+  .ann-note {
+    inline-size: 13rem;
+    margin-inline-start: var(--col-gap);
+    font-size: var(--small);
+    line-height: 1.45;
+    color: var(--ink-3);
+  }
+  .ann-note::before {
+    content: attr(data-n) ". ";
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--red);
+  }
+
+  .callout {
+    padding-inline-start: var(--space-4);
+    border-inline-start: 2px solid var(--ink);
+  }
+  .callout.limit { border-inline-start-color: var(--red); }
+  .callout p { color: var(--ink-2); }
 }
 
-/* Constraint reveal. The header button toggles html[data-xray]. Every anchor
-   (data-⚓️-name) is outlined in red, every target (data-⚓️-to and the
-   named-form attributes) in dotted ink, and each anchor's name is printed
-   beside it. Hidden popovers, the reveal button itself and things marked
-   data-xray-skip stay out of it. */
+/* Constraint reveal: the header button toggles html[data-xray]. Anchors are
+   dashed red and print their name; anchored elements get a dotted outline
+   and a hatch. The shell regions are included, so this shows the page's
+   macro layout too. */
 @layer utilities {
   html[data-xray] [data-⚓️-name]:not([data-xray-skip]) {
     outline: 1.5px dashed var(--red);
-    outline-offset: 2px;
+    outline-offset: -1.5px;
   }
-  html[data-xray] :is([data-⚓️-to], [data-⚓️-after], [data-⚓️-before], [data-⚓️-below], [data-⚓️-above]):not([data-xray-skip]) {
+  html[data-xray] [data-⚓️-name]:not([data-xray-skip], .ann-line, .sn-ref, a, li)::before {
+    content: attr(data-⚓️-name);
+    position: absolute;
+    z-index: 60;
+    margin: 2px;
+    padding: 0 0.3rem;
+    font: 600 0.66rem/1.5 var(--mono);
+    background: var(--red);
+    color: #fff;
+    pointer-events: none;
+  }
+  html[data-xray] :is([data-⚓️-to], [data-⚓️-after], [data-⚓️-before], [data-⚓️-below], [data-⚓️-above], [data-⚓️-pin-top]):not([data-xray-skip]) {
     outline: 1.5px dotted var(--ink);
-    outline-offset: 2px;
-    background-image: repeating-linear-gradient(-45deg, transparent 0 6px, color-mix(in oklab, var(--red) 9%, transparent) 6px 7px);
-  }
-  html[data-xray] [data-⚓️-root]:not([data-xray-skip]) {
-    outline: 1px solid color-mix(in oklab, var(--ink) 25%, transparent);
+    outline-offset: -1.5px;
+    background-image: repeating-linear-gradient(-45deg, transparent 0 6px, color-mix(in oklab, var(--red) 10%, transparent) 6px 7px);
   }
 
   .visually-hidden {
@@ -314,165 +405,106 @@
   }
 }
 
-/* ---- Long-form content (docs pages render through Docs.astro) ---------- */
-@layer components {
-  .docs-body > * + * { margin-block-start: 1.1em; }
-  .docs-body > :is(h2, h3) + * { margin-block-start: 0.8em; }
-  .docs-body h2 {
-    margin-block-start: 2.4em;
-    padding-block-start: 0.6em;
-    border-block-start: 1.5px solid var(--ink);
-    font-size: var(--step-3);
-  }
-  .docs-body > h2:first-child { margin-block-start: 0; }
-  .docs-body h3 { margin-block-start: 2em; }
-  .docs-body h2 a.h-anchor, .docs-body h3 a.h-anchor { text-decoration: none; }
-  .docs-body p, .docs-body li { color: var(--ink-2); }
-  .docs-body strong { color: var(--ink); }
-  .docs-body :is(ul, ol):not([role="list"]) { padding-inline-start: 1.2em; }
-  .docs-body li + li { margin-block-start: 0.35em; }
-  .docs-body li::marker { color: var(--ink-3); }
+/* ===========================================================================
+   Shell. Unlayered on purpose: it has to beat the (unlayered) library.
 
-  .docs-body table, table.ref {
-    inline-size: 100%;
-    border-collapse: collapse;
-    font-size: 0.88rem;
-  }
-  .docs-body :is(th, td), table.ref :is(th, td) {
-    text-align: start;
-    vertical-align: top;
-    padding: 0.55rem 0.75rem 0.55rem 0;
-    border-block-end: 1px solid var(--rule);
-  }
-  .docs-body th, table.ref th {
-    font-family: var(--mono);
-    font-size: 0.7rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ink-3);
-    border-block-end-color: var(--ink);
-  }
-  .table-scroll { overflow-x: auto; }
-  /* Plain fenced code from rendered markdown (SPEC.md). */
-  .docs-body > pre {
-    overflow-x: auto;
-    padding: 1rem 0.9rem;
-    background: #0e0e0d;
-    color: #d6d6d2;
-    border-radius: 3px;
-    font-size: 0.82rem;
-  }
+   Every region below is placed by its data-⚓️-* attributes (see Base.astro,
+   Docs.astro, index.astro). This section only sets sizes, gaps, and the
+   three things the attributes can't say:
+   1. position: fixed on the header (the library only does absolute).
+   2. The main column's own margins: it is the one region in normal flow,
+      the anchor everything else hangs off.
+   3. Which regions exist at which width (display: none, not placement).
+   ======================================================================== */
 
-  /* Sidenotes (Note.astro) — wide: in the margin, anchored. */
-  .sn-ref {
-    font-family: var(--mono);
-    font-size: 0.68rem;
-    font-weight: 700;
-    color: var(--red);
-    padding-inline: 0.1em;
-  }
-  .sidenote {
-    inline-size: 15rem;
-    margin-inline-start: 2.5rem;
-    font-size: 0.82rem;
-    line-height: 1.45;
-    color: var(--ink-2);
-  }
-  .sn-n { font-family: var(--mono); font-weight: 700; color: var(--red); margin-inline-end: 0.2em; }
-
-  /* Annotated code (AnnotatedCode.astro) */
-  .annotated { position: static; }
-  .ann-line::after {
-    content: attr(data-n);
-    display: inline-grid;
-    place-items: center;
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
-    margin-inline-start: 0.75rem;
-    font-size: 0.68rem;
-    font-weight: 700;
-    color: #0e0e0d;
-    background: var(--red);
-    border-radius: 50%;
-    vertical-align: 0.1em;
-  }
-  .ann-notes { display: none; }
-  .ann-note {
-    inline-size: 15rem;
-    margin-inline-start: 2.5rem;
-    margin-block-start: 0.15rem;
-    padding-inline-start: 0.6rem;
-    border-inline-start: 2px solid var(--red);
-    font-size: 0.82rem;
-    line-height: 1.45;
-    color: var(--ink-2);
-  }
-  .ann-note::before {
-    content: attr(data-n) ". ";
-    font-family: var(--mono);
-    font-weight: 700;
-    color: var(--red);
-  }
-  /* An elbow: across from the code to the note's column, then down to the
-     note's top if it was pushed below its line. */
-  .ann-leader {
-    margin-block-start: 0.8rem;
-    margin-inline-end: 0.6rem;
-    min-block-size: 0;
-    border-block-start: 1px dashed var(--red);
-    border-inline-end: 1px dashed var(--red);
-    pointer-events: none;
-  }
-
-  .callout {
-    padding: var(--space-4) 0 var(--space-4) var(--space-6);
-    border-inline-start: 3px solid var(--ink);
-  }
-  .callout.limit { border-inline-start-color: var(--red); }
-  .callout .label { margin-block-end: var(--space-2); color: var(--ink); }
-  .callout p { color: var(--ink-2); }
+/* 1. Header: data-⚓️-pin-top + data-⚓️-pin-x, against the viewport. */
+.shell-header {
+  position: fixed;
+  z-index: 50;
+  block-size: var(--bar);
 }
 
-/* Wide: margin column exists (see Docs.astro grid). Sidenotes and notes are
-   anchored into it; everything else about them is above. */
-@media (min-width: 80.01rem) {
-  .ann-notes { display: block; }
+/* 2. Main: the one in-flow region. */
+.shell-main {
+  padding-block: calc(var(--bar) + var(--space-16)) var(--space-16);
+  margin-inline: var(--gutter);
+}
+.shell-main.docs { max-inline-size: var(--measure); }
+.shell-main.docs.wide { max-inline-size: var(--wide); }
+
+/* Sidebar: data-⚓️-before="--page" + data-⚓️-stretch-y="--page". As tall
+   as main, so the sticky list inside it has the whole page to travel. */
+.shell-nav {
+  inline-size: var(--side);
+  margin-inline-end: var(--col-gap);
 }
 
-/* Narrower than the margin column, or the browser can't do typed attr()
-   (so the library can't resolve anchor names): sidenotes and annotation
-   notes fold into the flow. The class+attribute selectors outrank the
-   library's single-attribute position rules. */
-@media (max-width: 80rem) {
-  .docs-body .sidenote[data-⚓️-to] {
+/* Footer: data-⚓️-below + data-⚓️-stretch-x, against the last region. */
+.shell-footer { margin-block-start: var(--space-16); padding-block: var(--space-8) var(--space-12); }
+
+/* 3. Widths. Phones: header + main + footer; the site map is the Menu
+   popover. Tablet up: the sidebar exists and main moves over for it.
+   Wide: main centres in the window, never closer than the sidebar. */
+.shell-nav { display: none; }
+@media (min-width: 56rem) {
+  .shell-nav { display: block; }
+  .shell-main.docs {
+    margin-inline-start: calc(var(--gutter) + var(--side) + var(--col-gap));
+  }
+}
+@media (min-width: 80rem) {
+  .shell-main.docs {
+    margin-inline-start: max(var(--gutter) + var(--side) + var(--col-gap), (100% - var(--measure)) / 2);
+  }
+  .shell-main.docs.wide {
+    margin-inline-start: max(var(--gutter) + var(--side) + var(--col-gap), (100% - var(--wide)) / 2 + var(--side) / 2);
+  }
+}
+
+/* Margin notes need a margin: only beside a narrow column with room. */
+.sidenote, .ann-note { display: none; }
+@media (min-width: 80rem) {
+  .shell-main.docs:not(.wide) :is(.sidenote, .ann-note) { display: block; }
+}
+@media (max-width: 79.99rem) {
+  .prose .sidenote[data-⚓️-to],
+  .shell-main.wide .prose .sidenote[data-⚓️-to] {
     position: static;
     display: block;
     inline-size: auto;
-    margin: 0.6em 0 0.2em;
+    margin: 0.6em 0 0;
     padding-inline-start: 0.75rem;
-    border-inline-start: 2px solid var(--red);
+    border-inline-start: 1px solid var(--red);
   }
-  .annotated .ann-notes {
-    display: grid;
-    gap: 0.5rem;
-    margin-block-start: var(--space-4);
-    padding: 0;
-  }
-  .annotated .ann-note[data-⚓️-after] { position: static; inline-size: auto; margin: 0; }
-  .annotated .ann-leaders { display: none; }
 }
+.shell-main.wide .prose .sidenote[data-⚓️-to] {
+  position: static;
+  display: block;
+  inline-size: auto;
+  margin: 0.6em 0 0;
+  padding-inline-start: 0.75rem;
+  border-inline-start: 1px solid var(--red);
+}
+
+/* No typed attr() (older engines): no anchor name resolves, so every
+   anchored region would collapse onto its static position. Put the shell
+   back into normal flow in source order, show the Menu button instead of the
+   sidebar, and fold margin notes inline. Pins don't need attr(), so the
+   header still pins. */
 @supports not (anchor-name: attr(data-x type(<custom-ident>))) {
-  .docs-body .sidenote[data-⚓️-to] {
+  .shell-region.shell-region:not(.shell-header) { position: static; }
+  .shell-nav.shell-nav { display: none; }
+  .shell-main.docs { margin-inline: var(--gutter); max-inline-size: var(--measure); }
+  .shell-main.docs.wide { max-inline-size: var(--wide); }
+  .shell-footer.shell-region { margin-inline: var(--gutter); }
+  .menu-btn.menu-btn { display: inline-flex; }
+  .sidenote.sidenote[data-⚓️-to],
+  .ann-note.ann-note {
     position: static;
     display: block;
     inline-size: auto;
-    margin: 0.6em 0 0.2em;
-    padding-inline-start: 0.75rem;
-    border-inline-start: 2px solid var(--red);
+    margin: 0.6em 0 0;
   }
-  .annotated .ann-notes { display: grid; gap: 0.5rem; margin-block-start: var(--space-4); padding: 0; }
-  .annotated .ann-note[data-⚓️-after] { position: static; inline-size: auto; margin: 0; }
-  .annotated .ann-leaders, .nav-marker, .side-marker, .toc-marker { display: none; }
+  .nav-marker, .side-marker, .toc-marker { display: none; }
   [popover][data-⚓️-to] { inset: 0; margin: auto; width: fit-content; height: fit-content; }
 }

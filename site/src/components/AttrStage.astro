@@ -43,7 +43,7 @@ const cards = ["Alpha", "Beta", "Gamma"];
   {demo.controls && (
     <div class="st-controls">
       {demo.controls.map((c, ci) => (
-        <div class="st-group" role="group" aria-label={c.label}>
+        <div class="st-group seg" role="group" aria-label={c.label}>
           <span class="label">{c.label}</span>
           {c.options.map((o, oi) => (
             <button type="button" aria-pressed={String(oi === pressed[ci])} data-opt={JSON.stringify(o)}>{o.label}</button>
@@ -55,9 +55,45 @@ const cards = ["Alpha", "Beta", "Gamma"];
   <figcaption><code class="st-readout" data-readout></code></figcaption>
 </figure>
 
+<script>
+  // Controls only swap attributes; the library does the layout.
+  document.querySelectorAll<HTMLElement>("[data-stage]").forEach((fig) => {
+    const target = fig.querySelector<HTMLElement>(".st-target");
+    const readout = fig.querySelector<HTMLElement>("[data-readout]")!;
+    const show = () => {
+      const el = target ?? fig.querySelector<HTMLElement>(".st-card")!;
+      const attrs = [...el.attributes]
+        .filter((at) => at.name.startsWith("data-⚓️-") || at.name === "style")
+        .map((at) => (at.value === "" ? at.name : `${at.name}="${at.value}"`));
+      readout.textContent = `<${target ? "div" : "div class=\"card\""} ${attrs.join(" ")}>`;
+    };
+    fig.querySelectorAll<HTMLElement>(".st-group").forEach((group) => {
+      const buttons = [...group.querySelectorAll<HTMLButtonElement>("button")];
+      const opts = buttons.map((b) => JSON.parse(b.dataset.opt!));
+      const keys = new Set(opts.flatMap((o) => Object.keys(o.attrs ?? {})));
+      buttons.forEach((b, i) =>
+        b.addEventListener("click", () => {
+          const o = opts[i];
+          const els = o.on ? [...fig.querySelectorAll<HTMLElement>(o.on)] : [target!];
+          for (const el of els) {
+            if (o.attrs) {
+              keys.forEach((k) => el.removeAttribute(k));
+              Object.entries(o.attrs as Record<string, string>).forEach(([k, v]) => el.setAttribute(k, v));
+            }
+            if (o.style) el.setAttribute("style", o.style);
+          }
+          buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+          show();
+        }),
+      );
+    });
+    show();
+  });
+</script>
+
 <style>
   /* --- Stages ------------------------------------------------------------ */
-  .stage-fig { border: 1.5px solid var(--ink); background: var(--paper-raised); }
+  .stage-fig { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper-raised); min-inline-size: 0; }
   .stage {
     display: grid;
     place-items: center;
@@ -120,19 +156,8 @@ const cards = ["Alpha", "Beta", "Gamma"];
     border-radius: 50%;
   }
 
-  .st-controls { display: grid; gap: 0.5rem; padding: 0.6rem 0.75rem; border-block-start: 1px solid var(--rule); }
-  .st-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
+  .st-controls { display: grid; gap: 0.5rem; padding: 0.6rem 0.75rem 0; }
   .st-group .label { margin-inline-end: 0.4rem; }
-  .st-group button {
-    padding: 0.2rem 0.5rem;
-    font-family: var(--mono);
-    font-size: 0.7rem;
-    background: transparent;
-    border: 1px solid var(--rule);
-    cursor: pointer;
-  }
-  .st-group button:hover { border-color: var(--ink); }
-  .st-group button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  .stage-fig figcaption { padding: 0.5rem 0.75rem; border-block-start: 1px solid var(--rule); }
+  .stage-fig figcaption { padding: 0.5rem 0.75rem 0.7rem; }
   .st-readout { display: block; background: none !important; padding: 0 !important; font-size: 0.68rem; color: var(--ink-2); overflow-wrap: anywhere; }
 </style>

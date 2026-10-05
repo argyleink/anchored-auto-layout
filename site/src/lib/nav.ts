@@ -1,4 +1,5 @@
 export type NavItem = { href: string; label: string };
+export type TocItem = { id: string; text: string; depth?: 2 | 3 };
 
 export const docsNav: { group: string; items: NavItem[] }[] = [
   {

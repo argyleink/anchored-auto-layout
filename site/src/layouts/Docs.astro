@@ -1,105 +1,63 @@
 ---
 import Base from "./Base.astro";
+import SiteMap from "../components/SiteMap.astro";
 import { docsNav, normalize } from "../lib/nav";
-
-export type TocItem = { id: string; text: string; depth?: 2 | 3 };
+import type { TocItem } from "../lib/nav";
+export type { TocItem };
 
 interface Props {
   title: string;
   description?: string;
-  eyebrow?: string;
   lede?: string;
   toc?: TocItem[];
-  /** wide pages (reference, recipes) give the article the margin column too */
+  /** reference, recipes: a wider main column, no margin notes */
   wide?: boolean;
 }
 
-const { title, description, eyebrow, lede, toc = [], wide = false } = Astro.props;
+const { title, description, lede, toc = [], wide = false } = Astro.props;
 const path = normalize(Astro.url.pathname);
 const flat = docsNav.flatMap((g) => g.items);
 const idx = flat.findIndex((i) => normalize(i.href) === path);
-const prev = idx > 0 ? flat[idx - 1] : undefined;
 const next = idx >= 0 && idx < flat.length - 1 ? flat[idx + 1] : undefined;
 ---
 
-<Base title={title} description={description}>
-  <!-- Skeleton: a grid. nav | article | margin. The things that hang off
-       the article — sidenotes, code annotations, the TOC marker — are
-       anchored; see the data-⚓️-* attributes below and in the components. -->
-  <div class:list={["page docs-grid", { wide }]} data-⚓️-root>
-    <aside class="docs-side" aria-label="Documentation">
-      <nav data-⚓️-root>
-        {docsNav.map((g) => (
-          <div class="side-group">
-            <p class="label">{g.group}</p>
-            <ul role="list">
-              {g.items.map((i) => {
-                const here = normalize(i.href) === path || (i.href !== "/docs/" && path.startsWith(normalize(i.href)));
-                return (
-                  <li>
-                    <a
-                      href={i.href}
-                      aria-current={here ? "page" : undefined}
-                      data-⚓️-name={here ? "--side-current" : undefined}
-                    >{i.label}</a>
-                    {here && toc.length > 0 && (
-                      <ol class="toc" role="list" aria-label="On this page">
-                        {toc.map((t) => (
-                          <li class:list={[t.depth === 3 && "d3"]}>
-                            <a href={`#${t.id}`} data-toc={t.id} set:html={t.text} />
-                          </li>
-                        ))}
-                      </ol>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
-        <!-- Two markers, both anchored: one to this page's link, one to the
-             section you're reading (scroll spy moves the name). -->
-        <span class="side-marker" aria-hidden="true" data-⚓️-to="--side-current" data-⚓️-before data-⚓️-stretch-y></span>
-        <span class="toc-marker" aria-hidden="true" data-⚓️-to="--toc-current" data-⚓️-before data-⚓️-stretch-y data-⚓️-transition="glide"></span>
-      </nav>
-    </aside>
+<Base title={title} description={description} main={wide ? "docs wide" : "docs"} toc={toc}>
+  <!-- The sidebar: before main, as tall as main. The list inside is sticky,
+       so it has the whole page to travel. -->
+  <nav
+    slot="nav"
+    class="shell-nav shell-region"
+    data-shell="nav"
+    aria-label="Documentation"
+    data-⚓️-before="--page"
+    data-⚓️-stretch-y="--page"
+  >
+    <div class="side-inner">
+      <SiteMap toc={toc} markers />
+    </div>
+  </nav>
 
-    <article class="docs-main" data-⚓️-name="--prose" data-xray-skip>
-      <header class="docs-head">
-        {eyebrow && <p class="label">{eyebrow}</p>}
-        <h1>{title}</h1>
-        {lede && <p class="lede" set:html={lede} />}
-      </header>
+  <article class="docs-article" data-⚓️-name="--prose" data-xray-skip>
+    <header class="docs-head">
+      <h1>{title}</h1>
+      {lede && <p class="lede" set:html={lede} />}
+    </header>
 
-      {toc.length > 0 && (
-        <details class="toc-mobile">
-          <summary class="label">On this page</summary>
-          <ol role="list">
-            {toc.map((t) => <li class:list={[t.depth === 3 && "d3"]}><a href={`#${t.id}`} set:html={t.text} /></li>)}
-          </ol>
-        </details>
-      )}
+    <div class="prose">
+      <slot />
+    </div>
 
-      <div class="docs-body">
-        <slot />
-      </div>
-
-      {(prev || next) && (
-        <nav class="pager" aria-label="Previous and next">
-          {prev ? <a href={prev.href} rel="prev"><span class="label">Previous</span>{prev.label}</a> : <span />}
-          {next && <a href={next.href} rel="next" class="next"><span class="label">Next</span>{next.label}</a>}
-        </nav>
-      )}
-    </article>
-  </div>
+    {next && (
+      <p class="next"><a href={next.href} rel="next">{next.label} →</a></p>
+    )}
+  </article>
 </Base>
 
 <script>
-  // Scroll spy. It doesn't position anything: it only moves the
-  // --toc-current name to the link for the section in view, and the
-  // marker (data-⚓️-to="--toc-current") glides there on its own.
+  // Scroll spy. It only moves the --toc-current name; the marker
+  // (data-⚓️-to="--toc-current") glides there by itself.
   const links = new Map<string, HTMLAnchorElement>();
-  document.querySelectorAll<HTMLAnchorElement>(".toc a[data-toc]").forEach((a) => links.set(a.dataset.toc!, a));
+  document.querySelectorAll<HTMLAnchorElement>("a[data-toc]").forEach((a) => links.set(a.dataset.toc!, a));
   if (links.size) {
     const headings = [...links.keys()].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
     let current = "";
@@ -122,118 +80,34 @@ const next = idx >= 0 && idx < flat.length - 1 ? flat[idx + 1] : undefined;
 </script>
 
 <style>
-  .docs-grid {
-    display: grid;
-    grid-template-columns: 14rem minmax(0, var(--measure)) minmax(15rem, 1fr);
-    column-gap: clamp(2rem, 4vw, 4rem);
-    align-items: start;
-  }
-  .docs-grid.wide { grid-template-columns: 14rem minmax(0, 1fr); }
-
-  .docs-side {
+  /* The list sticks under the header while the sidebar (as tall as main)
+     scrolls past. Sticky here is component behaviour, not page layout. */
+  .side-inner {
     position: sticky;
-    inset-block-start: var(--header-h);
-    max-block-size: calc(100dvh - var(--header-h));
+    inset-block-start: var(--bar);
+    max-block-size: calc(100dvh - var(--bar));
     overflow-y: auto;
-    padding-block: var(--space-8) var(--space-12);
-    border-inline-end: 1px solid var(--rule);
+    overscroll-behavior: contain;
+    padding-block: var(--space-16) var(--space-8);
+    padding-inline-start: 0.8rem;
     scrollbar-width: thin;
   }
-  .docs-side nav { padding-inline: var(--space-3) var(--space-4); }
 
-  .side-group + .side-group { margin-block-start: var(--space-6); }
-  .side-group .label { margin-block-end: var(--space-2); }
-  .side-group a {
-    display: block;
-    padding-block: 0.28rem;
-    font-size: 0.93rem;
-    color: var(--ink-2);
-    text-decoration: none;
-  }
-  .side-group a:hover { color: var(--ink); }
-  .side-group a[aria-current] { color: var(--ink); font-weight: 700; }
-
-  .toc {
-    margin-block: 0.2rem 0.6rem;
-    padding-inline-start: 0.8rem;
-    border-inline-start: 1px solid var(--rule);
-  }
-  .toc a { font-size: 0.84rem; padding-block: 0.2rem; line-height: 1.3; }
-  .toc .d3 a { padding-inline-start: 0.75rem; font-size: 0.8rem; }
-  .toc a[data-⚓️-name] { color: var(--ink); }
-
-  .side-marker,
-  .toc-marker {
-    inline-size: 3px;
-    margin-inline-end: 0.55rem;
-    background: var(--ink);
-    pointer-events: none;
-  }
-  .toc-marker {
-    inline-size: 2px;
-    margin-inline-end: 0.75rem;
-    background: var(--red);
-  }
-
-  .docs-main {
-    padding-block: var(--space-12) 0;
-    min-inline-size: 0;
-  }
-  .docs-grid.wide .docs-main { max-inline-size: 64rem; }
-
-  .docs-head { margin-block-end: var(--space-8); }
-  .docs-head .label { margin-block-end: var(--space-3); }
-  .docs-head h1 { font-size: var(--step-4); }
+  .docs-head { margin-block-end: var(--space-16); }
   .lede {
-    margin-block-start: var(--space-4);
-    font-size: var(--step-1);
-    line-height: 1.4;
+    margin-block-start: var(--space-6);
+    font-size: 1.2rem;
+    line-height: 1.45;
     color: var(--ink-2);
-    max-inline-size: 36rem;
+    max-inline-size: 34rem;
   }
 
-  .toc-mobile { display: none; }
-
-  .pager {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-4);
-    margin-block-start: var(--space-16);
-    padding-block-start: var(--space-6);
-    border-block-start: 1.5px solid var(--ink);
+  .next {
+    margin-block-start: var(--space-24);
+    font-weight: 700;
+    font-stretch: 85%;
+    font-size: 1.15rem;
   }
-  .pager a {
-    display: grid;
-    gap: 0.2rem;
-    font-weight: 800;
-    font-stretch: 75%;
-    font-size: var(--step-1);
-    text-decoration: none;
-  }
-  .pager .next { text-align: end; }
-
-  /* Medium: no margin column. Sidenotes and annotations fold inline. */
-  @media (max-width: 80rem) {
-    .docs-grid { grid-template-columns: 13rem minmax(0, 1fr); }
-    .docs-main { max-inline-size: var(--measure); }
-    .docs-grid.wide .docs-main { max-inline-size: none; }
-  }
-
-  /* Small: one column; the site map lives in the header Menu popover. */
-  @media (max-width: 52rem) {
-    .docs-grid,
-    .docs-grid.wide { display: block; }
-    .docs-side { display: none; }
-    .docs-main { padding-block-start: var(--space-8); max-inline-size: none; }
-    .toc-mobile {
-      display: block;
-      margin-block-end: var(--space-8);
-      padding-block: var(--space-3);
-      border-block: 1px solid var(--rule);
-    }
-    .toc-mobile summary { cursor: pointer; }
-    .toc-mobile ol { margin-block-start: var(--space-2); display: grid; gap: 0.2rem; }
-    .toc-mobile .d3 { padding-inline-start: var(--space-4); }
-    .toc-mobile a { font-size: 0.92rem; }
-  }
+  .next a { text-decoration: none; }
+  .next a:hover { text-decoration: underline; }
 </style>

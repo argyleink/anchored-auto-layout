@@ -1,5 +1,5 @@
 ---
-// Highlighted code with a caption bar and a copy button. The "Copied" toast
+// Highlighted code with an optional caption and a copy button. The "Copied" toast
 // is one shared popover (Base.astro) re-anchored above whichever button was
 // pressed. `highlight` marks 1-based lines.
 import { Code } from "astro:components";
@@ -13,7 +13,6 @@ interface Props {
 }
 
 const { code, lang = "html", caption, highlight = [] } = Astro.props;
-const label = caption ?? { html: "HTML", css: "CSS", js: "JS", json: "JSON", bash: "Terminal", txt: "Text" }[lang];
 const shikiLang = lang === "txt" ? "plaintext" : lang === "bash" ? "shellscript" : lang;
 const transformers = [
   {
@@ -25,9 +24,7 @@ const transformers = [
 ---
 
 <figure class="code" data-lang={lang}>
-  <figcaption>
-    <span class="label">{label}</span>
-    <button type="button" class="copy" data-copy data-xray-skip>Copy</button>
-  </figcaption>
+  {caption && <figcaption>{caption}</figcaption>}
+  <button type="button" class="copy" data-copy data-xray-skip>Copy</button>
   <Code code={code.trim()} lang={shikiLang as any} theme={inkTheme as any} transformers={transformers as any} />
 </figure>
