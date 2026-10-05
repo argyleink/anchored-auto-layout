@@ -44,34 +44,16 @@ const rulesText = (rules: { selector: string; decls: string[]; context?: string 
     .join("\n");
 // html-data descriptions use markdown backticks; render them as code.
 const md = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/`([^`]+)`/g, "<code>$1</code>");
+if (drift.inCssNotHtmlData.length + drift.inHtmlDataNotCss.length + drift.duplicatedInHtmlData.length) console.warn("[reference] html-data drift", drift);
 const driftCount = drift.inCssNotHtmlData.length + drift.inHtmlDataNotCss.length + drift.duplicatedInHtmlData.length;
 ---
 
 <Docs
   title="Attributes"
-  eyebrow="Reference"
-  lede={`All ${allAttrs.length} attributes, the exact CSS each one applies, and a live stage for the ones you can see. Generated from the library's own files on every build.`}
+  lede={`All ${allAttrs.length} attributes, the CSS each applies, and a live stage. Generated from <a href="/anchored-auto-layout.css">the stylesheet</a> on every build.`}
   toc={toc}
   wide
 >
-  <section class="provenance" aria-label="Where this page comes from">
-    <p class="label">Source</p>
-    <p>
-      <a href="/anchored-auto-layout.css"><code>anchored-auto-layout.css</code></a> ({(libraryBytes / 1024).toFixed(1)}&nbsp;KB) for
-      attributes, forms and declarations; <code>anchored-auto-layout.html-data.json</code> for descriptions.{" "}
-      {driftCount === 0 ? (
-        <span>The two agree.</span>
-      ) : (
-        <span class="drift">
-          Drift found:
-          {drift.inCssNotHtmlData.length > 0 && <> in the CSS but undocumented: <code>{drift.inCssNotHtmlData.join(", ")}</code>.</>}
-          {drift.inHtmlDataNotCss.length > 0 && <> documented but not in the CSS: <code>{drift.inHtmlDataNotCss.join(", ")}</code>.</>}
-          {drift.duplicatedInHtmlData.length > 0 && <> listed twice in html-data: <code>{drift.duplicatedInHtmlData.join(", ")}</code> (the richer entry is shown).</>}
-        </span>
-      )}
-    </p>
-  </section>
-
   <h2 id="quick-reference">Quick reference</h2>
   <div class="table-scroll">
     <table class="ref quick">
@@ -98,7 +80,7 @@ const driftCount = drift.inCssNotHtmlData.length + drift.inHtmlDataNotCss.length
 
   {sections.map((s) => (
     <section class="ref-section" aria-labelledby={s.id}>
-      <h2 id={s.id}><span class="sec-n">{String(s.number).padStart(2, "0")}</span> {s.title}</h2>
+      <h2 id={s.id}>{s.title.replace(/\s*\(.*\)$/, "")}</h2>
       {intros[s.title] && <p class="intro" set:html={intros[s.title]} />}
 
       {s.attrs.map((a) => {
@@ -163,54 +145,8 @@ const driftCount = drift.inCssNotHtmlData.length + drift.inHtmlDataNotCss.length
   </table>
 </Docs>
 
-<script>
-  // Stage controls only swap attributes; the library does the layout.
-  document.querySelectorAll<HTMLElement>("[data-stage]").forEach((fig) => {
-    const target = fig.querySelector<HTMLElement>(".st-target");
-    const readout = fig.querySelector<HTMLElement>("[data-readout]")!;
-    const show = () => {
-      const el = target ?? fig.querySelector<HTMLElement>(".st-card")!;
-      const attrs = [...el.attributes]
-        .filter((at) => at.name.startsWith("data-⚓️-") || at.name === "style")
-        .map((at) => (at.value === "" ? at.name : `${at.name}="${at.value}"`));
-      readout.textContent = `<${target ? "div" : "div class=\"card\""} ${attrs.join(" ")}>`;
-    };
-    fig.querySelectorAll<HTMLElement>(".st-group").forEach((group) => {
-      const buttons = [...group.querySelectorAll<HTMLButtonElement>("button")];
-      const opts = buttons.map((b) => JSON.parse(b.dataset.opt!));
-      const keys = new Set(opts.flatMap((o) => Object.keys(o.attrs ?? {})));
-      buttons.forEach((b, i) =>
-        b.addEventListener("click", () => {
-          const o = opts[i];
-          const els = o.on ? [...fig.querySelectorAll<HTMLElement>(o.on)] : [target!];
-          for (const el of els) {
-            if (o.attrs) {
-              keys.forEach((k) => el.removeAttribute(k));
-              Object.entries(o.attrs as Record<string, string>).forEach(([k, v]) => el.setAttribute(k, v));
-            }
-            if (o.style) el.setAttribute("style", o.style);
-          }
-          buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-          show();
-        }),
-      );
-    });
-    show();
-  });
-</script>
 
 <style>
-  .provenance {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: var(--space-4);
-    align-items: baseline;
-    padding-block: var(--space-3);
-    border-block: 1px solid var(--rule);
-    font-size: 0.88rem;
-  }
-  .provenance p { color: var(--ink-2); }
-  .drift { color: var(--ink); }
 
   .quick td { font-size: 0.85rem; }
   @media (max-width: 40rem) {
@@ -224,20 +160,16 @@ const driftCount = drift.inCssNotHtmlData.length + drift.inHtmlDataNotCss.length
   .quick td:first-child a { text-decoration: none; }
   .quick td:first-child a:hover code { background: var(--ink); color: var(--paper); }
   .quick .vals { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-2); }
-  .shared { font-size: 0.88rem; }
+  .shared { font-size: var(--small); color: var(--ink-3); }
 
   .sec-n { font-family: var(--mono); font-size: 0.4em; font-weight: 500; vertical-align: 0.9em; color: var(--red); letter-spacing: 0.05em; }
-  .intro { max-inline-size: var(--measure); font-size: var(--step-1); line-height: 1.45; }
+  .intro { max-inline-size: var(--measure); color: var(--ink-2); }
 
-  .attr {
-    margin-block-start: var(--space-12);
-    padding-block-start: var(--space-6);
-    border-block-start: 1px solid var(--rule);
-  }
+  .attr { margin-block-start: var(--space-16); }
   .attr-head h3 code {
     background: none;
     padding: 0;
-    font-size: 1.05rem;
+    font-size: 1rem;
     font-weight: 700;
     color: var(--ink);
   }

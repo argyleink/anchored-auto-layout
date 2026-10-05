@@ -1,108 +1,44 @@
 ---
 import Docs from "../../layouts/Docs.astro";
 import { recipes } from "../../lib/recipes";
-import { allAttrs } from "../../lib/reference";
-
-const known = new Set(allAttrs.map((a) => a.name));
-
-const nn = (n: number) => String(n).padStart(2, "0");
-// One preview, anchored to whichever row is hovered or focused. CSS moves
-// the anchor name and picks the image; there is no script on this page.
-const pick = recipes
-  .map((r) => `.recipe-list:has(li[data-slug="${r.slug}"]:is(:hover, :focus-within)) ~ .peek img[data-slug="${r.slug}"] { display: block; }`)
-  .join("\n");
 ---
 
-<Docs
-  title="Recipes"
-  eyebrow="Use it"
-  lede={`${recipes.length} complete demos, each running the library from this repo. Hover a row to preview it. Each one opens beside its source, and in CodePen.`}
-  wide
->
-  <div class="gallery" data-⚓️-root>
-    <ol class="recipe-list" role="list" data-⚓️-name="--recipe-list">
-      {recipes.map((r, i) => (
-        <li data-slug={r.slug} data-⚓️-name={i === 0 ? "--peek-row" : undefined} data-xray-skip>
-          <a href={`/recipes/${r.slug}/`}>
-            <span class="n">{nn(r.number)}</span>
-            <span class="t">{r.title}</span>
-            <span class="s">{r.summary}</span>
-            <span class="attrs">{r.attrs.filter((a) => known.has(a) && !["name", "to", "root"].includes(a)).slice(0, 6).join(" · ")}</span>
-          </a>
-          {r.hasThumb && <img class="thumb" src={`/recipes-thumbs/${r.slug}.jpg`} alt="" width="1200" height="750" loading="lazy" decoding="async" />}
-        </li>
-      ))}
-    </ol>
-
-    <figure
-      class="peek"
-      aria-hidden="true"
-      data-⚓️-to="--peek-row"
-      data-⚓️-align-top
-      data-⚓️-after="--recipe-list"
-      data-⚓️-try="flip-y"
-      data-⚓️-transition="glide"
-    >
-      {recipes.map((r, i) => r.hasThumb && <img data-slug={r.slug} class:list={[{ first: i === 0 }]} src={`/recipes-thumbs/${r.slug}.jpg`} alt="" width="1200" height="750" loading={i === 0 ? "eager" : "lazy"} decoding="async" />)}
-    </figure>
-  </div>
+<Docs title="Recipes" lede={`${recipes.length} complete demos, each running the library from this repo.`} wide>
+  <ul class="grid" role="list">
+    {recipes.map((r) => (
+      <li>
+        <a href={`/recipes/${r.slug}/`}>
+          {r.hasThumb ? (
+            <img src={`/recipes-thumbs/${r.slug}.jpg`} alt="" width="1200" height="750" loading="lazy" decoding="async" />
+          ) : (
+            <span class="blank" />
+          )}
+          <span class="t">{r.title}</span>
+          <span class="s">{r.summary}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
 </Docs>
 
-<style is:inline set:html={pick}></style>
-
 <style>
-  .gallery {
+  .grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-12) var(--space-8);
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
   }
-  @media (min-width: 72rem) {
-    .gallery { grid-template-columns: minmax(0, 1fr) 24rem; column-gap: 2rem; }
+  .grid a { display: grid; gap: var(--space-2); text-decoration: none; }
+  .grid img, .blank {
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 8 / 5;
+    object-fit: cover;
+    margin-block-end: var(--space-2);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--wash);
   }
-
-  .recipe-list { border-block-start: 1.5px solid var(--ink); }
-  .recipe-list li { border-block-end: 1px solid var(--rule); }
-  .recipe-list a {
-    display: grid;
-    grid-template-columns: 3rem minmax(0, 1fr);
-    column-gap: 0.75rem;
-    padding-block: 0.9rem;
-    text-decoration: none;
-  }
-  .n { grid-row: span 3; font-family: var(--mono); font-size: 0.8rem; font-weight: 600; color: var(--red); padding-block-start: 0.2rem; }
-  .t { font-weight: 800; font-stretch: 78%; font-size: var(--step-1); line-height: 1.15; }
-  .s { margin-block-start: 0.3rem; font-size: 0.9rem; color: var(--ink-2); }
-  .attrs { margin-block-start: 0.4rem; font-family: var(--mono); font-size: 0.68rem; color: var(--ink-3); }
-  .recipe-list a:is(:hover, :focus-visible) .t { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.15em; }
-
-  /* Move the name to the row under the pointer or focus. */
-  .recipe-list:has(li:is(:hover, :focus-within)) li[data-⚓️-name] { anchor-name: none; }
-  .recipe-list li:is(:hover, :focus-within) { anchor-name: --peek-row; }
-
-  .thumb { display: none; }
-
-  .peek {
-    display: none;
-    inline-size: 24rem;
-    margin-inline-start: 2rem;
-    border: 1.5px solid var(--ink);
-    background: var(--paper-raised);
-    pointer-events: none;
-  }
-  .peek img { display: none; inline-size: 100%; block-size: auto; }
-  .recipe-list:not(:has(li:is(:hover, :focus-within))) ~ .peek img.first { display: block; }
-
-  @media (min-width: 72rem) {
-    .peek { display: block; }
-  }
-
-  /* Phones and tablets: no peek, an inline thumbnail on every row. */
-  @media (max-width: 71.99rem) {
-    .recipe-list li { display: grid; grid-template-columns: minmax(0, 1fr) 7.5rem; gap: 0.75rem; align-items: center; }
-    .thumb { display: block; inline-size: 100%; block-size: auto; border: 1px solid var(--rule); filter: grayscale(1); }
-  }
-  @media (max-width: 30rem) {
-    .recipe-list li { grid-template-columns: minmax(0, 1fr) 5.5rem; }
-    .recipe-list a { grid-template-columns: 2rem minmax(0, 1fr); }
-    .attrs { display: none; }
-  }
+  .t { font-weight: 700; font-stretch: 88%; line-height: 1.25; }
+  .s { font-size: var(--small); color: var(--ink-2); line-height: 1.45; }
+  .grid a:is(:hover, :focus-visible) .t { text-decoration: underline; }
 </style>

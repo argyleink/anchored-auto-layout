@@ -14,7 +14,6 @@ const toc = [
   { id: "first-anchor", text: "Your first anchor" },
   { id: "two-forms", text: "Named and implicit" },
   { id: "autocomplete", text: "Editor autocomplete" },
-  { id: "next", text: "Where next" },
 ];
 
 const first = `<button data-⚓️-name="--save" popovertarget="save-tip">
@@ -32,119 +31,75 @@ const first = `<button data-⚓️-name="--save" popovertarget="save-tip">
 
 <Docs
   title="Getting started"
-  eyebrow="Start"
-  lede="One stylesheet, then attributes. There is no JavaScript to install, initialise or keep in sync."
+  lede="One stylesheet, then attributes. Nothing to initialise."
   toc={toc}
 >
   <h2 id="install">Install</h2>
-  <p>
-    The library is a single CSS file, {kb}&nbsp;KB unminified, {allAttrs.length} attributes. Link it.
-    That's the install.
-  </p>
+  <p>One CSS file, {kb}&nbsp;KB, {allAttrs.length} attributes.</p>
   <CodeBlock lang="html" code={`<link rel="stylesheet" href="/anchored-auto-layout.css">`} />
   <p>
-    It isn't on npm yet.<Note n={1}>v1.0.0 is unreleased. The package name <code>anchored-auto-layout</code> is reserved in <code>package.json</code> and the exports below are already wired; they'll work the day it publishes.</Note>{" "}
-    Until it is, copy <a href="/anchored-auto-layout.css"><code>anchored-auto-layout.css</code></a> into your project.
-    Once it ships:
+    Not on npm yet.<Note n={1}>v1.0.0 is unreleased. The package name and exports are already wired in <code>package.json</code>.</Note>{" "}
+    Until then, copy <a href="/anchored-auto-layout.css"><code>anchored-auto-layout.css</code></a> into your project.
   </p>
-  <CodeBlock lang="bash" code={`npm install anchored-auto-layout`} />
-  <CodeBlock lang="js" caption="Any bundler that handles CSS imports" code={`import "anchored-auto-layout";          // anchored-auto-layout.css
-import "anchored-auto-layout/min";      // dist/anchored-auto-layout.min.css`} />
-
-  <Callout label="Browser support" tone="limit">
-    <p>
-      The library reads anchor names straight out of attributes with typed <code>attr()</code>, which only
-      Chromium ships today (Chrome&nbsp;133+). Anchor positioning itself is wider. See{" "}
-      <a href="/docs/browser-support/">browser support</a> for what degrades and how.
-    </p>
+  <Callout tone="limit">
+    <p>Needs anchor positioning and typed <code>attr()</code>. <a href="/docs/browser-support/">Check your browser</a>.</p>
   </Callout>
 
   <h2 id="first-anchor">Your first anchor</h2>
   <p>
-    Every layout here is one <Term id="anchor" title="Anchor" tip="Any element with data-⚓️-name. Other elements can position and size themselves against its box.">anchor</Term>{" "}
-    and at least one <Term id="target" title="Target" tip="An element placed relative to an anchor. It's taken out of flow (position: absolute) automatically.">target</Term>.
-    Name the anchor, point the target at it, then say which edge goes where.
+    Name an <Term id="anchor" title="Anchor" tip="Any element with data-⚓️-name.">anchor</Term>, point a{" "}
+    <Term id="target" title="Target" tip="An element placed against an anchor. It leaves the flow automatically.">target</Term> at it, say which edge goes where.
   </p>
 
   <AnnotatedCode
     id="first"
     code={first}
     notes={[
-      { line: 1, text: "<code>data-⚓️-name</code> makes the button an anchor. Names are dashed idents: <code>--save</code>." },
-      { line: 6, text: "<code>data-⚓️-to</code> sets the popover's default anchor. Every boolean attribute after it refers to <code>--save</code>." },
-      { line: 7, text: "Popover's top edge on the button's bottom edge." },
-      { line: 8, text: "Centred on the button's horizontal centre." },
-      { line: 9, text: "No room below? The browser flips it above. You don't measure anything." },
+      { line: 1, text: "The button is an anchor named <code>--save</code>." },
+      { line: 6, text: "The popover's anchor. Edge attributes after it refer to <code>--save</code>." },
+      { line: 7, text: "Top edge on the button's bottom edge." },
+      { line: 8, text: "Centred on the button." },
+      { line: 9, text: "No room below? It flips above." },
     ]}
   />
 
-  <figure class="live">
-    <figcaption class="label">Live · the markup above, unchanged</figcaption>
-    <div class="live-stage">
-      <button class="btn" data-⚓️-name="--save" popovertarget="save-tip">Save</button>
-      <div id="save-tip" class="live-tip" popover="hint" data-⚓️-to="--save" data-⚓️-below data-⚓️-align-x="center" data-⚓️-try="flip-y">Saved to drafts</div>
-    </div>
-  </figure>
-
-  <p>
-    The popover lives in the <Term id="top-layer" title="Top layer" tip="Where popovers and modal dialogs render: above every z-index on the page. The library strips the UA's centring margins so the anchor decides where it goes.">top layer</Term>,
-    above every <code>z-index</code> on the page, and still sits on the button through scroll and resize.
-    No portal, no <code>ResizeObserver</code>, no listeners.
-  </p>
+  <div class="live">
+    <button class="btn" data-⚓️-name="--save" popovertarget="save-tip">Save</button>
+    <div id="save-tip" class="live-tip" popover="hint" data-⚓️-to="--save" data-⚓️-below data-⚓️-align-x="center" data-⚓️-try="flip-y">Saved to drafts</div>
+  </div>
+  <p>That's the markup above, live. Press Save.</p>
 
   <h2 id="two-forms">Named and implicit</h2>
-  <p>
-    Edge attributes take a value or none. With a value, they name the anchor themselves. Without one, they use{" "}
-    <code>data-⚓️-to</code>. Mixing the two is how one element follows several anchors.
-  </p>
-  <CodeBlock lang="html" caption="Implicit: everything refers to data-⚓️-to" code={`<div data-⚓️-to="--card" data-⚓️-below data-⚓️-sync-width></div>`} />
-  <CodeBlock lang="html" caption="Named: each edge picks its own anchor" code={`<aside data-⚓️-align-top="--figure-3" data-⚓️-after="--article"></aside>`} highlight={[1]} />
-  <p>
-    The second one is a sidenote: its top follows a figure, its leading edge follows the article. The notes in this
-    page's margin are built exactly like that. Press <strong>Show constraints</strong> in the header to see them.
-  </p>
+  <p>Without a value, an edge attribute uses <code>data-⚓️-to</code>. With one, it picks its own anchor, so one element can follow two.</p>
+  <CodeBlock lang="html" code={`<div data-⚓️-to="--card" data-⚓️-below data-⚓️-sync-width></div>
+<aside data-⚓️-align-top="--figure-3" data-⚓️-after="--article"></aside>`} highlight={[2]} />
+  <p>The second is a margin note, like the ones on this page.</p>
 
   <h2 id="autocomplete">Editor autocomplete</h2>
-  <p>
-    <code>anchored-auto-layout.html-data.json</code> describes every attribute and value in VS Code's{" "}
-    <a href="https://code.visualstudio.com/api/extension-guides/custom-data-tutorial">HTML custom data</a> format.
-  </p>
+  <p>The package ships VS Code <a href="https://code.visualstudio.com/api/extension-guides/custom-data-tutorial">HTML custom data</a> for every attribute.</p>
   <CodeBlock lang="json" caption=".vscode/settings.json" code={`{
   "html.customData": [
     "./node_modules/anchored-auto-layout/anchored-auto-layout.html-data.json"
   ]
 }`} />
-
-  <h2 id="next">Where next</h2>
-  <ul>
-    <li><a href="/docs/concepts/">Concepts</a> — the dozen ideas the attributes are built on. Fifteen minutes.</li>
-    <li><a href="/docs/reference/">Attributes</a> — every attribute, the CSS it emits, and a live stage for each.</li>
-    <li><a href="/recipes/">Recipes</a> — eighteen complete demos: docking panels, chat heads, gliding grids.</li>
-    <li><a href="/playground/">Playground</a> — flip switches, read the markup.</li>
-  </ul>
 </Docs>
 
 <style>
   .live {
-    border: 1.5px solid var(--ink);
-  }
-  .live figcaption {
-    padding: 0.45rem 0.75rem;
-    border-block-end: 1px solid var(--rule);
-  }
-  .live-stage {
     display: grid;
     place-items: center;
-    padding-block: 2.5rem 4.5rem;
-    background-image: radial-gradient(var(--rule) 1px, transparent 1px);
-    background-size: 14px 14px;
+    padding-block: 3rem 5rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--paper-raised);
   }
   .live-tip {
     margin-block-start: 8px;
     padding: 0.4rem 0.7rem;
-    font-size: 0.85rem;
+    font-size: var(--small);
     background: var(--ink);
     color: var(--paper);
     border: 0;
+    border-radius: var(--radius);
   }
 </style>

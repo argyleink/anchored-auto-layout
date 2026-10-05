@@ -6,7 +6,6 @@ import Term from "../../components/Term.astro";
 import Callout from "../../components/Callout.astro";
 
 const toc = [
-  { id: "relationships", text: "Relationships, not flow" },
   { id: "anchors-and-targets", text: "Anchors and targets" },
   { id: "vocabulary", text: "Outside, inside, across" },
   { id: "containing-block", text: "The containing block" },
@@ -16,7 +15,7 @@ const toc = [
   { id: "motion", text: "Motion" },
   { id: "scope", text: "Repeating components" },
   { id: "container-queries", text: "Anchored container queries" },
-  { id: "what-it-isnt", text: "What it isn't" },
+  { id: "page-layout", text: "Whole pages" },
 ];
 
 const edges = [
@@ -29,154 +28,92 @@ const edges = [
 
 <Docs
   title="Concepts"
-  eyebrow="Start"
-  lede="Eleven ideas. Once they click, the attribute list reads like a sentence."
+  lede="Nine ideas. After them, the attribute list reads like a sentence."
   toc={toc}
 >
-  <h2 id="relationships">Relationships, not flow</h2>
-  <p>
-    The web lays things out in reading order. That is the right default for documents and a fight for interfaces,
-    where a menu belongs <em>to a button</em>, not to whatever comes next in the markup. For fifteen years the fix was
-    JavaScript: measure the button, measure the menu, write coordinates, listen for scroll and resize, do it again.
-  </p>
-  <p>
-    CSS anchor positioning moved that measuring into the browser. This library gives it a vocabulary borrowed from
-    iOS Auto Layout<Note n={1}>Auto Layout describes a view by constraints like “this view's leading edge equals that view's trailing edge plus 8”. The library is one-way: a target follows its anchor, never the reverse.</Note>{" "}
-    and writes it as HTML attributes, so the layout reads where the markup is.
-  </p>
-
   <h2 id="anchors-and-targets">Anchors and targets</h2>
   <p>
-    An <Term id="c-anchor" title="Anchor" tip="Any element with data-⚓️-name. Other elements can position and size themselves against its box.">anchor</Term> is any element with
-    a name. A <Term id="c-target" title="Target" tip="An element with data-⚓️-to, or any edge attribute with a --name value. It leaves the flow and is placed against its anchor.">target</Term>{" "}
-    points at one. After that, edge attributes without a value refer to the target's own anchor.
+    An <Term id="c-anchor" title="Anchor" tip="Any element with data-⚓️-name.">anchor</Term> has a name. A{" "}
+    <Term id="c-target" title="Target" tip="An element with data-⚓️-to, or an edge attribute with a --name value.">target</Term> points at one.
+    The vocabulary comes from iOS Auto Layout,<Note n={1}>One-way: a target follows its anchor, never the reverse.</Note> written as attributes.
   </p>
   <CodeBlock code={`<button data-⚓️-name="--menu-btn">Menu</button>
 <nav popover data-⚓️-to="--menu-btn" data-⚓️-below data-⚓️-align-trailing>…</nav>`} highlight={[2]} />
-  <p>
-    Give an edge attribute a value and it names its own anchor. That's how one element follows two things at once:
-    the notes in this page's margin are anchored to their reference mark for their top edge and to the article
-    for their leading edge.<Note n={2}>Exactly: <code>data-⚓️-to="--sn-2" data-⚓️-align-top data-⚓️-after="--prose"</code>. Turn on <strong>Show constraints</strong> to see both anchors outlined.</Note>
-  </p>
 
   <h2 id="vocabulary">Outside, inside, across</h2>
-  <p>
-    Four outside edges put the target beyond the anchor. Four inside alignments flush it to an edge. Two stretches
-    span an axis. Every one is a logical property, so <code>before</code> and <code>after</code> mean left and right in
-    English and the reverse in Arabic. Flip the direction:
-  </p>
+  <p>Four outside edges, four inside alignments, two stretches. All logical: flip the direction.</p>
 
-  <figure class="vocab" aria-label="Diagram: the eight edge attributes around one anchor">
+  <figure class="vocab" aria-label="The edge attributes around one anchor">
     <div class="vocab-stage" data-⚓️-root data-⚓️-scope="all" dir="ltr" data-vocab>
       <div class="v-anchor" data-⚓️-name="--v">anchor</div>
       {edges.map(([name]) => (
         <span class="v-out" data-⚓️-to="--v" {...{ [`data-⚓️-${name}`]: "", [name === "above" || name === "below" ? "data-⚓️-align-x" : "data-⚓️-align-y"]: "center" }}>{name}</span>
       ))}
-      <span class="v-in" data-⚓️-to="--v" data-⚓️-align-top data-⚓️-align-leading>align-top + leading</span>
-      <span class="v-in" data-⚓️-to="--v" data-⚓️-align-bottom data-⚓️-align-trailing>align-bottom + trailing</span>
+      <span class="v-in" data-⚓️-to="--v" data-⚓️-align-top data-⚓️-align-leading>top + leading</span>
+      <span class="v-in" data-⚓️-to="--v" data-⚓️-align-bottom data-⚓️-align-trailing>bottom + trailing</span>
     </div>
-    <figcaption>
-      <span class="label">Live diagram</span>
-      <div class="seg" role="group" aria-label="Direction">
-        <button type="button" aria-pressed="true" data-dir="ltr">dir=ltr</button>
-        <button type="button" aria-pressed="false" data-dir="rtl">dir=rtl</button>
-      </div>
-    </figcaption>
+    <div class="seg" role="group" aria-label="Direction">
+      <button type="button" aria-pressed="true" data-dir="ltr">dir=ltr</button>
+      <button type="button" aria-pressed="false" data-dir="rtl">dir=rtl</button>
+    </div>
   </figure>
-  <p>
-    Nothing in that diagram changes but the <code>dir</code> attribute on its container. <code>data-⚓️-side</code> is the same
-    four outside edges as a single value, for when the side is state: <code>el.dataset["⚓️Side"] = "above"</code>.
-  </p>
+  <p><code>data-⚓️-side</code> is the four outside edges as one value, for when the side is state.</p>
 
   <h2 id="containing-block">The containing block</h2>
   <p>
-    Targets are absolutely positioned, so they need a positioned ancestor to be relative to.{" "}
-    <code>data-⚓️-root</code> makes one. The pins (<code>data-⚓️-pin-top</code>, <code>-pin-x</code>, <code>-pin-all</code>…) attach to
-    that box's edges without any anchor at all.
-  </p>
-  <p>
-    Absolutely positioned means out of flow. A target doesn't push its siblings when its text wraps, and its parent
-    doesn't grow to fit it. That's the trade: you get placement anywhere, you give up flow. Use it for the things that
-    hang off other things.
+    Targets are absolutely positioned. <code>data-⚓️-root</code> gives them a positioned ancestor, and the pins
+    (<code>data-⚓️-pin-top</code>, <code>-pin-x</code>…) attach to its edges with no anchor at all. Out of flow means a
+    target doesn't push its siblings, and its parent doesn't grow to fit it.
   </p>
 
   <h2 id="sizing">Size from the anchor</h2>
-  <p>
-    <code>data-⚓️-sync-width</code> and <code>-sync-height</code> size the target from the anchor:{" "}
-    <code>(anchor × multiplier) + offset</code>. The multiplier and offset are custom properties, so the maths stays in
-    the markup.
-  </p>
-  <CodeBlock code={`<!-- half the anchor's width, minus 16px -->
-<aside data-⚓️-to="--panel" data-⚓️-after data-⚓️-sync-width
+  <p><code>(anchor × multiplier) + offset</code>, with both as custom properties.</p>
+  <CodeBlock code={`<aside data-⚓️-to="--panel" data-⚓️-after data-⚓️-sync-width
        style="--⚓️-mult-x: .5; --⚓️-offset-x: -16px">…</aside>`} />
 
   <h2 id="top-layer">The top layer</h2>
   <p>
-    Put <code>popover</code> on a target and it renders in the <Term id="c-top" title="Top layer" tip="Above every z-index on the page. Popovers and modal dialogs live here.">top layer</Term>,
-    above every <code>z-index</code>, while staying geometrically attached to its anchor. No portal. The library clears the
-    browser's popover and dialog centring with a zero-specificity reset, so your own classes always win.
+    Add <code>popover</code> to a target: it renders above every <code>z-index</code> and stays on its anchor. The library
+    clears the browser's popover centring with a zero-specificity reset, so your classes still win.
   </p>
 
   <h2 id="collisions">When it doesn't fit</h2>
   <p>
-    <code>data-⚓️-try="flip-y"</code> lets the browser use the opposite side when the preferred one would overflow.{" "}
-    <code>flip-x</code> and <code>flip-all</code> do the same on the other axis or both. <code>data-⚓️-try-order</code> picks whichever
-    fallback has the most room.
+    <code>data-⚓️-try="flip-y"</code> uses the other side when the preferred one would overflow; <code>flip-x</code> and{" "}
+    <code>flip-all</code> too. <code>data-⚓️-visibility</code> hides a target whose anchor scrolled away.
   </p>
-  <Callout label="Known limit" tone="limit">
-    <p>
-      Chromium chooses the fallback when the target is laid out, not as you scroll: a tooltip won't flip as its anchor
-      scrolls toward the edge. The spec says it should. It's tracked in <a href="/docs/spec/#known-browser-limitations-verified-live-not-authoring-bugs">the spec's limitations</a>.
-      If the side depends on scroll position, set <code>data-⚓️-side</code> from a scroll handler.
-    </p>
+  <Callout tone="limit">
+    <p>Chromium picks the fallback at layout, not as you scroll. <a href="/docs/spec/#known-browser-limitations-verified-live-not-authoring-bugs">Known limitations</a>.</p>
   </Callout>
-  <p>
-    <code>data-⚓️-visibility</code> handles the other half: hide the target when its anchor is scrolled out of view
-    (<code>visible</code>), when it would overflow (<code>no-overflow</code>), or both.
-  </p>
 
   <h2 id="motion">Motion</h2>
-  <p>
-    Anchored layouts change: a panel docks to another side, a grid reflows, a menu opens. Four attributes animate it
-    without a FLIP routine:
-  </p>
   <ul>
-    <li><code>data-⚓️-morph-from</code> starts an element collapsed inside its anchor's box and grows it into place on entry.</li>
-    <li><code>data-⚓️-transition="morph"</code> transitions geometry and opacity; <code>"glide"</code> is geometry only and shorter, for things that move while visible. The underline in the header glides.</li>
-    <li><code>data-⚓️-tween</code> lets a below ↔ above swap animate instead of snap.</li>
-    <li><code>data-⚓️-fill</code> covers the anchor's box with an explicit size, so a tile can ride a grid reflow without collapsing mid-flight.</li>
+    <li><code>data-⚓️-morph-from</code> grows an element out of its anchor on entry. The phone menu on this site does.</li>
+    <li><code>data-⚓️-transition="morph"</code> or <code>"glide"</code> animates geometry. The header underline glides.</li>
+    <li><code>data-⚓️-tween</code> lets below ↔ above animate instead of snap.</li>
+    <li><code>data-⚓️-fill</code> covers the anchor with an explicit size, so tiles ride a reflow.</li>
   </ul>
-  <p>Under <code>prefers-reduced-motion: reduce</code> geometry snaps and only the opacity fade remains. Nothing to configure.</p>
+  <p>Under <code>prefers-reduced-motion</code>, geometry snaps. Nothing to configure.</p>
 
   <h2 id="scope">Repeating components</h2>
   <p>
-    Anchor names are global, so a component repeated five times has five <code>--card</code> anchors, and every target picks
-    the last one. <code>data-⚓️-scope-name="--card"</code> on each copy fences the name to that subtree.{" "}
-    <code>data-⚓️-scope="all"</code> fences every name. Each live stage on the <a href="/docs/reference/#scope-name">reference page</a> is scoped this way,
-    which is why they can all call their anchor <code>--a</code>.
+    Names are global, so five cards make five <code>--card</code> anchors and every badge finds the last.{" "}
+    <code>data-⚓️-scope-name="--card"</code> fences a name to its subtree; <code>data-⚓️-scope="all"</code> fences all of them.
+    <a href="/docs/reference/#scope-name">See it</a>.
   </p>
 
   <h2 id="container-queries">Anchored container queries</h2>
-  <p>
-    Every target is a <code>container-type: anchored</code> container, so its insides can restyle depending on which
-    fallback the browser picked: an arrow that points the right way after a flip, for instance.
-  </p>
+  <p>Every target is an anchored container, so its insides can react to the fallback the browser chose.</p>
   <CodeBlock lang="css" code={`@container anchored(fallback: flip-block) {
   .tooltip-arrow { rotate: 180deg; }
 }`} />
-  <Callout label="Side effect">
-    <p>
-      Like any container type, it also makes the target a containing block for <code>position: fixed</code> descendants.
-      A fixed element inside a target pins to the target, not the viewport.
-    </p>
-  </Callout>
+  <p>Side effect: a target is a containing block for its <code>position: fixed</code> descendants.</p>
 
-  <h2 id="what-it-isnt">What it isn't</h2>
+  <h2 id="page-layout">Whole pages</h2>
   <p>
-    It isn't a replacement for flexbox or grid. Flow is still the right tool for a page's skeleton, and this site's
-    skeleton is plain grid. What the library replaces is the JavaScript that used to keep one box next to another: the
-    underline under the current nav item, the markers in the sidebar, the notes in the margin, the copy toast, every
-    tooltip and popover on this site. Press <strong>Show constraints</strong> to see which is which.
+    It isn't only for popovers. On this site, <code>&lt;main&gt;</code> is the only region in flow: the header pins to
+    the top, the sidebar hangs before main and stretches to its height, the footer hangs below. Press{" "}
+    <strong>Constraints</strong> in the header to see it.
   </p>
 </Docs>
 
@@ -193,11 +130,14 @@ const edges = [
 </script>
 
 <style>
-  .vocab { border: 1.5px solid var(--ink); background: var(--paper-raised); }
+  .vocab { display: grid; gap: var(--space-3); }
   .vocab-stage {
     display: grid;
     place-items: center;
     block-size: 18rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background-color: var(--paper-raised);
     background-image: radial-gradient(var(--rule) 1px, transparent 1px);
     background-size: 12px 12px;
   }
@@ -224,25 +164,6 @@ const edges = [
   }
   .v-out { background: var(--ink); color: var(--paper); }
   .v-in { background: transparent; color: var(--ink); outline: 1px solid var(--ink); outline-offset: -1px; margin: 0.35rem; }
-  .vocab figcaption {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    padding: 0.5rem 0.75rem;
-    border-block-start: 1px solid var(--rule);
-  }
-  .seg { display: flex; }
-  .seg button {
-    padding: 0.25rem 0.6rem;
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    background: transparent;
-    border: 1px solid var(--rule);
-    cursor: pointer;
-  }
-  .seg button + button { border-inline-start: 0; }
-  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 
   @media (max-width: 30rem) {
     .v-anchor { inline-size: 10rem; block-size: 7rem; }

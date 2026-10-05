@@ -10,12 +10,10 @@ export function getStaticPaths() {
 
 const { i } = Astro.props as { i: number };
 const r = recipes[i];
-const prev = recipes[i - 1];
 const next = recipes[i + 1];
 const known = new Set(allAttrs.map((a) => a.name));
 const attrs = r.attrs.filter((a) => known.has(a));
 const live = `/recipes-live/${r.slug}/index.html`;
-const nn = (n: number) => String(n).padStart(2, "0");
 const tabs = [
   { id: "html", label: "HTML", code: r.html, lang: "html" as const },
   { id: "css", label: "CSS", code: r.css, lang: "css" as const },
@@ -23,16 +21,14 @@ const tabs = [
 ];
 ---
 
-<Docs title={r.title} eyebrow={`Recipe ${nn(r.number)}`} description={r.summary} wide>
-  <p class="desc">{r.description.replace(/\s*Library CSS is inlined[^.]*\.\s*/, " ")}</p>
+<Docs title={r.title} lede={r.summary} description={r.summary} wide>
 
   <div class="toolbar">
-    <a class="btn" href={live}>Open full page</a>
+    <a class="btn" href={live}>Full page</a>
     <form action="https://codepen.io/pen/define" method="POST" target="_blank">
       <input type="hidden" name="data" value={r.pen} />
-      <button class="btn" type="submit">Open in CodePen ↗</button>
+      <button class="btn" type="submit">CodePen ↗</button>
     </form>
-    <span class="label hint">Drag the frame's corner to resize it</span>
   </div>
 
   <div class="frame-wrap">
@@ -57,22 +53,16 @@ const tabs = [
     </div>
     {tabs.map((t, ti) => (
       <div role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={ti !== 0}>
-        <CodeBlock code={t.code} lang={t.lang} caption={`${t.label} · ${t.code.split("\n").length} lines`} />
+        <CodeBlock code={t.code} lang={t.lang} />
       </div>
     ))}
   </section>
 
-  <section class="uses">
-    <p class="label">Attributes in this recipe</p>
-    <p class="chips">
-      {attrs.map((a) => <a href={`/docs/reference/#${a}`}><code>data-⚓️-{a}</code></a>)}
-    </p>
-  </section>
+  <p class="uses">
+    {attrs.map((a) => <a href={`/docs/reference/#${a}`}><code>data-⚓️-{a}</code></a>)}
+  </p>
 
-  <nav class="rnav" aria-label="Other recipes">
-    {prev ? <a href={`/recipes/${prev.slug}/`} rel="prev"><span class="label">Previous · {nn(prev.number)}</span>{prev.title}</a> : <span />}
-    {next && <a class="next" href={`/recipes/${next.slug}/`} rel="next"><span class="label">Next · {nn(next.number)}</span>{next.title}</a>}
-  </nav>
+  {next && <p class="rnext"><a href={`/recipes/${next.slug}/`} rel="next">{next.title} →</a></p>}
 </Docs>
 
 <script>
@@ -105,52 +95,48 @@ const tabs = [
 </script>
 
 <style>
-  :global(.docs-head h1) { font-size: var(--step-3); max-inline-size: 22ch; }
-  .desc { max-inline-size: var(--measure); font-size: var(--step-0); }
-  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-block: var(--space-6) var(--space-4); }
+  :global(.docs-head h1) { font-size: clamp(2.2rem, 1.6rem + 2.5vw, 3.5rem); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block-end: var(--space-6); }
   .toolbar form { display: contents; }
-  .hint { margin-inline-start: auto; }
 
+  /* Drag the corner to resize: the demos are responsive. */
   .frame-wrap {
     resize: horizontal;
     overflow: hidden;
     inline-size: 100%;
     min-inline-size: 18rem;
     max-inline-size: 100%;
-    border: 1.5px solid var(--ink);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
     background: #fff;
   }
-  .frame-wrap iframe { inline-size: 100%; block-size: min(42rem, 75dvh); border: 0; }
+  .frame-wrap iframe { inline-size: 100%; block-size: min(40rem, 70dvh); border: 0; }
 
-  .source { margin-block-start: var(--space-12); }
-  .tablist { display: flex; gap: 1.5rem; border-block-end: 1px solid var(--rule); margin-block-end: var(--space-4); }
+  .source { margin-block-start: var(--space-16); }
+  .tablist { display: flex; gap: 1.5rem; margin-block-end: var(--space-4); }
   .tablist button {
-    padding: 0.5rem 0;
+    padding: 0.4rem 0;
     font-family: var(--mono);
-    font-size: 0.76rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
+    font-size: 0.78rem;
     background: none;
     border: 0;
     color: var(--ink-3);
     cursor: pointer;
   }
   .tablist button[aria-selected="true"] { color: var(--ink); }
-  .tab-marker { block-size: 3px; background: var(--ink); margin-block-end: -1px; }
+  .tab-marker { block-size: 2px; background: var(--ink); }
 
   .source :global(.code pre) { max-block-size: 36rem; }
 
-  .uses { margin-block-start: var(--space-8); }
-  .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-block-start: 0.5rem; }
-  .chips a { text-decoration: none; }
-  .chips a:hover code { background: var(--ink); color: var(--paper); }
+  .uses { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-block-start: var(--space-8); }
+  .uses a { text-decoration: none; }
+  .uses a:hover code { background: var(--ink); color: var(--paper); }
 
-  .rnav { display: flex; justify-content: space-between; gap: 1rem; margin-block-start: var(--space-16); padding-block-start: var(--space-6); border-block-start: 1.5px solid var(--ink); }
-  .rnav a { display: grid; gap: 0.2rem; max-inline-size: 45%; font-weight: 800; font-stretch: 78%; font-size: var(--step-1); line-height: 1.15; text-decoration: none; }
-  .rnav .next { text-align: end; }
+  .rnext { margin-block-start: var(--space-16); font-weight: 700; font-stretch: 85%; font-size: 1.15rem; }
+  .rnext a { text-decoration: none; }
+  .rnext a:hover { text-decoration: underline; }
 
   @media (max-width: 40rem) {
-    .hint { display: none; }
     .frame-wrap { resize: none; }
   }
 </style>

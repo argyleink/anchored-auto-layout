@@ -25,7 +25,7 @@ const features = [
 const limits = render(section(readRoot("SPEC.md"), "Known Browser Limitations (verified live, not authoring bugs)")).html;
 const toc = [
   { id: "matrix", text: "What it needs" },
-  { id: "elsewhere", text: "Safari and Firefox" },
+  { id: "elsewhere", text: "Other engines" },
   { id: "fallbacks", text: "Fallbacks" },
   { id: "limitations", text: "Known limitations" },
 ];
@@ -33,8 +33,7 @@ const toc = [
 
 <Docs
   title="Browser support"
-  eyebrow="Reference"
-  lede="Chromium today. The right-hand column is your browser, tested as this page loaded."
+  lede="It needs anchor positioning and typed <code>attr()</code>. The last column is your browser, tested as this page loaded."
   toc={toc}
   wide
 >
@@ -42,7 +41,7 @@ const toc = [
   <div class="table-scroll">
     <table class="support">
       <thead>
-        <tr><th scope="col">Platform feature</th><th scope="col">Used by</th><th scope="col">Chromium</th><th scope="col">This browser</th></tr>
+        <tr><th scope="col">Feature</th><th scope="col">Used by</th><th scope="col">Chromium</th><th scope="col">Here</th></tr>
       </thead>
       <tbody>
         {features.map((f) => (
@@ -56,42 +55,34 @@ const toc = [
       </tbody>
     </table>
   </div>
-  <p class="small">Chromium versions are the first stable release with the feature unflagged, per Chrome Platform Status. The live column is the one to trust.</p>
 
-  <h2 id="elsewhere">Safari and Firefox</h2>
+  <h2 id="elsewhere">Other engines</h2>
   <p>
-    Both have been shipping anchor positioning. Neither ships typed <code>attr()</code>, and that is the one the library can't
-    do without: <code>anchor-name: attr(data-⚓️-name type(&lt;custom-ident&gt;))</code> is how a name gets from your markup into CSS.
-    Until it lands, the attributes are inert there, so plan a fallback.
+    Typed <code>attr()</code> is the one to watch: it's how a name gets from your markup into CSS, and without it the
+    attributes are inert. Test for it, not for anchoring.
+  </p>
+  <p>
+    In our tests, Firefox&nbsp;155 and WebKit&nbsp;26.6 pass both required probes and lay this site out with the library.
+    Neither had anchored container queries or <code>interpolate-size</code>, so fallback-aware styles and morphs to{" "}
+    <code>auto</code> sizes don't apply there.
   </p>
 
   <h2 id="fallbacks">Fallbacks</h2>
-  <p>
-    Test for typed <code>attr()</code>, not for anchor positioning. A browser can have the second without the first.
-  </p>
+  <p>This site's own, which puts the page back into normal flow:</p>
   <CodeBlock lang="css" code={`@supports not (anchor-name: attr(data-x type(<custom-ident>))) {
-  /* sidenotes and annotations go back into the flow */
-  .sidenote[data-⚓️-to] { position: static; }
+  /* anchored regions go back into the flow, in source order */
+  .shell-region { position: static; }
+  .shell-nav { display: none; }        /* the Menu button takes over */
 
-  /* popovers: the library's reset clears the UA centring, so put it back */
+  /* popovers: the library's reset cleared the UA centring; restore it */
   [popover][data-⚓️-to] { inset: 0; margin: auto; width: fit-content; height: fit-content; }
-
-  /* decoration that only makes sense attached to something */
-  .nav-marker { display: none; }
 }`} />
-  <p>
-    That's what this site does. Its skeleton is grid, so the pages read the same everywhere; in a browser without typed{" "}
-    <code>attr()</code> the margin notes fold inline, the markers disappear and popovers open centred.
-  </p>
-  <Callout label="Reduced motion">
-    <p>
-      Nothing to do. Under <code>prefers-reduced-motion: reduce</code>, <code>morph</code> keeps only its opacity fade and{" "}
-      <code>glide</code> snaps.
-    </p>
+  <Callout>
+    <p>Reduced motion needs nothing: <code>morph</code> keeps only its fade, <code>glide</code> snaps.</p>
   </Callout>
 
   <h2 id="limitations">Known limitations</h2>
-  <p>From <a href="/docs/spec/#known-browser-limitations-verified-live-not-authoring-bugs">SPEC.md</a>, verified in Chromium, rendered here unedited.</p>
+  <p>From <a href="/docs/spec/#known-browser-limitations-verified-live-not-authoring-bugs">SPEC.md</a>, verified in Chromium.</p>
   <div class="limits" set:html={limits} />
 </Docs>
 
@@ -118,12 +109,11 @@ const toc = [
 </script>
 
 <style>
-  .support th[scope="row"] { font-family: var(--sans); font-size: 0.9rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ink); border-block-end-color: var(--rule); }
-  .support .critical th[scope="row"]::after { content: " — required"; font-weight: 400; color: var(--red); font-size: 0.8rem; }
+  .support th[scope="row"] { font-weight: 650; color: var(--ink); }
+  .support .critical th[scope="row"]::after { content: " · required"; font-weight: 400; color: var(--red); }
   .support .ver { font-family: var(--mono); font-size: 0.8rem; white-space: nowrap; }
   .support .live { font-family: var(--mono); font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
   .support .live.no { color: var(--red); }
-  .small { font-size: 0.82rem; }
   .limits :global(li) { margin-block-start: 0.8em; }
   .limits :global(ul) { padding-inline-start: 1.2em; }
 </style>

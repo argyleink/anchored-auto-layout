@@ -3,22 +3,17 @@ import Base from "../layouts/Base.astro";
 import Playground from "../components/Playground.svelte";
 ---
 
-<Base title="Playground" description="Flip Anchored Auto Layout attributes on a live panel and read the markup.">
-  <div class="page pg">
-    <header class="pg-head">
-      <p class="label">Use it · Playground</p>
-      <h1>Playground</h1>
-      <p class="lede">
-        Every control sets a real <code>data-⚓️-*</code> attribute on the panel. The browser's anchor engine does the
-        placing, flipping and morphing; the Svelte here only writes attributes. Copy the markup when it looks right.
-      </p>
-    </header>
-    <Playground client:load />
-  </div>
+<Base title="Playground" description="Flip Anchored Auto Layout attributes on a live panel and read the markup." main="pg">
+  <header class="pg-head">
+    <h1>Playground</h1>
+    <p class="lede">Every control sets a real <code>data-⚓️-*</code> attribute. Copy the markup when it looks right.</p>
+  </header>
+  <Playground client:load />
 </Base>
 
 <style>
-  .pg-head { padding-block: var(--space-12) var(--space-8); max-inline-size: 44rem; }
-  .pg-head .label { margin-block-end: var(--space-3); }
-  .lede { margin-block-start: var(--space-4); font-size: var(--step-1); line-height: 1.4; color: var(--ink-2); }
+  /* No sidebar on this page: centre the wide column. */
+  :global(.shell-main.pg) { max-inline-size: var(--wide); margin-inline: max(var(--gutter), (100% - var(--wide)) / 2); }
+  .pg-head { margin-block-end: var(--space-12); }
+  .lede { margin-block-start: var(--space-6); font-size: 1.2rem; line-height: 1.45; color: var(--ink-2); max-inline-size: 34rem; }
 </style>
