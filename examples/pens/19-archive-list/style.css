@@ -1,0 +1,115 @@
+/* Demo styling only. Every card's position AND size come from data-⚓️-fill on its slot, and the glide
+   comes from data-⚓️-transition. An archived slot just gets height 0; the cards do the animating. */
+:root {
+  color-scheme: dark;
+  --bg: oklch(16% 0.012 270);
+  --ink: oklch(94% 0.01 270);
+  --muted: oklch(70% 0.015 270);
+  --line: oklch(32% 0.02 270);
+  --accent: oklch(82% 0.13 190);
+  --row: 4.75rem;
+  --gap: 0.5rem;
+  --dur: 0.5s;
+  --ease: cubic-bezier(0.25, 1, 0.5, 1);
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1rem/1.5 system-ui, sans-serif;
+}
+body { margin: 0; }
+.demo { max-width: 44rem; margin-inline: auto; padding: clamp(1rem, 4vw, 2.5rem); display: grid; gap: 1.25rem; }
+.intro h1 { margin: 0 0 0.35rem; font-size: 1.5rem; font-weight: 650; letter-spacing: -0.01em; }
+.intro p { margin: 0; color: var(--muted); max-width: 70ch; text-wrap: pretty; }
+code { font: 0.88em ui-monospace, monospace; color: var(--accent); white-space: nowrap; }
+
+/* ---------- controls ---------- */
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; }
+.controls button {
+  padding: 0.4rem 0.8rem; border-radius: 0.6rem; border: 1px solid var(--line);
+  background: oklch(22% 0.015 270); color: var(--ink); font: 500 0.875rem system-ui, sans-serif; cursor: pointer;
+}
+.controls button:hover:not(:disabled) { background: oklch(28% 0.02 270); }
+.controls button:disabled { opacity: 0.4; cursor: default; }
+.controls :is(button, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.readout { font: 500 0.85rem ui-monospace, monospace; color: var(--muted); }
+.xray-toggle { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.875rem; color: var(--muted); cursor: pointer; margin-inline-start: auto; }
+.xray-toggle input { accent-color: var(--accent); }
+
+/* ---------- the list: invisible slots, instant reflow ---------- */
+.inbox { padding: 0.5rem; }
+.list { padding: 0.5rem; }
+.slot { block-size: var(--row); margin-block-end: var(--gap); }
+.slot:last-child { margin-block-end: 0; }
+.slot[data-archived] { block-size: 0; margin-block-end: 0; }
+.slot.empty { block-size: 0; margin: 0; }
+.list:not(:has(.slot:not(.empty):not([data-archived]))) .empty { block-size: 6rem; }
+
+/* the backing panel is anchored to the whole list */
+.panel {
+  border-radius: 1rem;
+  background: oklch(19% 0.014 270);
+  box-shadow: 0 0 0 1px var(--line), 0 1.25rem 2.5rem -1rem oklch(0% 0 0 / 0.6);
+}
+
+/* ---------- the visible cards ---------- */
+.card {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  overflow: clip;
+  border-radius: 0.8rem;
+  background: oklch(24% 0.016 270);
+  box-shadow: 0 0 0 1px oklch(36% 0.02 270 / 0.7);
+}
+/* fixed-height content so the text doesn't reflow while the card's height closes */
+.card { padding-inline: 0.9rem; align-content: start; }
+.card > * { align-self: center; }
+.avatar {
+  inline-size: 2.4rem; block-size: 2.4rem; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 700; font-size: 0.95rem;
+  background: oklch(48% 0.12 var(--h)); color: oklch(97% 0.01 var(--h));
+}
+.text { min-inline-size: 0; display: grid; line-height: 1.3; }
+.text b { font-weight: 600; font-size: 0.92rem; }
+.text .subject { font-size: 0.88rem; }
+.text .preview { font-size: 0.8rem; color: var(--muted); }
+.text > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+time { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.archive {
+  display: grid; place-items: center; inline-size: 2.4rem; block-size: 2.4rem;
+  border-radius: 0.6rem; border: 0; background: transparent; color: var(--muted); cursor: pointer;
+}
+.archive:hover { background: oklch(32% 0.03 190); color: var(--accent); }
+.archive:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.archive svg { inline-size: 1.25rem; block-size: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the content row keeps its full height; the card is just a shrinking window onto it */
+.card { grid-template-rows: var(--row); }
+
+/* archived: the slot is already 0 tall, so the card glides shut; slide and fade it too */
+.slot[data-archived] .card { opacity: 0; translate: 2.5rem 0; pointer-events: none; }
+
+.empty .card {
+  grid-template-columns: 1fr; justify-items: center; text-align: center; color: var(--muted);
+  background: transparent; box-shadow: 0 0 0 1px var(--line); border-radius: 1rem; opacity: 1;
+}
+.slot.empty .card { opacity: 0; }
+.list:not(:has(.slot:not(.empty):not([data-archived]))) .slot.empty .card { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    transition:
+      inset var(--dur) var(--ease), width var(--dur) var(--ease), height var(--dur) var(--ease),
+      translate var(--dur) var(--ease), opacity calc(var(--dur) * 0.6) ease;
+  }
+  .panel {
+    transition: inset var(--dur) var(--ease), width var(--dur) var(--ease), height var(--dur) var(--ease);
+  }
+}
+
+/* ---------- X-ray ---------- */
+body:has([name="xray"]:checked) {
+  & .slot { outline: 1px dashed oklch(80% 0.14 190 / 0.8); outline-offset: -1px; }
+  & .card { opacity: 0.6; }
+  & .list { outline: 1px solid oklch(70% 0.14 20 / 0.7); }
+}
