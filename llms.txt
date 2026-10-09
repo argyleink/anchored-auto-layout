@@ -2,7 +2,7 @@
 
 > A zero-JS, HTML-first CSS utility library that maps the CSS Anchor Positioning API to an iOS Auto Layout-style `data-⚓️-*` attribute syntax. No JavaScript, no ResizeObservers, no portals, no z-index wars — pure CSS, driven entirely by HTML attributes.
 
-v1.0.0. Brand-new, unreleased, private repo (not yet on npm or a public URL) — read the files directly rather than assuming stability across versions.
+Install with `npm i anchored-auto-layout`, then `@import "anchored-auto-layout";` or link `anchored-auto-layout/min`. Pre-1.x-stable: read the shipped files directly rather than assuming stability across versions.
 
 ## Library
 
@@ -11,15 +11,6 @@ v1.0.0. Brand-new, unreleased, private repo (not yet on npm or a public URL) —
 ## Docs
 
 - [SPEC.md](SPEC.md): The full API reference — every `data-⚓️-*` attribute, its values, syntax rules (explicit vs. implicit/boolean routing), built-in behaviors (top-layer reset, sub-menu contexts, anchored container queries, AIM entry morphing), and a documented list of known browser limitations/workarounds. Read this first for anything attribute-syntax related.
-- [MARKETING.md](MARKETING.md): Positioning, pitch, and feature explanations in prose form — useful for understanding *why* a feature exists, not how to use it.
-
-## Site
-
-- [site/](site/): Astro docsite (Svelte only for the playground), not yet deployed publicly. It dogfoods the library from this repo for its own anchored UI. `/docs/` getting started, `/docs/concepts/`, `/docs/reference/` (every attribute generated from `anchored-auto-layout.css` + html-data, with live stages), `/docs/browser-support/`, `/docs/spec/` (SPEC.md rendered), `/recipes/` (every `examples/` demo running live), `/playground/`, and `/llms-full.txt` (this file + SPEC.md + the generated attribute reference in one plain-text file).
-
-## Tests
-
-- [tests/](tests/): A WPT-style test suite — one self-contained static HTML file per feature (plus realistic combinations), each a live, real demo *and* a set of assertions rendered at the bottom of the page. Open any file directly in a browser to see how a feature works; run `npm test` from the repo root to check all of them headlessly. Before changing `anchored-auto-layout.css`, run `npm test` first and after — this is the actual regression guard, not just documentation.
 
 ## Notes for LLMs assisting a developer with this library
 

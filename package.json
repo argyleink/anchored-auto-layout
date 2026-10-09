@@ -1,7 +1,6 @@
 {
   "name": "anchored-auto-layout",
   "version": "1.0.0",
-  "private": true,
   "description": "A zero-JS, HTML-first CSS utility library mapping CSS Anchor Positioning to an iOS Auto Layout-style data-⚓️-* attribute API.",
   "type": "module",
   "main": "anchored-auto-layout.css",
@@ -13,12 +12,14 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "anchored-auto-layout.css",
+    "/anchored-auto-layout.css",
     "anchored-auto-layout.html-data.json",
-    "dist",
+    "dist/anchored-auto-layout.min.css",
+    "dist/anchored-auto-layout.min.css.map",
     "SPEC.md",
-    "MARKETING.md",
-    "llms.txt"
+    "llms.txt",
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
@@ -50,5 +51,11 @@
   "devDependencies": {
     "lightningcss": "^1.33.0",
     "playwright": "^1.48.0"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "publishConfig": {
+    "access": "public"
   }
 }
