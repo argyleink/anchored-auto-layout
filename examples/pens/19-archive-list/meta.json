@@ -1,0 +1,5 @@
+{
+  "title": "Archive an email: the row's height glides shut and the rest slide up (anchored-auto-layout)",
+  "description": "An email list where each message is an invisible slot with a visible card data-⚓️-fill on it and data-⚓️-transition=glide. Archiving sets the slot's height to zero, so the list reflows instantly while the archived card's height glides closed and every card below glides up into its new position; the inbox panel is anchored to the whole list so it shrinks too. Undo and Restore all reverse it. Library CSS is inlined at the top of the CSS pane. Chrome-only (CSS anchor positioning, attr() types).",
+  "tags": "anchor-positioning,css,list,animation,height"
+}

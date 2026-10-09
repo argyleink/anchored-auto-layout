@@ -1,0 +1,669 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Barrel roll number counter: digits glide between anchored slots (anchored-auto-layout)</title><style>
+/* ===== anchored-auto-layout (library) ===== */
+/* =========================================
+   1. The Core Relationship & Resets
+   ========================================= */
+/* Defines the Anchor */
+[data-⚓️-name] {
+  anchor-name: attr(data-⚓️-name type(<custom-ident>));
+}
+
+/* Defines the Target, enabling container queries */
+/* box-sizing: border-box matters here specifically: anchor-size() returns
+   the anchor's border-box dimension, and data-⚓️-sync-width/height assign it
+   straight to `width`/`height`. Without border-box on the target, any of its
+   own padding/border gets added on top, so the rendered size silently drifts
+   from the anchor's — found via the test suite, not visible by eye until a
+   target actually has padding. */
+[data-⚓️-to] {
+  position-anchor: attr(data-⚓️-to type(<custom-ident>));
+  container-type: anchored;
+  box-sizing: border-box;
+}
+
+/* Sub-Menu Context Handling */
+[data-⚓️-to][data-⚓️-name] {
+  transform-style: preserve-3d;
+}
+
+/* Native Top-Layer Reset */
+/* [popover]/<dialog> ship UA styles (margin auto, inset: 0, fit-content
+   sizing, max-size caps) that over-constrain anchor-positioned boxes. The
+   whole selector is wrapped in :where() so it has ZERO specificity: it
+   loses to every attribute rule below (margin: 0 used to sit at (0,2,0)
+   and silently beat data-⚓️-align-self's margins on popovers) and to any
+   author class, yet still beats the UA sheet, which is all it needs to do.
+   inset/width/height are safe to reset now for the same reason — a
+   zero-specificity `inset: auto` can no longer null out the anchor()
+   longhands. Confirmed live: this alone makes data-⚓️-stretch-y size a
+   popover correctly (it used to render ~20% short). */
+:where(:is(dialog, [popover])[data-⚓️-to]) {
+  margin: 0;
+  inset: auto;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+}
+
+/* Automatically remove targets and layout modifiers from document flow */
+[data-⚓️-to],
+[data-⚓️-pin-all], [data-⚓️-pin-x], [data-⚓️-pin-y], [data-⚓️-pin-top], [data-⚓️-pin-bottom], [data-⚓️-pin-leading], [data-⚓️-pin-trailing],
+[data-⚓️-above], [data-⚓️-below], [data-⚓️-before], [data-⚓️-after], [data-⚓️-side], [data-⚓️-side],
+[data-⚓️-align-top], [data-⚓️-align-bottom], [data-⚓️-align-leading], [data-⚓️-align-trailing],
+[data-⚓️-stretch-y], [data-⚓️-stretch-x], [data-⚓️-fill], [data-⚓️-area],
+[data-⚓️-sync-width], [data-⚓️-sync-height],
+[data-⚓️-align-x], [data-⚓️-align-y], [data-⚓️-center-all] {
+  position: absolute;
+}
+
+[data-⚓️-root] { position: relative; }
+
+
+/* =========================================
+   2. Anchor Scoping (Component Isolation)
+   ========================================= */
+[data-⚓️-scope="all"] { anchor-scope: all; }
+[data-⚓️-scope^="--"] { anchor-scope: attr(data-⚓️-scope type(<custom-ident>)); }
+[data-⚓️-scope-name]  { anchor-scope: attr(data-⚓️-scope-name type(<custom-ident>)); }
+
+
+/* =========================================
+   3. Parent Constraints (Pin to Bounding Box)
+   ========================================= */
+[data-⚓️-pin-all]      { inset: 0; }
+[data-⚓️-pin-y]        { inset-block: 0; }
+[data-⚓️-pin-x]        { inset-inline: 0; }
+[data-⚓️-pin-top]      { inset-block-start: 0; }
+[data-⚓️-pin-bottom]   { inset-block-end: 0; }
+[data-⚓️-pin-leading]  { inset-inline-start: 0; }
+[data-⚓️-pin-trailing] { inset-inline-end: 0; }
+
+
+/* =========================================
+   4. Anchor Edge Bindings
+   ========================================= */
+/* Outside Edges & Inside Alignment. Everything here is a logical inset:
+   the "end" attributes (above/before/align-bottom/align-trailing) use
+   inset-block-end / inset-inline-end with anchor(), so they follow writing
+   mode and direction (RTL, vertical-rl/lr) by construction, and native
+   flip-block/flip-inline work on them unmodified. This replaced an earlier
+   scheme that pinned the START edge and shifted the box back with a
+   physical `translate` (--⚓️-tx/--⚓️-ty) to dodge an assumed Chromium
+   "end-only inset" bug. That bug was really the UA stylesheet's `inset: 0`
+   and `fit-content` sizing on [popover]/<dialog>, which the zero-
+   specificity top-layer reset in section 1 now clears. Trade-off: switching
+   between a start attribute and an end one (below <-> above) changes which
+   inset is used, and inset can't interpolate from `auto`, so that swap
+   snaps instead of tweening (same-attribute changes and size still morph). */
+[data-⚓️-above^="--"]  { inset-block-end: anchor(attr(data-⚓️-above type(<custom-ident>)) self-start); }
+[data-⚓️-above=""]     { inset-block-end: anchor(self-start); }
+
+[data-⚓️-below^="--"]  { inset-block-start: anchor(attr(data-⚓️-below type(<custom-ident>)) self-end); }
+[data-⚓️-below=""]     { inset-block-start: anchor(self-end); }
+
+[data-⚓️-before^="--"] { inset-inline-end: anchor(attr(data-⚓️-before type(<custom-ident>)) self-start); }
+[data-⚓️-before=""]    { inset-inline-end: anchor(self-start); }
+
+[data-⚓️-after^="--"]  { inset-inline-start: anchor(attr(data-⚓️-after type(<custom-ident>)) self-end); }
+[data-⚓️-after=""]     { inset-inline-start: anchor(self-end); }
+
+/* Side — the same four outside edges as above/below/before/after, but as ONE
+   attribute whose value is the side: data-⚓️-side="above|below|before|after".
+   Same declarations as the booleans, so it behaves identically (logical,
+   RTL-correct, native data-⚓️-try flips work). The point is state-driven UI:
+   flipping a tooltip, docking a panel or mirroring a bubble is a single value
+   change (el.setAttribute("data-⚓️-side", "above")) instead of removing one
+   boolean and adding another, and two sides can never be set at once.
+   Anchors through data-⚓️-to like everything else; there is no explicit
+   named-anchor form (use the booleans for that). */
+[data-⚓️-side="above"]  { inset-block-end: anchor(self-start); }
+[data-⚓️-side="below"]  { inset-block-start: anchor(self-end); }
+[data-⚓️-side="before"] { inset-inline-end: anchor(self-start); }
+[data-⚓️-side="after"]  { inset-inline-start: anchor(self-end); }
+
+/* Inside Alignment */
+[data-⚓️-align-top^="--"]     { inset-block-start: anchor(attr(data-⚓️-align-top type(<custom-ident>)) self-start); }
+[data-⚓️-align-top=""]        { inset-block-start: anchor(self-start); }
+
+[data-⚓️-align-bottom^="--"]  { inset-block-end: anchor(attr(data-⚓️-align-bottom type(<custom-ident>)) self-end); }
+[data-⚓️-align-bottom=""]     { inset-block-end: anchor(self-end); }
+
+[data-⚓️-align-leading^="--"] { inset-inline-start: anchor(attr(data-⚓️-align-leading type(<custom-ident>)) self-start); }
+[data-⚓️-align-leading=""]    { inset-inline-start: anchor(self-start); }
+
+[data-⚓️-align-trailing^="--"]{ inset-inline-end: anchor(attr(data-⚓️-align-trailing type(<custom-ident>)) self-end); }
+[data-⚓️-align-trailing=""]   { inset-inline-end: anchor(self-end); }
+
+/* Anchor Stretching */
+[data-⚓️-stretch-y^="--"] {
+  inset-block-start: anchor(attr(data-⚓️-stretch-y type(<custom-ident>)) self-start);
+  inset-block-end: anchor(attr(data-⚓️-stretch-y type(<custom-ident>)) self-end);
+}
+[data-⚓️-stretch-y=""] {
+  inset-block-start: anchor(self-start);
+  inset-block-end: anchor(self-end);
+}
+
+[data-⚓️-stretch-x^="--"] {
+  inset-inline-start: anchor(attr(data-⚓️-stretch-x type(<custom-ident>)) self-start);
+  inset-inline-end: anchor(attr(data-⚓️-stretch-x type(<custom-ident>)) self-end);
+}
+[data-⚓️-stretch-x=""] {
+  inset-inline-start: anchor(self-start);
+  inset-inline-end: anchor(self-end);
+}
+
+/* Anchor Fill — both axes at once, via the single `inset: anchor(inside)`
+   form rather than data-⚓️-stretch-x + data-⚓️-stretch-y combined, PLUS an
+   explicit `width`/`height` read from the same anchor with anchor-size().
+   Both halves matter for anything that transitions:
+   1. stretch-x + stretch-y (4 independent longhand insets) visibly
+      collapses the box to ~0px wide mid-transition when its anchor moves
+      (e.g. a CSS grid's tiles re-anchoring as the column count changes),
+      even though the old and new size are identical. The single `inset`
+      shorthand doesn't. (Chrome still reports four separate inset-*
+      transitions for it, so why isn't established.)
+   2. Even with the shorthand, a box sized purely by its insets collapses the
+      same way; an explicit width/height makes the size authoritative so only
+      the position animates. fill supplies it from the anchor itself, so
+      there's nothing extra to remember — and if the anchor resizes the fill
+      resizes with it. Author CSS that sets its own width/height (same
+      specificity, later in the cascade) wins. */
+[data-⚓️-fill^="--"] {
+  inset: anchor(attr(data-⚓️-fill type(<custom-ident>)) inside);
+  width: anchor-size(attr(data-⚓️-fill type(<custom-ident>)) inline);
+  height: anchor-size(attr(data-⚓️-fill type(<custom-ident>)) block);
+}
+[data-⚓️-fill=""] {
+  inset: anchor(inside);
+  width: anchor-size(inline);
+  height: anchor-size(block);
+}
+
+/* Tweenable end edges (opt-in: data-⚓️-tween). above/before/align-bottom/
+   align-trailing normally use the END inset (inset-*-end) — logical and
+   RTL/vertical-correct, but swapping between a start attribute and an end
+   one changes WHICH inset is used and inset can't interpolate from `auto`,
+   so below<->above snaps. data-⚓️-tween puts every edge attribute on the
+   same START inset and gets the "shift back by my own size" from a
+   percentage translate, which interpolates. The shift is a physical
+   `translate`: correct in horizontal writing modes (the inline sign flips
+   under :dir(rtl)), NOT in vertical ones, and native flips (data-⚓️-try)
+   don't reset it, so don't combine the two. Pair with
+   data-⚓️-transition="morph" or "glide". */
+[data-⚓️-tween] {
+  translate: var(--⚓️-tx, 0%) var(--⚓️-ty, 0%);
+}
+[data-⚓️-tween][data-⚓️-above=""]      { inset-block-end: auto; inset-block-start: anchor(self-start); --⚓️-ty: -100%; }
+[data-⚓️-tween][data-⚓️-above^="--"]   { inset-block-end: auto; inset-block-start: anchor(attr(data-⚓️-above type(<custom-ident>)) self-start); --⚓️-ty: -100%; }
+[data-⚓️-tween][data-⚓️-side="above"]       { inset-block-end: auto; inset-block-start: anchor(self-start); --⚓️-ty: -100%; }
+[data-⚓️-tween][data-⚓️-side="before"]      { inset-inline-end: auto; inset-inline-start: anchor(self-start); --⚓️-tx: -100%; }
+[data-⚓️-tween][data-⚓️-align-bottom=""]     { inset-block-end: auto; inset-block-start: anchor(self-end); --⚓️-ty: -100%; }
+[data-⚓️-tween][data-⚓️-align-bottom^="--"]  { inset-block-end: auto; inset-block-start: anchor(attr(data-⚓️-align-bottom type(<custom-ident>)) self-end); --⚓️-ty: -100%; }
+[data-⚓️-tween][data-⚓️-before=""]     { inset-inline-end: auto; inset-inline-start: anchor(self-start); --⚓️-tx: -100%; }
+[data-⚓️-tween][data-⚓️-before^="--"]  { inset-inline-end: auto; inset-inline-start: anchor(attr(data-⚓️-before type(<custom-ident>)) self-start); --⚓️-tx: -100%; }
+[data-⚓️-tween][data-⚓️-align-trailing=""]    { inset-inline-end: auto; inset-inline-start: anchor(self-end); --⚓️-tx: -100%; }
+[data-⚓️-tween][data-⚓️-align-trailing^="--"] { inset-inline-end: auto; inset-inline-start: anchor(attr(data-⚓️-align-trailing type(<custom-ident>)) self-end); --⚓️-tx: -100%; }
+[data-⚓️-tween][data-⚓️-before]:dir(rtl),
+[data-⚓️-tween][data-⚓️-side="before"]:dir(rtl),
+[data-⚓️-tween][data-⚓️-align-trailing]:dir(rtl) { --⚓️-tx: 100%; }
+
+
+/* =========================================
+   5. Sizing Synchronization (with Auto Layout Math)
+   ========================================= */
+/* Explicit Routing */
+[data-⚓️-sync-width^="--"] {
+  width: calc((anchor-size(attr(data-⚓️-sync-width type(<custom-ident>)) inline) * var(--⚓️-mult-x, 1)) + var(--⚓️-offset-x, 0px));
+}
+[data-⚓️-sync-height^="--"] {
+  height: calc((anchor-size(attr(data-⚓️-sync-height type(<custom-ident>)) block) * var(--⚓️-mult-y, 1)) + var(--⚓️-offset-y, 0px));
+}
+
+/* Implicit Boolean (Defaults to Target) */
+[data-⚓️-sync-width=""] {
+  width: calc((anchor-size(inline) * var(--⚓️-mult-x, 1)) + var(--⚓️-offset-x, 0px));
+}
+[data-⚓️-sync-height=""] {
+  height: calc((anchor-size(block) * var(--⚓️-mult-y, 1)) + var(--⚓️-offset-y, 0px));
+}
+
+
+/* =========================================
+   6. Position Area & Alignment
+   ========================================= */
+[data-⚓️-area="top"]      { position-area: block-start; }
+[data-⚓️-area="bottom"]   { position-area: block-end; }
+[data-⚓️-area="leading"]  { position-area: inline-start; }
+[data-⚓️-area="trailing"] { position-area: inline-end; }
+
+[data-⚓️-align-x="center"] { justify-self: anchor-center; }
+[data-⚓️-align-y="center"] { align-self: anchor-center; }
+[data-⚓️-center-all]       { place-self: anchor-center; }
+
+[data-⚓️-align-self="center"] { margin: auto; }
+[data-⚓️-align-self="start"]  { margin-inline-end: auto; }
+[data-⚓️-align-self="end"]    { margin-inline-start: auto; }
+
+
+/* =========================================
+   7. Collision Resolution (@position-try)
+   ========================================= */
+/* Native flip keywords. With the top-layer reset in section 1 and the
+   logical insets in section 4 they work on popovers, plain elements and
+   every attribute, above/before included (named or implicit form), in both
+   directions — no custom @position-try blocks needed. */
+[data-⚓️-try="flip-y"]   { position-try-fallbacks: flip-block; }
+[data-⚓️-try="flip-x"]   { position-try-fallbacks: flip-inline; }
+[data-⚓️-try="flip-all"] { position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
+
+[data-⚓️-try-order="most-y"] { position-try-order: most-block-size; }
+[data-⚓️-try-order="most-x"] { position-try-order: most-inline-size; }
+
+
+/* =========================================
+   8. Visibility State
+   ========================================= */
+/* The CSSWG renamed the plural keywords to singular (anchors-visible ->
+   anchor-visible, anchors-valid -> anchor-valid) and Chrome 157 ships the
+   singular names, keeping the plurals as deprecated aliases; anchor-valid
+   itself is brand new there (the old plural anchors-valid was never
+   shippable). Each value therefore declares the plural first and the
+   singular second: a browser that doesn't know a keyword drops that whole
+   declaration at parse time, so older engines keep the plural (where it
+   exists) and newer ones take the singular, with no @supports needed. */
+[data-⚓️-visibility="always"]              { position-visibility: always; }
+[data-⚓️-visibility="valid"]               { position-visibility: anchors-valid; position-visibility: anchor-valid; }
+[data-⚓️-visibility="visible"]             { position-visibility: anchors-visible; position-visibility: anchor-visible; }
+[data-⚓️-visibility="no-overflow"]         { position-visibility: no-overflow; }
+[data-⚓️-visibility="valid-no-overflow"]   { position-visibility: anchors-valid no-overflow; position-visibility: anchor-valid no-overflow; }
+[data-⚓️-visibility="visible-no-overflow"] { position-visibility: anchors-visible no-overflow; position-visibility: anchor-visible no-overflow; }
+[data-⚓️-visibility="all"]                 { position-visibility: anchors-valid anchors-visible no-overflow; position-visibility: anchor-valid anchor-visible no-overflow; }
+
+
+/* =========================================
+   9. AIM (Anchor Interpolated Morphing)
+   ========================================= */
+/* Enable keyword interpolation (like height: auto) globally for targets */
+[data-⚓️-root], [data-⚓️-to] {
+  interpolate-size: allow-keywords;
+}
+
+/* The Morph Transition Utility */
+[data-⚓️-transition="morph"] {
+  /* Use a nice spatial bezier for the geometry, and ease for opacity/colors */
+  transition:
+    inset 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+    width 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+    height 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+    position-area 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+    translate 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+    opacity 0.4s ease;
+}
+
+/* The Glide Transition Utility: geometry only, short, no entry animation and
+   no opacity — for layouts that reflow while visible (a grid re-flowing on
+   resize, a list re-sorting) rather than things that appear. Same
+   properties as morph so tween/fill/anchor resizes all animate. */
+[data-⚓️-transition="glide"] {
+  transition:
+    inset 0.25s cubic-bezier(0.25, 1, 0.5, 1),
+    width 0.25s cubic-bezier(0.25, 1, 0.5, 1),
+    height 0.25s cubic-bezier(0.25, 1, 0.5, 1),
+    translate 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/*
+  ENTRY MORPH: @starting-style
+  Tells the browser to start the element's lifecycle perfectly collapsed
+  inside the bounding box of the anchor before it transitions to its final layout.
+*/
+@starting-style {
+
+  /* Explicit Routing */
+  :is(dialog, [popover])[data-⚓️-morph-from^="--"],
+  [data-⚓️-morph-from^="--"]:not([hidden]) {
+    inset-block-start: anchor(attr(data-⚓️-morph-from type(<custom-ident>)) self-start);
+    inset-block-end: anchor(attr(data-⚓️-morph-from type(<custom-ident>)) self-end);
+    inset-inline-start: anchor(attr(data-⚓️-morph-from type(<custom-ident>)) self-start);
+    inset-inline-end: anchor(attr(data-⚓️-morph-from type(<custom-ident>)) self-end);
+
+    width: anchor-size(attr(data-⚓️-morph-from type(<custom-ident>)) inline);
+    height: anchor-size(attr(data-⚓️-morph-from type(<custom-ident>)) block);
+
+    opacity: 0;
+  }
+
+  /* Implicit Boolean (Defaults to the element's target) */
+  :is(dialog, [popover])[data-⚓️-morph-from=""],
+  [data-⚓️-morph-from=""]:not([hidden]) {
+    inset-block-start: anchor(self-start);
+    inset-block-end: anchor(self-end);
+    inset-inline-start: anchor(self-start);
+    inset-inline-end: anchor(self-end);
+
+    width: anchor-size(inline);
+    height: anchor-size(block);
+
+    opacity: 0;
+  }
+}
+
+
+/* =========================================
+   10. Reduced Motion
+   ========================================= */
+/* Keep the opacity fade (no spatial travel) and snap geometry: morph
+   otherwise animates inset/size/position-area/translate for 0.5s and runs
+   the @starting-style entry from a collapsed box. */
+@media (prefers-reduced-motion: reduce) {
+  [data-⚓️-transition="morph"] {
+    transition: opacity 0.2s ease;
+  }
+
+  [data-⚓️-transition="glide"] {
+    transition: none;
+  }
+}
+
+/* ===== demo ===== */
+/* Demo styling only. Every numeral's position AND size come from data-⚓️-fill on its slot, and the
+   glide comes from data-⚓️-transition. This file sets looks, the slot grid, and the barrel curve
+   (translate / tilt / fade as a function of --r, a slot's offset from the current digit). */
+:root {
+  color-scheme: dark;
+  --bg: oklch(16% 0.012 270);
+  --ink: oklch(94% 0.01 270);
+  --muted: oklch(70% 0.015 270);
+  --line: oklch(32% 0.02 270);
+  --accent: oklch(82% 0.13 190);
+  --dur: 0.55s;
+  --ease: cubic-bezier(0.3, 1.15, 0.4, 1);
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1rem/1.5 system-ui, sans-serif;
+}
+body { margin: 0; }
+.demo { max-width: 60rem; margin-inline: auto; padding: clamp(1rem, 4vw, 2.5rem); display: grid; gap: 1.25rem; }
+.intro h1 { margin: 0 0 0.35rem; font-size: 1.5rem; font-weight: 650; letter-spacing: -0.01em; }
+.intro p { margin: 0; color: var(--muted); max-width: 70ch; text-wrap: pretty; }
+code { font: 0.88em ui-monospace, monospace; color: var(--accent); white-space: nowrap; }
+
+/* ---------- controls ---------- */
+.controls { display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem 1rem; }
+.field { display: grid; gap: 0.2rem; font-size: 0.78rem; color: var(--muted); }
+.field input {
+  inline-size: 9.5rem; box-sizing: border-box; padding: 0.4rem 0.6rem; border-radius: 0.6rem;
+  border: 1px solid var(--line); background: oklch(20% 0.014 270); color: var(--ink);
+  font: 600 1rem ui-monospace, monospace;
+}
+.steps { display: flex; gap: 0.3rem; }
+.controls button {
+  padding: 0.4rem 0.75rem; border-radius: 0.6rem; border: 1px solid var(--line);
+  background: oklch(22% 0.015 270); color: var(--ink); font: 500 0.875rem ui-monospace, monospace; cursor: pointer;
+}
+.controls button:hover { background: oklch(28% 0.02 270); }
+.controls button:active { translate: 0 1px; }
+.controls button[aria-pressed="true"] { background: var(--accent); color: oklch(18% 0.02 270); border-color: transparent; }
+.controls :is(button, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.segmented { display: flex; border: 0; padding: 3px; margin: 0; border-radius: 999px; background: oklch(24% 0.015 270); }
+.segmented legend { position: absolute; clip-path: inset(50%); inline-size: 1px; block-size: 1px; overflow: hidden; }
+.segmented label { padding: 0.35rem 0.9rem; border-radius: 999px; font-size: 0.875rem; cursor: pointer; color: var(--muted); transition: background-color 0.2s, color 0.2s; }
+.segmented input { position: absolute; opacity: 0; pointer-events: none; }
+.segmented label:has(:checked) { background: var(--ink); color: oklch(18% 0.01 270); }
+.segmented label:has(:focus-visible), .xray-toggle:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.xray-toggle { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.875rem; color: var(--muted); cursor: pointer; padding-block: 0.4rem; }
+.xray-toggle input { accent-color: var(--accent); }
+
+/* ---------- slot geometry: one pitch per axis ---------- */
+.stage {
+  /* em units resolve where they're used; every part of the counter shares this font-size */
+  font-size: clamp(2.6rem, 11vw, 4.75rem);
+  font-variant-numeric: tabular-nums;
+  --sw: 0.72em;          /* slot width */
+  --sh: 1.1em;           /* slot height */
+  --cw: var(--sw);       /* column width */
+  --sepw: 0.34em;
+  --fade: 0.42;          /* opacity lost per slot away from the centre */
+  display: grid;
+  place-items: center;
+  block-size: 4.7em;
+  overflow: clip;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: oklch(13% 0.012 270);
+  mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+}
+body:has([name="axis"][value="x"]:checked) .stage {
+  --sw: 0.9em;
+  --cw: 2.1em;
+  --sepw: 0.5em;
+  --fade: 0.72;
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+
+/* the row: instant layout only */
+.cols { display: flex; flex-direction: row-reverse; align-items: center; padding: 0.04em 0.3em; }
+.col { inline-size: var(--cw); block-size: var(--sh); }
+.col.leaving, .sep.leaving { inline-size: 0; }
+.sep { --r: 0; inline-size: var(--sepw); block-size: var(--sh); }
+
+/* the drum: ten slots, the current digit's slot (r = 0) sits on the column box, the rest overflow */
+.reel {
+  display: grid;
+  grid-template: repeat(10, var(--sh)) / var(--sw);
+  margin-block-start: calc(var(--sh) * -5);
+}
+.slot { grid-row: calc(var(--r) + 6); }
+body:has([name="axis"][value="x"]:checked) .reel {
+  grid-template: var(--sh) / repeat(10, var(--sw));
+  margin-block-start: 0;
+  margin-inline-start: calc((var(--cw) - var(--sw)) / 2 - var(--sw) * 5);
+}
+body:has([name="axis"][value="x"]:checked) .slot { grid-row: 1; grid-column: calc(var(--r) + 6); }
+
+/* ---------- the visible numerals ---------- */
+.glyph {
+  display: grid;
+  place-content: center;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--ink);
+  /* the drum: positions are squeezed toward the edges (R*sin(a) - r*pitch, R = pitch/36deg) and each face leans away.
+     These can't live in custom properties on .stage: var(--r) only exists on the slots. */
+  translate: 0 calc(var(--sh) * (1.5915 * sin(var(--r) * 36deg) - var(--r)));
+  transform: perspective(7em) rotateX(calc(var(--r) * -36deg));
+  opacity: max(0, 1 - abs(var(--r)) * var(--fade));
+  pointer-events: none;
+}
+.sep .glyph { color: var(--muted); }
+.leaving .glyph { opacity: 0; }
+@starting-style { .glyph { opacity: 0; } }
+
+/* the library's glide only moves geometry; the drum also rolls, so extend it (and honour reduced motion) */
+@media (prefers-reduced-motion: no-preference) {
+  .glyph {
+    transition:
+      inset var(--dur) var(--ease), width var(--dur) var(--ease), height var(--dur) var(--ease),
+      translate var(--dur) var(--ease), transform var(--dur) var(--ease), opacity calc(var(--dur) * 0.7) ease;
+  }
+}
+
+/* the backing lens is anchored to the whole row, so it glides when a digit is added or dropped */
+.lens {
+  border-radius: 0.28em;
+  background: linear-gradient(oklch(26% 0.03 230 / 0.55), oklch(20% 0.02 250 / 0.55));
+  box-shadow: inset 0 0 0 1px oklch(55% 0.06 220 / 0.35), 0 0 2em -0.5em oklch(75% 0.13 200 / 0.25);
+}
+
+body:has([name="axis"][value="x"]:checked) .glyph {
+  translate: calc(var(--sw) * (1.5915 * sin(var(--r) * 36deg) - var(--r))) 0;
+  transform: perspective(7em) rotateY(calc(var(--r) * 36deg));
+}
+
+/* ---------- X-ray: show the slots under the numerals ---------- */
+body:has([name="xray"]:checked) {
+  & .slot { outline: 1px dashed oklch(80% 0.14 190 / 0.8); outline-offset: -1px; }
+  & .slot::after { content: attr(data-k); position: absolute; font: 0.14em ui-monospace, monospace; color: oklch(85% 0.14 190); }
+  & .glyph { color: oklch(98% 0.01 270 / 0.75); }
+  & .col, & .cols { outline: 1px solid oklch(70% 0.14 20 / 0.7); }
+}
+
+</style></head><body>
+<main class="demo">
+  <header class="intro">
+    <h1>Barrel roll counter</h1>
+    <p>
+      Every digit column is a drum of ten numerals. Underneath, each column is a grid of invisible slots, and
+      the slot a numeral sits in is just its distance from the current digit. Each visible numeral is
+      <code>data-⚓️-fill</code> on its slot with <code>data-⚓️-transition="glide"</code>, so when the number changes the
+      slots reflow <em>instantly</em> and the numerals glide, roll and fade into their new places, up and down or left and right.
+      Add a digit and the whole row reflows: the commas, the numerals and the backing lens (anchored to the row) all glide to the new layout.
+      The script only writes the number and each slot's offset.
+    </p>
+  </header>
+
+  <form class="controls" aria-label="Counter controls" onsubmit="return false">
+    <label class="field">
+      <span>Number</span>
+      <input id="num" type="number" inputmode="numeric" min="0" max="99999999" step="1" value="1234">
+    </label>
+    <div class="steps" role="group" aria-label="Step the number">
+      <button type="button" data-step="-100">−100</button>
+      <button type="button" data-step="-10">−10</button>
+      <button type="button" data-step="-1">−1</button>
+      <button type="button" data-step="1">+1</button>
+      <button type="button" data-step="10">+10</button>
+      <button type="button" data-step="100">+100</button>
+    </div>
+    <button type="button" id="random">Random</button>
+    <button type="button" id="live" aria-pressed="false">Live</button>
+    <fieldset class="segmented">
+      <legend>Roll direction</legend>
+      <label><input type="radio" name="axis" value="y" checked> Up / down</label>
+      <label><input type="radio" name="axis" value="x"> Left / right</label>
+    </fieldset>
+    <label class="xray-toggle"><input type="checkbox" name="xray"> X-ray (show the slots)</label>
+  </form>
+
+  <div class="stage" data-⚓️-root role="img" aria-label="1,234">
+    <div class="lens" aria-hidden="true"
+      data-⚓️-to="--digits" data-⚓️-fill data-⚓️-transition="glide"></div>
+    <div class="cols" data-⚓️-name="--digits"></div>
+  </div>
+</main>
+
+<script>
+// The only state is the number. Per digit place there are ten slots in a grid; slot k's offset --r from
+// the current digit decides which grid track it occupies, so changing the digit reflows the slots instantly.
+// Each numeral is data-⚓️-fill on its own slot with glide, so it travels to wherever its slot went.
+const MAX = 99_999_999;
+const cols = document.querySelector(".cols");
+const stage = document.querySelector(".stage");
+const input = document.getElementById("num");
+const liveBtn = document.getElementById("live");
+
+const places = new Map(); // place -> { col, sep, slots, leaving, timer }
+let value = 1234;
+
+const slotName = (p, k) => `--s${p}x${k}`;
+const wrap = (k, d) => ((((k - d + 5) % 10) + 10) % 10) - 5; // -5..4: the short way round the drum
+
+function create(p) {
+  const hasSep = p > 0 && p % 3 === 0;
+  // innerHTML, not setAttribute: the ⚓️ attribute names aren't valid XML Names
+  cols.insertAdjacentHTML("beforeend",
+    (hasSep
+      ? `<span class="sep" data-sep="${p}" data-⚓️-name="--sep${p}">
+           <span class="glyph" aria-hidden="true" data-⚓️-to="--sep${p}" data-⚓️-fill data-⚓️-transition="glide">,</span>
+         </span>`
+      : "") +
+    `<div class="col" data-place="${p}"><div class="reel">${
+      Array.from({ length: 10 }, (_, k) =>
+        `<span class="slot" data-k="${k}" data-⚓️-name="${slotName(p, k)}">
+           <span class="glyph" aria-hidden="true" data-⚓️-to="${slotName(p, k)}" data-⚓️-fill data-⚓️-transition="glide">${k}</span>
+         </span>`).join("")
+    }</div></div>`);
+  const col = cols.querySelector(`[data-place="${p}"]`);
+  const rec = {
+    col,
+    sep: hasSep ? cols.querySelector(`[data-sep="${p}"]`) : null,
+    slots: [...col.querySelectorAll(".slot")],
+    leaving: false,
+    timer: 0,
+  };
+  places.set(p, rec);
+  return rec;
+}
+
+function setLeaving(rec, leaving) {
+  rec.leaving = leaving;
+  rec.col.classList.toggle("leaving", leaving);
+  rec.sep?.classList.toggle("leaving", leaving);
+}
+
+function render() {
+  const n = String(value).length;
+  for (let p = 0; p < n; p++) {
+    const rec = places.get(p) ?? create(p);
+    if (rec.leaving) { clearTimeout(rec.timer); setLeaving(rec, false); }
+    const d = Math.floor(value / 10 ** p) % 10;
+    rec.slots.forEach((slot, k) => {
+      const r = wrap(k, d);
+      slot.style.setProperty("--r", r);
+      slot.toggleAttribute("data-near", Math.abs(r) <= 2);
+    });
+  }
+  for (const [p, rec] of places) {
+    if (p < n || rec.leaving) continue;
+    setLeaving(rec, true);
+    // let the numerals fade out while the row has already closed up, then drop the markup
+    rec.timer = setTimeout(() => {
+      rec.col.remove(); rec.sep?.remove(); places.delete(p);
+    }, 700);
+  }
+  const text = value.toLocaleString("en-US");
+  stage.setAttribute("aria-label", text);
+  if (document.activeElement !== input) input.value = value;
+}
+
+function set(v) {
+  value = Math.min(MAX, Math.max(0, Math.round(v)));
+  render();
+}
+
+input.addEventListener("input", () => { if (input.value !== "") set(+input.value); });
+input.addEventListener("blur", () => { input.value = value; });
+
+document.querySelector(".steps").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-step]");
+  if (b) set(value + +b.dataset.step);
+});
+
+document.getElementById("random").addEventListener("click", () => {
+  // a random number with a random digit count, so places appear and disappear too
+  const digits = 1 + Math.floor(Math.random() * 7);
+  set(Math.floor(Math.random() * 10 ** digits));
+});
+
+// Live: a ticker that mostly counts one way, sometimes turns around, sometimes jumps
+let timer = 0;
+let dir = 1;
+function tick() {
+  if (Math.random() < 0.18) dir = -dir;
+  const step = [1, 1, 1, 2, 3, 7, 12, 48, 130][Math.floor(Math.random() * 9)];
+  if ((dir > 0 && value + step > MAX) || (dir < 0 && value - step < 0)) dir = -dir;
+  set(value + dir * step);
+}
+liveBtn.addEventListener("click", () => {
+  const on = liveBtn.getAttribute("aria-pressed") !== "true";
+  liveBtn.setAttribute("aria-pressed", on);
+  clearInterval(timer);
+  if (on) { tick(); timer = setInterval(tick, 650); }
+});
+
+render();
+
+</script></body></html>

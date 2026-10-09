@@ -1,0 +1,5 @@
+{
+  "title": "Barrel roll number counter: digits glide between anchored slots (anchored-auto-layout)",
+  "description": "A live count up/count down number where every digit is a ten-numeral barrel. Each column is a grid of invisible slots; the slot a numeral occupies is its distance from the current digit, and each visible numeral is data-⚓️-fill on its slot with data-⚓️-transition=glide, so changing the number makes the numerals roll, tilt and fade into their new slots. Switch the roll between up/down and left/right and every numeral glides to the new geometry; add or drop a digit and the commas, numerals and an anchored backing lens glide to the new row. Controls: number input, step buttons, random, a live ticker, axis toggle, X-ray. Library CSS is inlined at the top of the CSS pane. Chrome-only (CSS anchor positioning, attr() types, CSS trig functions).",
+  "tags": "anchor-positioning,css,counter,odometer,animation"
+}
