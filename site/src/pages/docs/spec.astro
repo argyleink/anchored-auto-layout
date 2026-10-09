@@ -1,0 +1,18 @@
+---
+// SPEC.md, rendered verbatim at build time.
+import Docs from "../../layouts/Docs.astro";
+import { readRoot, render } from "../../lib/markdown";
+
+const md = readRoot("SPEC.md").replace(/^# .*\n/, "");
+const { html, headings } = render(md);
+const toc = headings.filter((h) => h.depth === 2).map((h) => ({ id: h.id, text: h.text.replace(/\s*\(.*\)$/, "") }));
+---
+
+<Docs
+  title="Full spec"
+  lede="<code>SPEC.md</code> from the repo, rendered on every build."
+  toc={toc}
+  wide
+>
+  <Fragment set:html={html} />
+</Docs>

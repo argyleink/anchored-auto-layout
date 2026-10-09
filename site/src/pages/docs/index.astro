@@ -1,0 +1,105 @@
+---
+import Docs from "../../layouts/Docs.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
+import AnnotatedCode from "../../components/AnnotatedCode.astro";
+import Note from "../../components/Note.astro";
+import Term from "../../components/Term.astro";
+import Callout from "../../components/Callout.astro";
+import { libraryBytes, allAttrs } from "../../lib/reference";
+
+const kb = (libraryBytes / 1024).toFixed(1);
+
+const toc = [
+  { id: "install", text: "Install" },
+  { id: "first-anchor", text: "Your first anchor" },
+  { id: "two-forms", text: "Named and implicit" },
+  { id: "autocomplete", text: "Editor autocomplete" },
+];
+
+const first = `<button data-⚓️-name="--save" popovertarget="save-tip">
+  Save
+</button>
+
+<div id="save-tip" popover="hint"
+     data-⚓️-to="--save"
+     data-⚓️-below
+     data-⚓️-align-x="center"
+     data-⚓️-try="flip-y">
+  Saved to drafts
+</div>`;
+---
+
+<Docs
+  title="Getting started"
+  lede="One stylesheet, then attributes. Nothing to initialise."
+  toc={toc}
+>
+  <h2 id="install">Install</h2>
+  <p>One CSS file, {kb}&nbsp;KB, {allAttrs.length} attributes.</p>
+  <CodeBlock lang="html" code={`<link rel="stylesheet" href="/anchored-auto-layout.css">`} />
+  <p>
+    Not on npm yet.<Note n={1}>v1.0.0 is unreleased. The package name and exports are already wired in <code>package.json</code>.</Note>{" "}
+    Until then, copy <a href="/anchored-auto-layout.css"><code>anchored-auto-layout.css</code></a> into your project.
+  </p>
+  <Callout tone="limit">
+    <p>Needs anchor positioning and typed <code>attr()</code>. <a href="/docs/browser-support/">Check your browser</a>.</p>
+  </Callout>
+
+  <h2 id="first-anchor">Your first anchor</h2>
+  <p>
+    Name an <Term id="anchor" title="Anchor" tip="Any element with data-⚓️-name.">anchor</Term>, point a{" "}
+    <Term id="target" title="Target" tip="An element placed against an anchor. It leaves the flow automatically.">target</Term> at it, say which edge goes where.
+  </p>
+
+  <AnnotatedCode
+    id="first"
+    code={first}
+    notes={[
+      { line: 1, text: "The button is an anchor named <code>--save</code>." },
+      { line: 6, text: "The popover's anchor. Edge attributes after it refer to <code>--save</code>." },
+      { line: 7, text: "Top edge on the button's bottom edge." },
+      { line: 8, text: "Centred on the button." },
+      { line: 9, text: "No room below? It flips above." },
+    ]}
+  />
+
+  <div class="live">
+    <button class="btn" data-⚓️-name="--save" popovertarget="save-tip">Save</button>
+    <div id="save-tip" class="live-tip" popover="hint" data-⚓️-to="--save" data-⚓️-below data-⚓️-align-x="center" data-⚓️-try="flip-y">Saved to drafts</div>
+  </div>
+  <p>That's the markup above, live. Press Save.</p>
+
+  <h2 id="two-forms">Named and implicit</h2>
+  <p>Without a value, an edge attribute uses <code>data-⚓️-to</code>. With one, it picks its own anchor, so one element can follow two.</p>
+  <CodeBlock lang="html" code={`<div data-⚓️-to="--card" data-⚓️-below data-⚓️-sync-width></div>
+<aside data-⚓️-align-top="--figure-3" data-⚓️-after="--article"></aside>`} highlight={[2]} />
+  <p>The second is a margin note, like the ones on this page.</p>
+
+  <h2 id="autocomplete">Editor autocomplete</h2>
+  <p>The package ships VS Code <a href="https://code.visualstudio.com/api/extension-guides/custom-data-tutorial">HTML custom data</a> for every attribute.</p>
+  <CodeBlock lang="json" caption=".vscode/settings.json" code={`{
+  "html.customData": [
+    "./node_modules/anchored-auto-layout/anchored-auto-layout.html-data.json"
+  ]
+}`} />
+</Docs>
+
+<style>
+  .live {
+    display: grid;
+    place-items: center;
+    padding-block: 3rem 5rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--paper-raised);
+  }
+  .live-tip {
+    margin-block-start: 8px;
+    padding: 0.4rem 0.7rem;
+    font-size: var(--small);
+    background: var(--ink);
+    color: var(--paper);
+    border: 0;
+    border-radius: var(--radius);
+  }
+</style>

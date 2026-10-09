@@ -1,544 +1,270 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import LayoutSwitcher from "../components/LayoutSwitcher.svelte";
-import PowerExamples from "../components/PowerExamples.svelte";
+import Base from "../layouts/Base.astro";
+import CodeBlock from "../components/CodeBlock.astro";
+import AttrStage from "../components/AttrStage.astro";
+import { libraryBytes, allAttrs } from "../lib/reference";
+import { recipes } from "../lib/recipes";
+import { demos } from "../lib/demos";
+
+const kb = (libraryBytes / 1024).toFixed(1);
+const picks = recipes.filter((r) => r.hasThumb).slice(0, 6);
+
+const shell = `<body data-⚓️-root>
+  <header data-⚓️-pin-top data-⚓️-pin-x>…</header>
+  <nav data-⚓️-before="--page" data-⚓️-stretch-y="--page">…</nav>
+  <main data-⚓️-name="--page">…</main>
+  <footer data-⚓️-to="--page" data-⚓️-below data-⚓️-stretch-x>…</footer>
+</body>`;
+
+const more = [
+  { attr: "try", text: "No room below? It flips." },
+  { attr: "sync-width", text: "Size from the anchor." },
+  { attr: "scope-name", text: "Repeat a component safely." },
+];
 ---
 
-<Layout title="Home" bodyHeightDesktop="2850px" bodyHeightMobile="5250px">
-  <section class="hero wrap">
-    <p class="eyebrow">Zero-JS constraint layout</p>
-    <h1>Anchored Auto Layout</h1>
-    <p class="lede">
-      A declarative, Auto&nbsp;Layout&#8209;inspired CSS utility library powered by the
-      CSS Anchor Positioning API. Bind elements to one another across completely
-      different DOM trees &mdash; no ResizeObservers, no z&#8209;index wars, no portals.
+<!-- The landing page is a column of regions. Only the first (the hero) is in
+     flow; each one after it is anchored below the one before and stretched
+     to the hero's width. The footer hangs below the last. -->
+<Base title="Home" main="home" end="--recipes">
+  <section class="hero" data-⚓️-name="--hero" aria-labelledby="hero-title" data-xray-label="--hero · in flow">
+    <h1 id="hero-title">Layout by relationship.</h1>
+    <p class="pitch">CSS anchor positioning, written as HTML attributes. No JavaScript.</p>
+    <p class="ctas">
+      <a class="btn btn-ink" href="/docs/">Get started</a>
+      <a class="btn" href="/recipes/">Recipes</a>
     </p>
-    <!-- Another high-level container using the library: "Read the docs"
-         is data-⚓️-after "Try the playground", not a flex row. -->
-    <div class="cta" data-⚓️-root>
-      <a class="btn btn-primary" href="/playground" data-⚓️-name="--cta-primary">Try the playground</a>
-      <a
-        class="btn btn-ghost"
-        href="/docs"
-        data-⚓️-to="--cta-primary"
-        data-⚓️-after
-        data-⚓️-align-top
-      >
-        Read the docs
-      </a>
-    </div>
+    <p class="label">One CSS file · {kb} KB · {allAttrs.length} attributes</p>
+  </section>
 
-    <!--
-      A pure-CSS "x-ray" toggle: this checkbox drives body:has(#anchor-
-      reveal:checked) below, outlining every anchor (data-⚓️-name) and
-      target (data-⚓️-to) on the page and labeling it via content:attr() —
-      no JS, same zero-JS constraint the library itself holds to. Point:
-      the nav, the CTA row, the inspiration/"why" cards below all LOOK
-      like plain flex/grid, and this proves every one of them is actually
-      anchor-positioned under the hood.
-    -->
-    <label class="reveal-toggle">
-      <input type="checkbox" id="anchor-reveal" />
-      <span>⚓️ Reveal the anchors</span>
-      <span class="reveal-toggle-hint">— the nav above, everything below: all anchor-positioned, not flex or grid</span>
-    </label>
-
-    <div class="hero-demo">
-      <p>This isn't a mockup — click it</p>
+  <section
+    class="region demo shell-region"
+    aria-label="Live demo"
+    data-⚓️-name="--demo"
+    data-⚓️-below="--hero"
+    data-⚓️-stretch-x="--hero"
+    data-xray-label="--demo · below=--hero stretch-x=--hero"
+  >
+    <!-- Drag the anchor; the target follows because it's anchored. The
+         script only moves the anchor (your input) and swaps one value. -->
+    <div class="hero-stage" data-⚓️-root data-⚓️-scope="all" data-hero-stage>
       <button
-        class="btn btn-ghost demo-trigger"
-        data-⚓️-name="--hero-trigger"
-        popovertarget="hero-tooltip"
         type="button"
-      >
-        Click this button
-      </button>
+        class="h-anchor"
+        data-⚓️-name="--anchor"
+        data-hero-anchor
+        aria-label="The anchor. Drag it, or focus it and use the arrow keys."
+        style="inset-inline-start: 38%; inset-block-start: 40%"
+      >drag me</button>
       <div
-        id="hero-tooltip"
-        popover="hint"
-        class="demo-tooltip"
-        data-⚓️-to="--hero-trigger"
-        data-⚓️-above
-        data-⚓️-align-leading
-        data-⚓️-try="flip-y"
-        data-⚓️-transition="morph"
-        data-⚓️-morph-from
-      >
-        <div class="demo-tooltip-inner">
-          <code>data-⚓️-above data-⚓️-try="flip-y"</code>
-          <p>This tooltip is real CSS, anchored to the button above — and it'd flip below on its own if there wasn't room to show above.</p>
-        </div>
-      </div>
+        class="h-target"
+        data-hero-target
+        data-⚓️-to="--anchor"
+        data-⚓️-side="after"
+        data-⚓️-align-y="center"
+        data-⚓️-tween
+        data-⚓️-transition="glide"
+      >target</div>
     </div>
-  </section>
-
-  <section class="wrap">
-    <p class="eyebrow">See it move</p>
-    <h2>This isn't a demo box. It's this actual page.</h2>
-    <p class="lede switcher-lede">
-      The controls below re-anchor the real header and the real content
-      you're reading &mdash; not a miniature stand-in. Flip the topnav into a
-      sidenav, or turn every section on this page into its own
-      tweetdeck-style scrolling column. The same attributes doing it
-      everywhere else on this site, just pointed at the real thing.
-    </p>
-    <LayoutSwitcher client:load />
-  </section>
-
-  <section class="wrap">
-    <p class="eyebrow">Watch it reflow</p>
-    <h2>A grid that never jumps.</h2>
-    <p class="lede switcher-lede">
-      Drag the corner to resize. Every tile is anchored to its own grid
-      cell (<code>anchor-scope</code> keeps 24 identical anchor names from
-      colliding) and stretched to fill it with
-      <code>data-⚓️-fill</code>. The grid itself
-      still reflows instantly, the way grids always have &mdash; it's the
-      anchored content riding along that animates, interruptible
-      mid-flight, no JavaScript, no View Transitions.
-    </p>
-    <!--
-      Recreates bramus's "Animating CSS Grid Layouts with CSS Anchor
-      Positioning" technique (bram.us, 2026-09-07 / codepen.io/bramus/pen/
-      ogBYjgm) using this library's own attributes instead of hand-rolled
-      CSS. Each .grid-tile is invisible structure only (it's what actually
-      occupies a grid track and reflows with the grid) - the visible,
-      numbered box is .grid-tile-content, a separate anchor-positioned
-      layer stretched to fill its own tile via data-⚓️-fill. The
-      grid reflows the invisible tiles instantly (that's just grid doing
-      grid things); the visible content is what has a transition, so it's
-      the only part that visibly animates into its new spot.
-    -->
-    <div class="grid-reflow-demo">
-      <div class="grid-reflow-grid" data-⚓️-root>
-        {Array.from({ length: 24 }, (_, i) => i + 1).map((n) => (
-          <div class="grid-tile" data-⚓️-name="--grid-tile" data-⚓️-scope-name="--grid-tile">
-            <div class="grid-tile-content" data-⚓️-to="--grid-tile" data-⚓️-fill>
-              {n}
-            </div>
-          </div>
+    <div class="demo-bar">
+      <div class="seg" role="group" aria-label="data-⚓️-side">
+        {["above", "below", "before", "after"].map((s) => (
+          <button type="button" aria-pressed={String(s === "after")} data-side={s}>{s}</button>
         ))}
       </div>
+      <code class="readout" data-hero-readout>&lt;div data-⚓️-to="--anchor" data-⚓️-side="after" data-⚓️-align-y="center"&gt;</code>
     </div>
   </section>
 
-  <section class="wrap">
-    <p class="eyebrow">Inspirations</p>
-    <!--
-      This row's layout is the library, not a grid: card 1 stays in normal
-      flow (it's the row's height/width reference); cards 2 and 3 are each
-      anchored data-⚓️-after the previous card, data-⚓️-align-top to stay on
-      one line, and data-⚓️-sync-width="--insp-1" to match card 1's width.
-      Falls back to plain block stacking under 720px (see the media query
-      below) — anchor positioning doesn't wrap, so a real responsive layout
-      still needs a breakpoint, same as it would with flex/grid.
-    -->
-    <div class="anchor-row row-3" data-⚓️-root>
-      <div class="column" data-⚓️-name="--insp-1">
-        <h3>iOS Auto Layout</h3>
-        <p>
-          The philosophy of defining layout through relationships
-          (&ldquo;View A's leading edge equals View B's trailing edge&rdquo;)
-          rather than nested document flow.
-        </p>
-      </div>
-      <div
-        class="column"
-        data-⚓️-to="--insp-1"
-        data-⚓️-name="--insp-2"
-        data-⚓️-after
-        data-⚓️-align-top
-        data-⚓️-sync-width="--insp-1"
-        data-⚓️-sync-height="--insp-1"
-      >
-        <h3>Tailwind CSS</h3>
-        <p>
-          The ergonomic, HTML-first developer experience of keeping styling
-          logic co-located with markup.
-        </p>
-      </div>
-      <div
-        class="column"
-        data-⚓️-to="--insp-2"
-        data-⚓️-after
-        data-⚓️-align-top
-        data-⚓️-sync-width="--insp-1"
-        data-⚓️-sync-height="--insp-1"
-      >
-        <h3>Logical Properties</h3>
-        <p>
-          Natively embracing <code>start</code> and <code>end</code> to make
-          every layout automatically RTL and i18n-friendly.
-        </p>
-      </div>
+  <section
+    class="region more shell-region"
+    aria-labelledby="more-title"
+    data-⚓️-name="--more"
+    data-⚓️-below="--demo"
+    data-⚓️-stretch-x="--hero"
+    data-xray-label="--more · below=--demo stretch-x=--hero"
+  >
+    <h2 id="more-title">Things you stop writing JavaScript for.</h2>
+    <div class="stages">
+      {more.map((m) => (
+        <div>
+          <AttrStage demo={demos[m.attr]} id={`home-${m.attr}`} />
+          <p class="stage-cap"><a href={`/docs/reference/#${m.attr}`}><code>data-⚓️-{m.attr}</code></a> {m.text}</p>
+        </div>
+      ))}
     </div>
   </section>
 
-  <section class="wrap">
-    <p class="eyebrow">Why you need this</p>
-    <div class="anchor-row row-4" data-⚓️-root>
-      <div class="column" data-⚓️-name="--why-1">
-        <h3>The end of z-index wars</h3>
-        <p>
-          Combine it with the native <code>popover</code> attribute to hoist
-          elements to the browser's Top Layer &mdash; physically above the
-          DOM, geometrically tethered to its trigger.
-        </p>
-      </div>
-      <div
-        class="column"
-        data-⚓️-to="--why-1"
-        data-⚓️-name="--why-2"
-        data-⚓️-after
-        data-⚓️-align-top
-        data-⚓️-sync-width="--why-1"
-        data-⚓️-sync-height="--why-1"
-      >
-        <h3>Zero-JavaScript math</h3>
-        <p>
-          Need a sidebar exactly 50% of the viewport minus 32px? Use the
-          built-in multiplier and offset variables in your HTML.
-          <code>calc()</code> handles the rest at 60fps.
-        </p>
-      </div>
-      <div
-        class="column"
-        data-⚓️-to="--why-2"
-        data-⚓️-name="--why-3"
-        data-⚓️-after
-        data-⚓️-align-top
-        data-⚓️-sync-width="--why-1"
-        data-⚓️-sync-height="--why-1"
-      >
-        <h3>Automated collision resolution</h3>
-        <p>
-          Add <code>data-⚓️-try="flip-y"</code> and the browser's native
-          engine flips the element automatically when it hits the viewport edge.
-        </p>
-      </div>
-      <div
-        class="column"
-        data-⚓️-to="--why-3"
-        data-⚓️-after
-        data-⚓️-align-top
-        data-⚓️-sync-width="--why-1"
-        data-⚓️-sync-height="--why-1"
-      >
-        <h3>Visual grouping via emoji</h3>
-        <p>
-          The <code>⚓️</code> namespace instantly separates structural
-          constraint attributes from styling classes like Tailwind.
-        </p>
-      </div>
-    </div>
+  <section
+    class="region dogfood shell-region"
+    aria-labelledby="dogfood-title"
+    data-⚓️-name="--dogfood"
+    data-⚓️-below="--more"
+    data-⚓️-stretch-x="--hero"
+    data-xray-label="--dogfood · below=--more stretch-x=--hero"
+  >
+    <h2 id="dogfood-title">This site is laid out with it.</h2>
+    <p>Only <code>&lt;main&gt;</code> is in normal flow. Everything else hangs off it.</p>
+    <CodeBlock code={shell} caption="Every page" />
+    <p><button type="button" class="btn" aria-pressed="false" data-xray-toggle-proxy>Show the constraints</button></p>
   </section>
 
-  <section class="wrap">
-    <p class="eyebrow">What this actually enables</p>
-    <h2>Not "possible with CSS." Actually good with it.</h2>
-    <p class="lede">
-      Five real UI patterns, two lifted straight from iOS Auto Layout &mdash;
-      every one of them anchor-positioned, live, right here.
-    </p>
-    <PowerExamples client:load />
+  <section
+    class="region recipes shell-region"
+    aria-labelledby="recipes-title"
+    data-⚓️-name="--recipes"
+    data-⚓️-below="--dogfood"
+    data-⚓️-stretch-x="--hero"
+    data-xray-label="--recipes · below=--dogfood stretch-x=--hero"
+  >
+    <h2 id="recipes-title">Recipes</h2>
+    <ul class="thumbs" role="list">
+      {picks.map((r) => (
+        <li>
+          <a href={`/recipes/${r.slug}/`}>
+            <img src={`/recipes-thumbs/${r.slug}.jpg`} alt="" width="1200" height="750" loading="lazy" decoding="async" />
+            <span>{r.title}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p><a href="/recipes/">All {recipes.length} recipes →</a></p>
   </section>
+</Base>
 
-  <section class="wrap">
-    <p class="eyebrow">Gotchas &amp; limitations</p>
-    <div class="column" style="max-width: 40rem;">
-      <h3>Extrinsic vs. intrinsic sizing</h3>
-      <p>
-        This library pulls elements out of normal document flow
-        (<code>position: absolute</code>). Elements won't push siblings down
-        when their text wraps &mdash; design components to handle internal
-        overflow (<code>overflow-y: auto</code>) if they hold dynamic content.
-      </p>
-    </div>
-  </section>
-</Layout>
+<script>
+  const stage = document.querySelector<HTMLElement>("[data-hero-stage]");
+  const anchor = document.querySelector<HTMLElement>("[data-hero-anchor]");
+  const target = document.querySelector<HTMLElement>("[data-hero-target]");
+  const readout = document.querySelector<HTMLElement>("[data-hero-readout]");
+  if (stage && anchor && target && readout) {
+    const show = () => {
+      const side = target.getAttribute("data-⚓️-side");
+      const axis = side === "above" || side === "below" ? "x" : "y";
+      readout.textContent = `<div data-⚓️-to="--anchor" data-⚓️-side="${side}" data-⚓️-align-${axis}="center">`;
+    };
+
+    // Side: one value swap, plus the centring on the other axis.
+    const buttons = document.querySelectorAll<HTMLButtonElement>("[data-side]");
+    buttons.forEach((b) =>
+      b.addEventListener("click", () => {
+        const side = b.dataset.side!;
+        const vertical = side === "above" || side === "below";
+        target.setAttribute("data-⚓️-side", side);
+        target.removeAttribute(vertical ? "data-⚓️-align-y" : "data-⚓️-align-x");
+        target.setAttribute(vertical ? "data-⚓️-align-x" : "data-⚓️-align-y", "center");
+        buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        show();
+      }),
+    );
+
+    // Dragging moves the anchor. That's input, not layout: the target is
+    // never touched.
+    const place = (xPct: number, yPct: number) => {
+      anchor.style.insetInlineStart = `${Math.min(84, Math.max(0, xPct))}%`;
+      anchor.style.insetBlockStart = `${Math.min(80, Math.max(0, yPct))}%`;
+    };
+    let drag: { dx: number; dy: number } | null = null;
+    anchor.addEventListener("pointerdown", (e) => {
+      const r = anchor.getBoundingClientRect();
+      drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+      anchor.setPointerCapture(e.pointerId);
+      stage.classList.add("dragging");
+    });
+    anchor.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      const s = stage.getBoundingClientRect();
+      place(((e.clientX - drag.dx - s.left) / s.width) * 100, ((e.clientY - drag.dy - s.top) / s.height) * 100);
+    });
+    const end = () => { drag = null; stage.classList.remove("dragging"); };
+    anchor.addEventListener("pointerup", end);
+    anchor.addEventListener("pointercancel", end);
+    anchor.addEventListener("keydown", (e) => {
+      const step = e.shiftKey ? 10 : 3;
+      const d = ({ ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] } as Record<string, number[]>)[e.key];
+      if (!d) return;
+      e.preventDefault();
+      place(parseFloat(anchor.style.insetInlineStart) + d[0], parseFloat(anchor.style.insetBlockStart) + d[1]);
+    });
+    show();
+  }
+</script>
 
 <style>
-  /* Columns mode (LayoutSwitcher.svelte, driven by document.body's
-     data-macro-mode) - every real section on this page becomes an
-     anchor-chained, independently scrollable column instead of a
-     stacked row. :global() is needed for the body[data-macro-mode]
-     part specifically: body belongs to Layout.astro, not this file,
-     and Astro scopes each component's styles to elements it rendered
-     itself - section (this file's own element) stays normally scoped. */
-  :global(body[data-macro-mode="columns"]) section {
-    width: 20rem;
-    max-width: 82vw;
-    flex: none;
-    height: 100%;
-    overflow-y: auto;
-    box-sizing: border-box;
-    padding-block: var(--space-8);
-    /* .wrap's own margin-inline: auto (real centering, fine for normal-
-       flow use) fights an abspos box with a definite width and only one
-       inset set - confirmed live it introduced a large unwanted gap
-       between columns instead of a flush chain. */
-    margin-inline: 0;
+  /* Sizes and gaps only. Placement is the attributes. */
+  :global(.shell-main.home) {
+    max-inline-size: var(--wide);
+    margin-inline: max(var(--gutter), (100% - var(--wide)) / 2);
+    padding-block-start: calc(var(--bar) + var(--space-24));
   }
+  .region { margin-block-start: var(--space-32); }
+  .region.demo { margin-block-start: var(--space-16); }
 
-  .hero {
-    padding-block: var(--space-24) var(--space-16);
-  }
+  .hero h1 { font-size: clamp(3rem, 1.4rem + 7vw, 7rem); font-stretch: 62%; font-weight: 900; line-height: 0.88; }
+  .pitch { margin-block-start: var(--space-6); font-size: 1.25rem; line-height: 1.4; color: var(--ink-2); max-inline-size: 28rem; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block: var(--space-8) var(--space-6); }
 
-  .hero h1 {
-    font-size: clamp(2.5rem, 5vw, 4.25rem);
-    margin-block: var(--space-4);
-  }
-
-  .switcher-lede.lede {
-    max-width: 34rem;
-  }
-
-  section h2 {
-    font-size: clamp(1.5rem, 3vw, 2rem);
-    margin-block: var(--space-2) var(--space-4);
-  }
-
-  .lede {
-    max-width: 40rem;
-    font-size: 1.15rem;
-  }
-
-  .cta {
-    margin-top: var(--space-8);
-  }
-
-  .cta [data-⚓️-after] {
-    margin-inline-start: var(--space-4);
-  }
-
-  .hero-demo {
-    margin-top: var(--space-12);
-  }
-
-  .hero-demo p {
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--ink-faint);
-    margin-bottom: var(--space-3);
-  }
-
-  .reveal-toggle {
-    display: inline-flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin-top: var(--space-6);
-    font-size: 0.85rem;
-    color: var(--ink-soft);
-    cursor: pointer;
-  }
-
-  .reveal-toggle input {
-    accent-color: var(--accent);
-  }
-
-  .reveal-toggle span:first-of-type {
-    font-weight: 600;
-    color: var(--ink);
-  }
-
-  .reveal-toggle-hint {
-    color: var(--ink-faint);
-  }
-
-  @media (max-width: 720px) {
-    .reveal-toggle-hint {
-      display: none;
-    }
-  }
-
-  /* The reveal itself: outline every anchor (data-⚓️-name, the "provider")
-     and target (data-⚓️-to, the "consumer") on the homepage and label it
-     via content:attr() — pure CSS, driven by :has(), same zero-JS
-     constraint the library itself holds to. Two different outline colors
-     + corner labels so you can trace which relationship is which, since
-     several elements here (main sections aside) are BOTH an anchor for
-     one relationship and a target of another. */
-  body:has(#anchor-reveal:checked) [data-⚓️-name] {
-    outline: 2px dashed var(--accent);
-    outline-offset: 3px;
-  }
-
-  body:has(#anchor-reveal:checked) [data-⚓️-to] {
-    outline: 2px dashed #c2410c;
-    outline-offset: 3px;
-  }
-
-  body:has(#anchor-reveal:checked) [data-⚓️-name]::after {
-    content: "⚓️ " attr(data-⚓️-name);
-    position: absolute;
-    inset-block-start: -1.6rem;
-    inset-inline-start: -2px;
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
-    line-height: 1;
-    white-space: nowrap;
-    color: var(--paper);
-    background: var(--accent);
-    padding: 3px 6px;
-    border-radius: 4px;
-    pointer-events: none;
-    z-index: 20;
-  }
-
-  body:has(#anchor-reveal:checked) [data-⚓️-to]::before {
-    content: "→ " attr(data-⚓️-to);
-    position: absolute;
-    inset-block-end: -1.6rem;
-    inset-inline-start: -2px;
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
-    line-height: 1;
-    white-space: nowrap;
-    color: var(--paper);
-    background: #c2410c;
-    padding: 3px 6px;
-    border-radius: 4px;
-    pointer-events: none;
-    z-index: 20;
-  }
-
-  .demo-trigger {
-    cursor: pointer;
-    font: inherit;
-  }
-
-  .demo-tooltip {
-    margin: 0;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--paper);
-    box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.18);
-    padding: var(--space-4);
-    width: 18rem;
-  }
-
-  /* Same fix as the playground panel: the AIM morph animates width/height
-     from the trigger's collapsed size up to full size, and the text inside
-     can't itself compress — without this, it overflowed the shrinking box
-     every frame, visibly changing the page's scrollable area mid-transition
-     instead of just being masked by it. */
-  .demo-tooltip-inner {
-    width: 100%;
-    height: 100%;
+  /* Demo */
+  .hero-stage {
+    block-size: clamp(18rem, 36vw, 26rem);
     overflow: clip;
-  }
-
-  .demo-tooltip code {
-    display: inline-block;
-    margin-bottom: var(--space-2);
-    font-size: 0.72rem;
-  }
-
-  .demo-tooltip p {
-    font-size: 0.88rem;
-    margin: 0;
-  }
-
-  /* Grid reflow demo. .grid-tile is a plain, unstyled grid item — it's
-     the thing that actually occupies a track and reflows with the grid
-     (instantly, same as any grid always has). .grid-tile-content is the
-     only visible box, anchor-positioned to fill its own tile via
-     data-⚓️-fill and given its own transition — it's the only
-     layer that animates, which is what makes the *content* look like it
-     glides into its new spot while the grid itself just does normal
-     grid things underneath it. */
-  .grid-reflow-demo {
-    border: 1px dashed var(--line);
+    border: 1px solid var(--rule);
     border-radius: var(--radius);
-    background: var(--paper-dim);
-    padding: var(--space-6);
-    /* the whole point: let visitors resize this directly instead of
-       requiring they resize their actual browser window to see it. */
-    resize: horizontal;
-    overflow: auto;
-    max-width: 100%;
-    min-width: 16rem;
+    background: var(--paper-raised);
+    background-image: radial-gradient(var(--rule) 1px, transparent 1px);
+    background-size: 16px 16px;
+    touch-action: none;
   }
-
-  .grid-reflow-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, 4.5rem);
-    gap: var(--space-3);
+  .h-anchor {
+    position: absolute;
+    inline-size: 7rem;
+    block-size: 3.25rem;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--red);
+    background: color-mix(in oklab, var(--red) 6%, var(--paper-raised));
+    border: 1.5px dashed var(--red);
+    border-radius: var(--radius);
+    cursor: grab;
   }
-
-  .grid-tile {
-    aspect-ratio: 1;
-    height: auto;
-  }
-
-  .grid-tile-content {
-    display: grid;
-    place-items: center;
+  .dragging .h-anchor { cursor: grabbing; border-style: solid; }
+  .h-target {
+    padding: 0.5rem 0.75rem;
+    font-family: var(--mono);
+    font-size: 0.72rem;
     background: var(--ink);
     color: var(--paper);
     border-radius: var(--radius);
-    font-weight: 600;
-    font-size: 0.9rem;
-    box-sizing: border-box;
-    /* width/height matching the tile's own size (see the grid's
-       auto-fill track size below) are NOT redundant with data-⚓️-fill's
-       inset: anchor(inside) — confirmed live, without them this
-       visibly collapses to ~0px width partway through every reflow
-       transition, even though the size never actually needed to
-       change (only the position). See SPEC.md, Known Browser
-       Limitations. */
-    width: 4.5rem;
-    height: 4.5rem;
-    transition: inset 0.2s ease;
+    pointer-events: none;
   }
+  /* The gap. Under data-⚓️-tween, above/before sit on the START inset and
+     are pulled back by translate: -100%, so their gap is a negative start
+     margin. */
+  .h-target[data-⚓️-side="below"] { margin-block-start: 10px; }
+  .h-target[data-⚓️-side="above"] { margin-block-start: -10px; }
+  .h-target[data-⚓️-side="after"] { margin-inline-start: 10px; }
+  .h-target[data-⚓️-side="before"] { margin-inline-start: -10px; }
 
-  /* Card rows built with the library instead of grid/flex — see the HTML
-     comment above the first row. data-⚓️-root just gives the row a
-     positioned containing block; everything else is data-⚓️-* attributes. */
-  .anchor-row {
-    min-height: 1px; /* height comes from card 1, the only in-flow child */
-  }
+  .demo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); margin-block-start: var(--space-4); }
+  .readout { background: none !important; padding: 0 !important; font-size: 0.75rem; color: var(--ink-2); overflow-wrap: anywhere; }
 
-  /* the reveal's anchor-name labels sit just above each card's top edge —
-     without extra clearance here they collide with the eyebrow heading
-     right above the row. */
-  body:has(#anchor-reveal:checked) .anchor-row {
-    margin-top: var(--space-8);
-  }
+  h2 { margin-block-end: var(--space-8); }
 
-  .anchor-row .column:first-child {
-    box-sizing: border-box;
-  }
+  .stages { display: grid; gap: var(--space-8); grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+  .stage-cap { margin-block-start: var(--space-3); font-size: var(--small); color: var(--ink-2); }
+  .stage-cap a { text-decoration: none; }
 
-  .row-3 .column:first-child {
-    width: calc((100% - var(--space-8) * 2) / 3);
-  }
+  .dogfood p { color: var(--ink-2); }
+  .dogfood h2 { margin-block-end: var(--space-4); }
+  .dogfood :global(.code) { margin-block: var(--space-8); }
 
-  .row-4 .column:first-child {
-    width: calc((100% - var(--space-8) * 3) / 4);
-  }
+  .thumbs { display: grid; gap: var(--space-8) var(--space-6); grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+  .thumbs a { display: grid; gap: var(--space-3); text-decoration: none; font-weight: 650; font-stretch: 90%; line-height: 1.3; }
+  .thumbs a:hover span { text-decoration: underline; }
+  .thumbs img { inline-size: 100%; block-size: auto; aspect-ratio: 8 / 5; object-fit: cover; border: 1px solid var(--rule); border-radius: var(--radius); }
+  .recipes > p { margin-block-start: var(--space-8); }
 
-  .anchor-row [data-⚓️-after] {
-    margin-inline-start: var(--space-8);
-  }
-
-  /* Anchor positioning doesn't wrap — same as it would with flex/grid,
-     a real responsive layout still needs an explicit breakpoint. Below it,
-     drop every chained card back into normal block flow. */
-  @media (max-width: 720px) {
-    .anchor-row {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-6);
-    }
-
-    .anchor-row .column {
-      position: static;
-      width: auto;
-      height: auto;
-      margin-inline-start: 0;
-    }
+  @supports not (anchor-name: attr(data-x type(<custom-ident>))) {
+    .region.region { position: static; }
   }
 </style>

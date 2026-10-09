@@ -1,35 +1,19 @@
 ---
-import Layout from "../layouts/Layout.astro";
+import Base from "../layouts/Base.astro";
 import Playground from "../components/Playground.svelte";
 ---
 
-<Layout
-  title="Playground"
-  description="Configure Anchored Auto Layout attributes live and watch the CSS Anchor Positioning engine handle it."
-  bodyHeightDesktop="1700px"
-  bodyHeightMobile="2900px"
->
-  <section class="wrap">
-    <p class="eyebrow">Playground</p>
-    <h1>Configure it live</h1>
-    <p class="lede">
-      Every control below maps to a real <code>data-⚓️-*</code> attribute on the
-      panel. Nothing here is JavaScript positioning &mdash; the browser's native
-      anchor engine does the math, the flipping, and the morph.
-    </p>
-
-    <Playground client:load />
-  </section>
-</Layout>
+<Base title="Playground" description="Flip Anchored Auto Layout attributes on a live panel and read the markup." main="pg">
+  <header class="pg-head">
+    <h1>Playground</h1>
+    <p class="lede">Every control sets a real <code>data-⚓️-*</code> attribute. Copy the markup when it looks right.</p>
+  </header>
+  <Playground client:load />
+</Base>
 
 <style>
-  h1 {
-    font-size: clamp(2rem, 4vw, 2.75rem);
-    margin-block: var(--space-2) var(--space-4);
-  }
-
-  .lede {
-    max-width: 40rem;
-    margin-bottom: var(--space-12);
-  }
+  /* No sidebar on this page: centre the wide column. */
+  :global(.shell-main.pg) { max-inline-size: var(--wide); margin-inline: max(var(--gutter), (100% - var(--wide)) / 2); }
+  .pg-head { margin-block-end: var(--space-12); }
+  .lede { margin-block-start: var(--space-6); font-size: 1.2rem; line-height: 1.45; color: var(--ink-2); max-inline-size: 34rem; }
 </style>

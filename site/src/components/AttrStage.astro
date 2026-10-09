@@ -1,0 +1,163 @@
+---
+// One live stage for the attribute reference (see lib/demos.ts). The stage is
+// a data-⚓️-root with its own anchor scope, so every stage can call its
+// anchor --a without colliding with the others.
+import type { Demo, Option } from "../lib/demos";
+
+interface Props { demo: Demo; id: string }
+const { demo, id } = Astro.props;
+const P = "data-⚓️-";
+
+const matches = (o: Option) =>
+  (o.on ? true : Object.entries(o.attrs ?? {}).every(([k, v]) => demo.base[k] === v) &&
+    Object.keys(o.attrs ?? {}).length === Object.keys(demo.base).length) &&
+  (o.style ? o.style === (demo.style ?? o.style) : true);
+const pressed = (demo.controls ?? []).map((c) => {
+  if (c.options.some((o) => o.style)) return 0;
+  if (c.options[0].on) return 0;
+  const i = c.options.findIndex(matches);
+  return i < 0 ? 0 : i;
+});
+const firstStyle = (demo.controls ?? []).flatMap((c, ci) => c.options.filter((o, oi) => o.style && oi === pressed[ci]).map((o) => o.style));
+const targetStyle = [demo.style, ...firstStyle].filter(Boolean).join(";") || undefined;
+const scopeAttrs = demo.kind === "scope" ? demo.base : {};
+const cards = ["Alpha", "Beta", "Gamma"];
+---
+
+<figure class="stage-fig" data-stage={id}>
+  {demo.kind === "scope" ? (
+    <div class="stage scope-stage" data-⚓️-root>
+      {cards.map((c) => (
+        <div class="st-card" data-⚓️-name="--card" {...scopeAttrs}>
+          {c}
+          <span class="st-badge" data-⚓️-to="--card" data-⚓️-align-top data-⚓️-align-trailing>{c[0]}</span>
+        </div>
+      ))}
+    </div>
+  ) : (
+    <div class:list={["stage", { big: demo.big, low: demo.low, noanchor: demo.anchor === false }]} data-⚓️-root data-⚓️-scope="all">
+      {demo.anchor !== false && <div class="st-anchor" data-⚓️-name="--a">anchor</div>}
+      <div class="st-target" style={targetStyle} {...demo.base}>target</div>
+    </div>
+  )}
+  {demo.controls && (
+    <div class="st-controls">
+      {demo.controls.map((c, ci) => (
+        <div class="st-group seg" role="group" aria-label={c.label}>
+          <span class="label">{c.label}</span>
+          {c.options.map((o, oi) => (
+            <button type="button" aria-pressed={String(oi === pressed[ci])} data-opt={JSON.stringify(o)}>{o.label}</button>
+          ))}
+        </div>
+      ))}
+    </div>
+  )}
+  <figcaption><code class="st-readout" data-readout></code></figcaption>
+</figure>
+
+<script>
+  // Controls only swap attributes; the library does the layout.
+  document.querySelectorAll<HTMLElement>("[data-stage]").forEach((fig) => {
+    const target = fig.querySelector<HTMLElement>(".st-target");
+    const readout = fig.querySelector<HTMLElement>("[data-readout]")!;
+    const show = () => {
+      const el = target ?? fig.querySelector<HTMLElement>(".st-card")!;
+      const attrs = [...el.attributes]
+        .filter((at) => at.name.startsWith("data-⚓️-") || at.name === "style")
+        .map((at) => (at.value === "" ? at.name : `${at.name}="${at.value}"`));
+      readout.textContent = `<${target ? "div" : "div class=\"card\""} ${attrs.join(" ")}>`;
+    };
+    fig.querySelectorAll<HTMLElement>(".st-group").forEach((group) => {
+      const buttons = [...group.querySelectorAll<HTMLButtonElement>("button")];
+      const opts = buttons.map((b) => JSON.parse(b.dataset.opt!));
+      const keys = new Set(opts.flatMap((o) => Object.keys(o.attrs ?? {})));
+      buttons.forEach((b, i) =>
+        b.addEventListener("click", () => {
+          const o = opts[i];
+          const els = o.on ? [...fig.querySelectorAll<HTMLElement>(o.on)] : [target!];
+          for (const el of els) {
+            if (o.attrs) {
+              keys.forEach((k) => el.removeAttribute(k));
+              Object.entries(o.attrs as Record<string, string>).forEach(([k, v]) => el.setAttribute(k, v));
+            }
+            if (o.style) el.setAttribute("style", o.style);
+          }
+          buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+          show();
+        }),
+      );
+    });
+    show();
+  });
+</script>
+
+<style>
+  /* --- Stages ------------------------------------------------------------ */
+  .stage-fig { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper-raised); min-inline-size: 0; }
+  .stage {
+    display: grid;
+    place-items: center;
+    block-size: 13rem;
+    background-image: radial-gradient(var(--rule) 1px, transparent 1px);
+    background-size: 12px 12px;
+  }
+  .stage.low { place-items: end center; padding-block-end: 1.5rem; block-size: 11rem; }
+  .st-anchor {
+    display: grid;
+    place-items: center;
+    inline-size: 6.5rem;
+    block-size: 3.25rem;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--red);
+    outline: 1.5px dashed var(--red);
+    outline-offset: -1.5px;
+    background: color-mix(in oklab, var(--red) 6%, transparent);
+  }
+  .big .st-anchor { inline-size: 11rem; block-size: 7rem; place-items: center; }
+  .st-target {
+    display: grid;
+    place-items: center;
+    min-inline-size: 4rem;
+    min-block-size: 1.9rem;
+    padding: 0.2rem 0.5rem;
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .noanchor .st-target { min-inline-size: 5rem; min-block-size: 2.2rem; }
+  .big .st-target[data-⚓️-fill] { background: color-mix(in oklab, var(--ink) 80%, transparent); }
+  .st-target[data-⚓️-align-self] { inline-size: 4.5rem; }
+
+  .scope-stage { grid-template-columns: repeat(3, 1fr); gap: 0.75rem; padding: 1.25rem; place-items: stretch; align-content: center; }
+  .st-card {
+    padding: 0.75rem;
+    block-size: 5rem;
+    font-weight: 700;
+    font-stretch: 80%;
+    outline: 1.5px dashed var(--red);
+    outline-offset: -1.5px;
+  }
+  .st-badge {
+    display: grid;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    margin: 0.4rem;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 50%;
+  }
+
+  .st-controls { display: grid; gap: 0.5rem; padding: 0.6rem 0.75rem 0; }
+  .st-group .label { margin-inline-end: 0.4rem; }
+  .stage-fig figcaption { padding: 0.5rem 0.75rem 0.7rem; }
+  .st-readout { display: block; background: none !important; padding: 0 !important; font-size: 0.68rem; color: var(--ink-2); overflow-wrap: anywhere; }
+</style>

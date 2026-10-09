@@ -1,43 +1,58 @@
-# Astro Starter Kit: Minimal
+# anchored-auto-layout docsite
+
+Astro, web platform first. Svelte is used only for the playground. Design rationale: [`docs/design-study.md`](../docs/design-study.md).
 
 ```sh
-npm create astro@latest -- --template minimal
+npm run dev      # runs scripts/sync-css.mjs first
+npm run build
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Nothing is copied by hand
 
-## 🚀 Project Structure
+`scripts/sync-css.mjs` runs before `dev` and `build` and copies from the repo root into `public/` (all gitignored):
 
-Inside of your Astro project, you'll see the following folders and files:
+- `anchored-auto-layout.css`: the site dogfoods the library from this repo, never a CDN.
+- `llms.txt`
+- every `examples/pens/*` demo, plus `examples/bramus-grid-reflow`, as a live page at `/recipes-live/<slug>/index.html` linking the repo's CSS.
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+Pages that render repo files at build time:
+
+| Route | Source |
+|---|---|
+| `/docs/reference/` | `anchored-auto-layout.css` (attributes, forms, declarations) + `anchored-auto-layout.html-data.json` (descriptions). See `src/lib/reference.ts`; drift between the two is printed on the page. |
+| `/docs/spec/` | `SPEC.md` |
+| `/docs/browser-support/` | the Known Browser Limitations section of `SPEC.md` |
+| `/llms/`, `/llms-full.txt` | `llms.txt`, `SPEC.md`, generated reference |
+| `/recipes/*` | `examples/pens/*`, `examples/bramus-grid-reflow` |
+
+Recipe thumbnails are committed. Regenerate them after changing a demo, with the dev server up, from the repo root:
+
+```sh
+node site/scripts/recipe-thumbs.mjs http://localhost:4321
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## The site is laid out by the library
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+`<main>` (`data-⚓️-name="--page"`) is the only region in normal flow. Everything else is placed by `data-⚓️-*` attributes:
 
-Any static assets, like images, can be placed in the `public/` directory.
+| Region | Attributes | Plain CSS it still needs |
+|---|---|---|
+| `<body>` | `data-⚓️-root` | |
+| header | `data-⚓️-pin-top` `data-⚓️-pin-x` | `position: fixed` (the library only does absolute) |
+| docs sidebar | `data-⚓️-before="--page"` `data-⚓️-stretch-y="--page"` | width; the list inside is `position: sticky` |
+| footer | `data-⚓️-to="<last region>"` `data-⚓️-below` `data-⚓️-stretch-x` | |
+| landing regions | each `data-⚓️-below="<previous>"` `data-⚓️-stretch-x="--hero"` | gaps |
+| main | — | its own margins (it is the anchor) |
 
-## 🧞 Commands
+Which regions exist at which width is `display` in media queries; without typed `attr()` an `@supports not` block in `global.css` puts every region back into source-order flow. Smaller anchored pieces: header underline, sidebar and TOC markers, margin notes, tooltips, copy toast, phone menu, source-tab marker, the hero demo and every live stage. **Constraints** in the header outlines all of it.
 
-All commands are run from the root of the project, from a terminal:
+## Checking it
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+```sh
+npm run build && npx astro preview --port 4322   # from site/
+node site/scripts/audit.mjs http://localhost:4322                  # from the repo root
+node site/scripts/audit.mjs http://localhost:4322 --engine firefox # or webkit
+node site/scripts/audit.mjs http://localhost:4322 --no-attr        # simulated old engine
+```
 
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+The audit exercises every interactive claim on every page at 1440 and 390 wide (and reduced motion) and fails on console errors or sideways scroll.

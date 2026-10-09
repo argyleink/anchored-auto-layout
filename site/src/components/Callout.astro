@@ -1,0 +1,8 @@
+---
+// A plain callout: a rule and the text.
+interface Props { tone?: "note" | "limit" }
+const { tone = "note" } = Astro.props;
+---
+<aside class:list={["callout", tone]}>
+  <slot />
+</aside>

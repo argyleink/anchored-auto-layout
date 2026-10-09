@@ -1,0 +1,172 @@
+---
+import Docs from "../../layouts/Docs.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
+import Note from "../../components/Note.astro";
+import Term from "../../components/Term.astro";
+import Callout from "../../components/Callout.astro";
+
+const toc = [
+  { id: "anchors-and-targets", text: "Anchors and targets" },
+  { id: "vocabulary", text: "Outside, inside, across" },
+  { id: "containing-block", text: "The containing block" },
+  { id: "sizing", text: "Size from the anchor" },
+  { id: "top-layer", text: "The top layer" },
+  { id: "collisions", text: "When it doesn't fit" },
+  { id: "motion", text: "Motion" },
+  { id: "scope", text: "Repeating components" },
+  { id: "container-queries", text: "Anchored container queries" },
+  { id: "page-layout", text: "Whole pages" },
+];
+
+const edges = [
+  ["above", "data-⚓️-above data-⚓️-align-x=\"center\""],
+  ["below", "data-⚓️-below data-⚓️-align-x=\"center\""],
+  ["before", "data-⚓️-before data-⚓️-align-y=\"center\""],
+  ["after", "data-⚓️-after data-⚓️-align-y=\"center\""],
+];
+---
+
+<Docs
+  title="Concepts"
+  lede="Nine ideas. After them, the attribute list reads like a sentence."
+  toc={toc}
+>
+  <h2 id="anchors-and-targets">Anchors and targets</h2>
+  <p>
+    An <Term id="c-anchor" title="Anchor" tip="Any element with data-⚓️-name.">anchor</Term> has a name. A{" "}
+    <Term id="c-target" title="Target" tip="An element with data-⚓️-to, or an edge attribute with a --name value.">target</Term> points at one.
+    The vocabulary comes from iOS Auto Layout,<Note n={1}>One-way: a target follows its anchor, never the reverse.</Note> written as attributes.
+  </p>
+  <CodeBlock code={`<button data-⚓️-name="--menu-btn">Menu</button>
+<nav popover data-⚓️-to="--menu-btn" data-⚓️-below data-⚓️-align-trailing>…</nav>`} highlight={[2]} />
+
+  <h2 id="vocabulary">Outside, inside, across</h2>
+  <p>Four outside edges, four inside alignments, two stretches. All logical: flip the direction.</p>
+
+  <figure class="vocab" aria-label="The edge attributes around one anchor">
+    <div class="vocab-stage" data-⚓️-root data-⚓️-scope="all" dir="ltr" data-vocab>
+      <div class="v-anchor" data-⚓️-name="--v">anchor</div>
+      {edges.map(([name]) => (
+        <span class="v-out" data-⚓️-to="--v" {...{ [`data-⚓️-${name}`]: "", [name === "above" || name === "below" ? "data-⚓️-align-x" : "data-⚓️-align-y"]: "center" }}>{name}</span>
+      ))}
+      <span class="v-in" data-⚓️-to="--v" data-⚓️-align-top data-⚓️-align-leading>top + leading</span>
+      <span class="v-in" data-⚓️-to="--v" data-⚓️-align-bottom data-⚓️-align-trailing>bottom + trailing</span>
+    </div>
+    <div class="seg" role="group" aria-label="Direction">
+      <button type="button" aria-pressed="true" data-dir="ltr">dir=ltr</button>
+      <button type="button" aria-pressed="false" data-dir="rtl">dir=rtl</button>
+    </div>
+  </figure>
+  <p><code>data-⚓️-side</code> is the four outside edges as one value, for when the side is state.</p>
+
+  <h2 id="containing-block">The containing block</h2>
+  <p>
+    Targets are absolutely positioned. <code>data-⚓️-root</code> gives them a positioned ancestor, and the pins
+    (<code>data-⚓️-pin-top</code>, <code>-pin-x</code>…) attach to its edges with no anchor at all. Out of flow means a
+    target doesn't push its siblings, and its parent doesn't grow to fit it.
+  </p>
+
+  <h2 id="sizing">Size from the anchor</h2>
+  <p><code>(anchor × multiplier) + offset</code>, with both as custom properties.</p>
+  <CodeBlock code={`<aside data-⚓️-to="--panel" data-⚓️-after data-⚓️-sync-width
+       style="--⚓️-mult-x: .5; --⚓️-offset-x: -16px">…</aside>`} />
+
+  <h2 id="top-layer">The top layer</h2>
+  <p>
+    Add <code>popover</code> to a target: it renders above every <code>z-index</code> and stays on its anchor. The library
+    clears the browser's popover centring with a zero-specificity reset, so your classes still win.
+  </p>
+
+  <h2 id="collisions">When it doesn't fit</h2>
+  <p>
+    <code>data-⚓️-try="flip-y"</code> uses the other side when the preferred one would overflow; <code>flip-x</code> and{" "}
+    <code>flip-all</code> too. <code>data-⚓️-visibility</code> hides a target whose anchor scrolled away.
+  </p>
+  <Callout tone="limit">
+    <p>Chromium picks the fallback at layout, not as you scroll. <a href="/docs/spec/#known-browser-limitations-verified-live-not-authoring-bugs">Known limitations</a>.</p>
+  </Callout>
+
+  <h2 id="motion">Motion</h2>
+  <ul>
+    <li><code>data-⚓️-morph-from</code> grows an element out of its anchor on entry. The phone menu on this site does.</li>
+    <li><code>data-⚓️-transition="morph"</code> or <code>"glide"</code> animates geometry. The header underline glides.</li>
+    <li><code>data-⚓️-tween</code> lets below ↔ above animate instead of snap.</li>
+    <li><code>data-⚓️-fill</code> covers the anchor with an explicit size, so tiles ride a reflow.</li>
+  </ul>
+  <p>Under <code>prefers-reduced-motion</code>, geometry snaps. Nothing to configure.</p>
+
+  <h2 id="scope">Repeating components</h2>
+  <p>
+    Names are global, so five cards make five <code>--card</code> anchors and every badge finds the last.{" "}
+    <code>data-⚓️-scope-name="--card"</code> fences a name to its subtree; <code>data-⚓️-scope="all"</code> fences all of them.{" "}
+    <a href="/docs/reference/#scope-name">See it</a>.
+  </p>
+
+  <h2 id="container-queries">Anchored container queries</h2>
+  <p>Every target is an anchored container, so its insides can react to the fallback the browser chose.</p>
+  <CodeBlock lang="css" code={`@container anchored(fallback: flip-block) {
+  .tooltip-arrow { rotate: 180deg; }
+}`} />
+  <p>Side effect: a target is a containing block for its <code>position: fixed</code> descendants.</p>
+
+  <h2 id="page-layout">Whole pages</h2>
+  <p>
+    It isn't only for popovers. On this site, <code>&lt;main&gt;</code> is the only region in flow: the header pins to
+    the top, the sidebar hangs before main and stretches to its height, the footer hangs below. Press{" "}
+    <strong>Constraints</strong> in the header to see it.
+  </p>
+</Docs>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-vocab]").forEach((stage) => {
+    const buttons = stage.closest("figure")!.querySelectorAll<HTMLButtonElement>("[data-dir]");
+    buttons.forEach((b) =>
+      b.addEventListener("click", () => {
+        stage.dir = b.dataset.dir!;
+        buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      }),
+    );
+  });
+</script>
+
+<style>
+  .vocab { display: grid; gap: var(--space-3); }
+  .vocab-stage {
+    display: grid;
+    place-items: center;
+    block-size: 18rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background-color: var(--paper-raised);
+    background-image: radial-gradient(var(--rule) 1px, transparent 1px);
+    background-size: 12px 12px;
+  }
+  .v-anchor {
+    display: grid;
+    place-items: center;
+    inline-size: 15rem;
+    block-size: 7.5rem;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--red);
+    outline: 1.5px dashed var(--red);
+    outline-offset: -1.5px;
+    background: color-mix(in oklab, var(--red) 5%, transparent);
+  }
+  .v-out, .v-in {
+    padding: 0.25rem 0.5rem;
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .v-out { background: var(--ink); color: var(--paper); }
+  .v-in { background: transparent; color: var(--ink); outline: 1px solid var(--ink); outline-offset: -1px; margin: 0.35rem; }
+
+  @media (max-width: 30rem) {
+    .v-anchor { inline-size: 10rem; block-size: 7rem; }
+    .v-in { font-size: 0.58rem; margin: 0.2rem; }
+  }
+</style>

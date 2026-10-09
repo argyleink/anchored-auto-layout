@@ -1,0 +1,142 @@
+---
+import Docs from "../../layouts/Docs.astro";
+import CodeBlock from "../../components/CodeBlock.astro";
+import { recipes } from "../../lib/recipes";
+import { allAttrs } from "../../lib/reference";
+
+export function getStaticPaths() {
+  return recipes.map((r, i) => ({ params: { slug: r.slug }, props: { i } }));
+}
+
+const { i } = Astro.props as { i: number };
+const r = recipes[i];
+const next = recipes[i + 1];
+const known = new Set(allAttrs.map((a) => a.name));
+const attrs = r.attrs.filter((a) => known.has(a));
+const live = `/recipes-live/${r.slug}/index.html`;
+const tabs = [
+  { id: "html", label: "HTML", code: r.html, lang: "html" as const },
+  { id: "css", label: "CSS", code: r.css, lang: "css" as const },
+  ...(r.js.trim() ? [{ id: "js", label: "JS", code: r.js, lang: "js" as const }] : []),
+];
+---
+
+<Docs title={r.title} lede={r.summary} description={r.summary} wide>
+
+  <div class="toolbar">
+    <a class="btn" href={live}>Full page</a>
+    <form action="https://codepen.io/pen/define" method="POST" target="_blank">
+      <input type="hidden" name="data" value={r.pen} />
+      <button class="btn" type="submit">CodePen ↗</button>
+    </form>
+  </div>
+
+  <div class="frame-wrap">
+    <iframe src={live} title={`${r.title}, live demo`} loading="lazy"></iframe>
+  </div>
+
+  <section class="source" aria-label="Source">
+    <div class="tablist" role="tablist" aria-label="Source files" data-⚓️-root>
+      {tabs.map((t, ti) => (
+        <button
+          type="button"
+          role="tab"
+          id={`tab-${t.id}`}
+          aria-controls={`panel-${t.id}`}
+          aria-selected={String(ti === 0)}
+          tabindex={ti === 0 ? 0 : -1}
+          data-⚓️-name={ti === 0 ? "--tab-current" : undefined}
+          data-xray-skip
+        >{t.label}</button>
+      ))}
+      <span class="tab-marker" aria-hidden="true" data-⚓️-to="--tab-current" data-⚓️-stretch-x data-⚓️-align-bottom data-⚓️-transition="glide" data-xray-skip></span>
+    </div>
+    {tabs.map((t, ti) => (
+      <div role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={ti !== 0}>
+        <CodeBlock code={t.code} lang={t.lang} />
+      </div>
+    ))}
+  </section>
+
+  <p class="uses">
+    {attrs.map((a) => <a href={`/docs/reference/#${a}`}><code>data-⚓️-{a}</code></a>)}
+  </p>
+
+  {next && <p class="rnext"><a href={`/recipes/${next.slug}/`} rel="next">{next.title} →</a></p>}
+</Docs>
+
+<script>
+  // Tabs: the marker follows the --tab-current name (glide). Script only
+  // moves the name and toggles panels.
+  const list = document.querySelector<HTMLElement>("[role=tablist]");
+  if (list) {
+    const tabs = [...list.querySelectorAll<HTMLButtonElement>("[role=tab]")];
+    const select = (tab: HTMLButtonElement) => {
+      for (const t of tabs) {
+        const on = t === tab;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        if (on) t.setAttribute("data-⚓️-name", "--tab-current");
+        else t.removeAttribute("data-⚓️-name");
+        document.getElementById(t.getAttribute("aria-controls")!)!.hidden = !on;
+      }
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => select(t));
+      t.addEventListener("keydown", (e) => {
+        const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!d) return;
+        const n = tabs[(i + d + tabs.length) % tabs.length];
+        n.focus();
+        select(n);
+      });
+    });
+  }
+</script>
+
+<style>
+  :global(.docs-head h1) { font-size: clamp(2.2rem, 1.6rem + 2.5vw, 3.5rem); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block-end: var(--space-6); }
+  .toolbar form { display: contents; }
+
+  /* Drag the corner to resize: the demos are responsive. */
+  .frame-wrap {
+    resize: horizontal;
+    overflow: hidden;
+    inline-size: 100%;
+    min-inline-size: 18rem;
+    max-inline-size: 100%;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: #fff;
+  }
+  .frame-wrap iframe { inline-size: 100%; block-size: min(40rem, 70dvh); border: 0; }
+
+  .source { margin-block-start: var(--space-16); }
+  .tablist { display: flex; gap: 1.5rem; margin-block-end: var(--space-4); }
+  .tablist button {
+    padding: 0.4rem 0;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    background: none;
+    border: 0;
+    color: var(--ink-3);
+    cursor: pointer;
+  }
+  .tablist button[aria-selected="true"] { color: var(--ink); }
+  .tab-marker { block-size: 2px; background: var(--ink); }
+
+  .source :global(.code pre) { max-block-size: 36rem; }
+
+  .uses { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-block-start: var(--space-8); }
+  .uses a { text-decoration: none; }
+  .uses a:hover code { background: var(--ink); color: var(--paper); }
+
+  .rnext { margin-block-start: var(--space-16); font-weight: 700; font-stretch: 85%; font-size: 1.15rem; }
+  .rnext a { text-decoration: none; }
+  .rnext a:hover { text-decoration: underline; }
+
+  @media (max-width: 40rem) {
+    .frame-wrap { resize: none; }
+  }
+</style>

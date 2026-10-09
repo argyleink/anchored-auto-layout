@@ -1,0 +1,114 @@
+---
+import Base from "./Base.astro";
+import SiteMap from "../components/SiteMap.astro";
+import { docsNav, normalize } from "../lib/nav";
+import type { TocItem } from "../lib/nav";
+export type { TocItem };
+
+interface Props {
+  title: string;
+  description?: string;
+  lede?: string;
+  toc?: TocItem[];
+  /** reference, recipes: a wider main column, no margin notes */
+  wide?: boolean;
+}
+
+const { title, description, lede, toc = [], wide = false } = Astro.props;
+const path = normalize(Astro.url.pathname);
+const flat = docsNav.flatMap((g) => g.items);
+const idx = flat.findIndex((i) => normalize(i.href) === path);
+const next = idx >= 0 && idx < flat.length - 1 ? flat[idx + 1] : undefined;
+---
+
+<Base title={title} description={description} main={wide ? "docs wide" : "docs"} toc={toc}>
+  <!-- The sidebar: before main, as tall as main. The list inside is sticky,
+       so it has the whole page to travel. -->
+  <nav
+    slot="nav"
+    class="shell-nav shell-region"
+    data-shell="nav"
+    aria-label="Documentation"
+    data-⚓️-before="--page"
+    data-⚓️-stretch-y="--page"
+    data-xray-label="nav · before=--page stretch-y=--page"
+  >
+    <div class="side-inner">
+      <SiteMap toc={toc} markers />
+    </div>
+  </nav>
+
+  <article class="docs-article" data-⚓️-name="--prose" data-xray-skip>
+    <header class="docs-head">
+      <h1>{title}</h1>
+      {lede && <p class="lede" set:html={lede} />}
+    </header>
+
+    <div class="prose">
+      <slot />
+    </div>
+
+    {next && (
+      <p class="next"><a href={next.href} rel="next">{next.label} →</a></p>
+    )}
+  </article>
+</Base>
+
+<script>
+  // Scroll spy. It only moves the --toc-current name; the marker
+  // (data-⚓️-to="--toc-current") glides there by itself.
+  const links = new Map<string, HTMLAnchorElement>();
+  document.querySelectorAll<HTMLAnchorElement>("a[data-toc]").forEach((a) => links.set(a.dataset.toc!, a));
+  if (links.size) {
+    const headings = [...links.keys()].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    let current = "";
+    const mark = (id: string) => {
+      if (id === current) return;
+      links.get(current)?.removeAttribute("data-⚓️-name");
+      links.get(id)?.setAttribute("data-⚓️-name", "--toc-current");
+      current = id;
+    };
+    const update = () => {
+      const line = innerHeight * 0.3;
+      let active = headings[0]?.id ?? "";
+      for (const h of headings) if (h.getBoundingClientRect().top <= line) active = h.id;
+      mark(active);
+    };
+    let raf = 0;
+    addEventListener("scroll", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); }, { passive: true });
+    update();
+  }
+</script>
+
+<style>
+  /* The list sticks under the header while the sidebar (as tall as main)
+     scrolls past. Sticky here is component behaviour, not page layout. */
+  .side-inner {
+    position: sticky;
+    inset-block-start: var(--bar);
+    max-block-size: calc(100dvh - var(--bar));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-block: var(--space-16) var(--space-8);
+    padding-inline-start: 0.8rem;
+    scrollbar-width: thin;
+  }
+
+  .docs-head { margin-block-end: var(--space-16); }
+  .lede {
+    margin-block-start: var(--space-6);
+    font-size: 1.2rem;
+    line-height: 1.45;
+    color: var(--ink-2);
+    max-inline-size: 34rem;
+  }
+
+  .next {
+    margin-block-start: var(--space-24);
+    font-weight: 700;
+    font-stretch: 85%;
+    font-size: 1.15rem;
+  }
+  .next a { text-decoration: none; }
+  .next a:hover { text-decoration: underline; }
+</style>

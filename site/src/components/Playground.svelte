@@ -316,13 +316,6 @@
       </label>
     </fieldset>
 
-    <p class="scope-note">
-      Parent pins (<code>data-⚓️-pin-*</code>) and anchor scoping
-      (<code>data-⚓️-scope-name</code>) aren't in this playground — they're a
-      different relationship (parent-relative, not anchor-relative) and are
-      already covered live in <code>tests/02-parent-pins.html</code> and
-      <code>tests/03-anchor-scoping.html</code>.
-    </p>
   </div>
 
   <button
@@ -356,13 +349,16 @@
     >
       <div class="panel-inner">
         <p>Anchored panel</p>
-        <p class="hint">Changing a control re-renders this live. Click the backdrop to close.</p>
+        <p class="hint">Change a control; it re-renders live. Click outside to close.</p>
       </div>
     </div>
   </div>
 
+    <figure class="code snippet-fig">
+    <button type="button" class="copy" data-copy data-xray-skip>Copy</button>
     <pre class="snippet"><code>{#each snippetLines as line, i}{#if line.indent}  {/if}{#each line.tokens as tok}<span class="tok-{tok.t}">{tok.v}</span>{/each}{#if i < snippetLines.length - 1}
 {/if}{/each}</code></pre>
+    </figure>
   </div>
 </div>
 
@@ -482,7 +478,12 @@
     z-index: 5;
     font: inherit;
     padding: var(--space-3) var(--space-6);
-    border-radius: 999px;
+    border-radius: 0;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     border: 1px solid var(--ink);
     background: var(--ink);
     color: var(--paper);
@@ -497,6 +498,7 @@
   }
 
   legend {
+    font-family: var(--mono);
     font-size: 0.72rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -543,18 +545,14 @@
     font: inherit;
   }
 
-  .scope-note {
-    font-size: 0.82rem;
-    color: var(--ink-faint);
-    max-width: 42rem;
-  }
-
   /* position (sticky on mobile, overridden to static on desktop where the
      whole .demo-column sticks instead) is set earlier alongside the rest
      of the breakpoint logic - kept there rather than duplicated here. */
   .stage {
     min-height: 20rem;
-    border: 1px dashed var(--line);
+    border: 1px solid var(--rule);
+    background-image: radial-gradient(var(--rule) 1px, transparent 1px) !important;
+    background-size: 12px 12px;
     border-radius: var(--radius);
     display: grid;
     place-items: center;
@@ -564,7 +562,12 @@
   .trigger {
     font: inherit;
     padding: var(--space-3) var(--space-6);
-    border-radius: 999px;
+    border-radius: 0;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     border: 1px solid var(--ink);
     background: var(--ink);
     color: var(--paper);
@@ -576,7 +579,8 @@
     border: 1px solid var(--line);
     border-radius: var(--radius);
     background: var(--paper);
-    box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.18);
+    border-color: var(--ink);
+    box-shadow: 6px 6px 0 color-mix(in oklab, var(--ink) 12%, transparent);
     padding: var(--space-4) var(--space-6);
     /* min/max-width, not width: an explicit width would silently win over
        stretch-x/sync-width's computed width (the same over-constrained
@@ -609,9 +613,11 @@
     margin-top: var(--space-2);
   }
 
+  .snippet-fig { margin: 0; }
   .snippet {
-    background: var(--ink);
-    color: var(--paper);
+    margin: 0;
+    background: #0e0e0d;
+    color: #d6d6d2;
     padding: var(--space-4);
     border-radius: var(--radius);
     overflow-x: auto;
@@ -638,14 +644,16 @@
      generic highlighter dependency, since nothing else on the site needs
      one and a generic tokenizer wouldn't know to treat data-⚓️-* as a unit. */
   .tok-punct {
-    color: var(--ink-faint);
+    color: #6f6f6b;
   }
 
   .tok-attr {
-    color: #7dd3fc;
+    color: #ffffff;
+    font-weight: 700;
   }
 
   .tok-string {
-    color: #fbbf7a;
+    color: #c9c9c4;
+    font-style: italic;
   }
 </style>

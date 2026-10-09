@@ -1,0 +1,61 @@
+---
+// Code with margin annotations. Each annotated line is an anchor; its note
+// hangs in the margin, top aligned to that line, leading edge after the
+// article (two anchors). If two lines are close, a note drops below the one
+// before it: max() of "my line" and "the previous note's bottom", the one
+// hand-written rule (the attributes can't express max()). Without a margin
+// the notes are a numbered list under the code.
+import { Code } from "astro:components";
+import { inkTheme } from "../lib/ink-theme";
+
+interface Props {
+  id: string;
+  code: string;
+  lang?: "html" | "css" | "js";
+  notes: { line: number; text: string }[];
+}
+
+const { id, code, lang = "html", notes } = Astro.props;
+const byLine = new Map(notes.map((n, i) => [n.line, i + 1]));
+const transformers = [
+  {
+    line(node: any, line: number) {
+      const n = byLine.get(line);
+      if (!n) return;
+      this.addClassToHast(node, "ann-line");
+      node.properties["data-⚓️-name"] = `--ann-${id}-${n}`;
+      node.properties["data-n"] = String(n);
+    },
+  },
+];
+---
+
+<div class="annotated">
+  <figure class="code" data-lang={lang}>
+    <button type="button" class="copy" data-copy data-xray-skip>Copy</button>
+    <Code code={code.trim()} lang={lang} theme={inkTheme as any} transformers={transformers as any} />
+  </figure>
+  <ol class="ann-notes" role="list">
+    {notes.map((n, i) => (
+      <li
+        class="ann-note"
+        data-n={i + 1}
+        data-⚓️-name={`--note-${id}-${i + 1}`}
+        data-⚓️-align-top={`--ann-${id}-${i + 1}`}
+        data-⚓️-after="--prose"
+        style={i > 0 ? `inset-block-start: max(anchor(--ann-${id}-${i + 1} top), calc(anchor(--note-${id}-${i} bottom) + 0.6rem))` : undefined}
+        set:html={n.text}
+      />
+    ))}
+  </ol>
+</div>
+
+<style>
+  /* No margin: the notes become a list under the code. */
+  @media (max-width: 79.99rem) {
+    .ann-notes { display: grid; gap: 0.4rem; margin-block-start: var(--space-4); }
+    .ann-note.ann-note { position: static; display: block; inline-size: auto; margin: 0; }
+  }
+  :global(.shell-main.wide) .ann-notes { display: grid; gap: 0.4rem; margin-block-start: var(--space-4); }
+  :global(.shell-main.wide) .ann-note.ann-note { position: static; display: block; inline-size: auto; margin: 0; }
+</style>
