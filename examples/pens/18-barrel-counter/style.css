@@ -1,0 +1,142 @@
+/* Demo styling only. Every numeral's position AND size come from data-⚓️-fill on its slot, and the
+   glide comes from data-⚓️-transition. This file sets looks, the slot grid, and the barrel curve
+   (translate / tilt / fade as a function of --r, a slot's offset from the current digit). */
+:root {
+  color-scheme: dark;
+  --bg: oklch(16% 0.012 270);
+  --ink: oklch(94% 0.01 270);
+  --muted: oklch(70% 0.015 270);
+  --line: oklch(32% 0.02 270);
+  --accent: oklch(82% 0.13 190);
+  --dur: 0.55s;
+  --ease: cubic-bezier(0.3, 1.15, 0.4, 1);
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1rem/1.5 system-ui, sans-serif;
+}
+body { margin: 0; }
+.demo { max-width: 60rem; margin-inline: auto; padding: clamp(1rem, 4vw, 2.5rem); display: grid; gap: 1.25rem; }
+.intro h1 { margin: 0 0 0.35rem; font-size: 1.5rem; font-weight: 650; letter-spacing: -0.01em; }
+.intro p { margin: 0; color: var(--muted); max-width: 70ch; text-wrap: pretty; }
+code { font: 0.88em ui-monospace, monospace; color: var(--accent); white-space: nowrap; }
+
+/* ---------- controls ---------- */
+.controls { display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem 1rem; }
+.field { display: grid; gap: 0.2rem; font-size: 0.78rem; color: var(--muted); }
+.field input {
+  inline-size: 9.5rem; box-sizing: border-box; padding: 0.4rem 0.6rem; border-radius: 0.6rem;
+  border: 1px solid var(--line); background: oklch(20% 0.014 270); color: var(--ink);
+  font: 600 1rem ui-monospace, monospace;
+}
+.steps { display: flex; gap: 0.3rem; }
+.controls button {
+  padding: 0.4rem 0.75rem; border-radius: 0.6rem; border: 1px solid var(--line);
+  background: oklch(22% 0.015 270); color: var(--ink); font: 500 0.875rem ui-monospace, monospace; cursor: pointer;
+}
+.controls button:hover { background: oklch(28% 0.02 270); }
+.controls button:active { translate: 0 1px; }
+.controls button[aria-pressed="true"] { background: var(--accent); color: oklch(18% 0.02 270); border-color: transparent; }
+.controls :is(button, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.segmented { display: flex; border: 0; padding: 3px; margin: 0; border-radius: 999px; background: oklch(24% 0.015 270); }
+.segmented legend { position: absolute; clip-path: inset(50%); inline-size: 1px; block-size: 1px; overflow: hidden; }
+.segmented label { padding: 0.35rem 0.9rem; border-radius: 999px; font-size: 0.875rem; cursor: pointer; color: var(--muted); transition: background-color 0.2s, color 0.2s; }
+.segmented input { position: absolute; opacity: 0; pointer-events: none; }
+.segmented label:has(:checked) { background: var(--ink); color: oklch(18% 0.01 270); }
+.segmented label:has(:focus-visible), .xray-toggle:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.xray-toggle { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.875rem; color: var(--muted); cursor: pointer; padding-block: 0.4rem; }
+.xray-toggle input { accent-color: var(--accent); }
+
+/* ---------- slot geometry: one pitch per axis ---------- */
+.stage {
+  /* em units resolve where they're used; every part of the counter shares this font-size */
+  font-size: clamp(2.6rem, 11vw, 4.75rem);
+  font-variant-numeric: tabular-nums;
+  --sw: 0.72em;          /* slot width */
+  --sh: 1.1em;           /* slot height */
+  --cw: var(--sw);       /* column width */
+  --sepw: 0.34em;
+  --fade: 0.42;          /* opacity lost per slot away from the centre */
+  display: grid;
+  place-items: center;
+  block-size: 4.7em;
+  overflow: clip;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: oklch(13% 0.012 270);
+  mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+}
+body:has([name="axis"][value="x"]:checked) .stage {
+  --sw: 0.9em;
+  --cw: 2.1em;
+  --sepw: 0.5em;
+  --fade: 0.72;
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+
+/* the row: instant layout only */
+.cols { display: flex; flex-direction: row-reverse; align-items: center; padding: 0.04em 0.3em; }
+.col { inline-size: var(--cw); block-size: var(--sh); }
+.col.leaving, .sep.leaving { inline-size: 0; }
+.sep { --r: 0; inline-size: var(--sepw); block-size: var(--sh); }
+
+/* the drum: ten slots, the current digit's slot (r = 0) sits on the column box, the rest overflow */
+.reel {
+  display: grid;
+  grid-template: repeat(10, var(--sh)) / var(--sw);
+  margin-block-start: calc(var(--sh) * -5);
+}
+.slot { grid-row: calc(var(--r) + 6); }
+body:has([name="axis"][value="x"]:checked) .reel {
+  grid-template: var(--sh) / repeat(10, var(--sw));
+  margin-block-start: 0;
+  margin-inline-start: calc((var(--cw) - var(--sw)) / 2 - var(--sw) * 5);
+}
+body:has([name="axis"][value="x"]:checked) .slot { grid-row: 1; grid-column: calc(var(--r) + 6); }
+
+/* ---------- the visible numerals ---------- */
+.glyph {
+  display: grid;
+  place-content: center;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--ink);
+  /* the drum: positions are squeezed toward the edges (R*sin(a) - r*pitch, R = pitch/36deg) and each face leans away.
+     These can't live in custom properties on .stage: var(--r) only exists on the slots. */
+  translate: 0 calc(var(--sh) * (1.5915 * sin(var(--r) * 36deg) - var(--r)));
+  transform: perspective(7em) rotateX(calc(var(--r) * -36deg));
+  opacity: max(0, 1 - abs(var(--r)) * var(--fade));
+  pointer-events: none;
+}
+.sep .glyph { color: var(--muted); }
+.leaving .glyph { opacity: 0; }
+@starting-style { .glyph { opacity: 0; } }
+
+/* the library's glide only moves geometry; the drum also rolls, so extend it (and honour reduced motion) */
+@media (prefers-reduced-motion: no-preference) {
+  .glyph {
+    transition:
+      inset var(--dur) var(--ease), width var(--dur) var(--ease), height var(--dur) var(--ease),
+      translate var(--dur) var(--ease), transform var(--dur) var(--ease), opacity calc(var(--dur) * 0.7) ease;
+  }
+}
+
+/* the backing lens is anchored to the whole row, so it glides when a digit is added or dropped */
+.lens {
+  border-radius: 0.28em;
+  background: linear-gradient(oklch(26% 0.03 230 / 0.55), oklch(20% 0.02 250 / 0.55));
+  box-shadow: inset 0 0 0 1px oklch(55% 0.06 220 / 0.35), 0 0 2em -0.5em oklch(75% 0.13 200 / 0.25);
+}
+
+body:has([name="axis"][value="x"]:checked) .glyph {
+  translate: calc(var(--sw) * (1.5915 * sin(var(--r) * 36deg) - var(--r))) 0;
+  transform: perspective(7em) rotateY(calc(var(--r) * 36deg));
+}
+
+/* ---------- X-ray: show the slots under the numerals ---------- */
+body:has([name="xray"]:checked) {
+  & .slot { outline: 1px dashed oklch(80% 0.14 190 / 0.8); outline-offset: -1px; }
+  & .slot::after { content: attr(data-k); position: absolute; font: 0.14em ui-monospace, monospace; color: oklch(85% 0.14 190); }
+  & .glyph { color: oklch(98% 0.01 270 / 0.75); }
+  & .col, & .cols { outline: 1px solid oklch(70% 0.14 20 / 0.7); }
+}
