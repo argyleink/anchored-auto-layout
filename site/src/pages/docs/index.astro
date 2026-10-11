@@ -2,7 +2,6 @@
 import Docs from "../../layouts/Docs.astro";
 import CodeBlock from "../../components/CodeBlock.astro";
 import AnnotatedCode from "../../components/AnnotatedCode.astro";
-import Note from "../../components/Note.astro";
 import Term from "../../components/Term.astro";
 import Callout from "../../components/Callout.astro";
 import { libraryBytes, allAttrs } from "../../lib/reference";
@@ -35,12 +34,12 @@ const first = `<button data-⚓️-name="--save" popovertarget="save-tip">
   toc={toc}
 >
   <h2 id="install">Install</h2>
-  <p>One CSS file, {kb}&nbsp;KB, {allAttrs.length} attributes.</p>
-  <CodeBlock lang="html" code={`<link rel="stylesheet" href="/anchored-auto-layout.css">`} />
-  <p>
-    Not on npm yet.<Note n={1}>v1.0.0 is unreleased. The package name and exports are already wired in <code>package.json</code>.</Note>{" "}
-    Until then, copy <a href="/anchored-auto-layout.css"><code>anchored-auto-layout.css</code></a> into your project.
-  </p>
+  <p>One CSS file, {kb}&nbsp;KB, {allAttrs.length} attributes. Get it from <a href="https://www.npmjs.com/package/anchored-auto-layout">npm</a>:</p>
+  <CodeBlock lang="bash" code={`npm i anchored-auto-layout`} />
+  <CodeBlock lang="css" code={`@import "anchored-auto-layout";      /* readable source */
+@import "anchored-auto-layout/min";  /* minified */`} />
+  <p>No build step? Link it from a CDN, or copy <a href="/anchored-auto-layout.css"><code>anchored-auto-layout.css</code></a> into your project.</p>
+  <CodeBlock lang="html" code={`<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/anchored-auto-layout@1/dist/anchored-auto-layout.min.css">`} />
   <Callout tone="limit">
     <p>Needs anchor positioning and typed <code>attr()</code>. <a href="/docs/browser-support/">Check your browser</a>.</p>
   </Callout>

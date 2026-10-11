@@ -6,23 +6,23 @@
   // split into two separate fieldsets, which needed its own reconciliation
   // logic before).
   const blockAxisOptions = [
-    { value: "none", label: "None" },
-    { value: "below", label: "below (outside)", attr: "data-⚓️-below" },
-    { value: "above", label: "above (outside)", attr: "data-⚓️-above" },
-    { value: "align-top", label: "align-top (inside)", attr: "data-⚓️-align-top" },
-    { value: "align-bottom", label: "align-bottom (inside)", attr: "data-⚓️-align-bottom" },
-    { value: "stretch-y", label: "stretch-y", attr: "data-⚓️-stretch-y" },
-    { value: "center-y", label: "align-y=center", attr: "data-⚓️-align-y", attrValue: "center" },
+    { value: "none", label: "None", kind: "none" },
+    { value: "below", kind: "outEnd", label: "below (outside)", attr: "data-⚓️-below" },
+    { value: "above", kind: "outStart", label: "above (outside)", attr: "data-⚓️-above" },
+    { value: "align-top", kind: "inStart", label: "align-top (inside)", attr: "data-⚓️-align-top" },
+    { value: "align-bottom", kind: "inEnd", label: "align-bottom (inside)", attr: "data-⚓️-align-bottom" },
+    { value: "stretch-y", kind: "stretch", label: "stretch-y", attr: "data-⚓️-stretch-y" },
+    { value: "center-y", kind: "center", label: "align-y=center", attr: "data-⚓️-align-y", attrValue: "center" },
   ];
 
   const inlineAxisOptions = [
-    { value: "none", label: "None" },
-    { value: "after", label: "after (outside)", attr: "data-⚓️-after" },
-    { value: "before", label: "before (outside)", attr: "data-⚓️-before" },
-    { value: "align-leading", label: "align-leading (inside)", attr: "data-⚓️-align-leading" },
-    { value: "align-trailing", label: "align-trailing (inside)", attr: "data-⚓️-align-trailing" },
-    { value: "stretch-x", label: "stretch-x", attr: "data-⚓️-stretch-x" },
-    { value: "center-x", label: "align-x=center", attr: "data-⚓️-align-x", attrValue: "center" },
+    { value: "none", label: "None", kind: "none" },
+    { value: "after", kind: "outEnd", label: "after (outside)", attr: "data-⚓️-after" },
+    { value: "before", kind: "outStart", label: "before (outside)", attr: "data-⚓️-before" },
+    { value: "align-leading", kind: "inStart", label: "align-leading (inside)", attr: "data-⚓️-align-leading" },
+    { value: "align-trailing", kind: "inEnd", label: "align-trailing (inside)", attr: "data-⚓️-align-trailing" },
+    { value: "stretch-x", kind: "stretch", label: "stretch-x", attr: "data-⚓️-stretch-x" },
+    { value: "center-x", kind: "center", label: "align-x=center", attr: "data-⚓️-align-x", attrValue: "center" },
   ];
 
   const alignSelfOptions = [
@@ -79,6 +79,43 @@
   let visibility = $state("visible");
   let morph = $state(true);
 
+  // tween is off with a try fallback or align-self (see panelAttrs).
+  let tween = $derived(tryFallback === "none" && !(inlineAxis === "stretch-x" && alignSelf !== "none"));
+
+  // What each kind of option sets on its axis, mirroring the library CSS:
+  // s/e = the anchor() edge on the start/end inset (absent = auto),
+  // t = translate as a fraction of own size, z = size from anchor-size().
+  // Without tween the end edges use the end inset and center is
+  // anchor-center (no inset at all); with tween everything is on the start
+  // inset. Center-all overrides both axes, so it's handled separately.
+  const geometry = {
+    plain: {
+      none: {}, outEnd: { s: "end" }, outStart: { e: "start" }, inStart: { s: "start" },
+      inEnd: { e: "end" }, stretch: { s: "start", e: "end" }, center: {},
+    },
+    tween: {
+      none: {}, outEnd: { s: "end" }, outStart: { s: "start", t: -1 }, inStart: { s: "start" },
+      inEnd: { s: "end", t: -1 }, stretch: { s: "start", z: true }, center: { s: "center", t: -0.5 },
+    },
+  };
+
+  // A change tweens only if some inset goes between two real anchor()
+  // values, or the translate or size changes. An inset to or from `auto`
+  // can't interpolate, so that change snaps.
+  function snaps(from, to) {
+    if (from === to || centerAll) return false;
+    const g = geometry[tween ? "tween" : "plain"];
+    const a = g[from], b = g[to];
+    const moves = (k) => a[k] && b[k] && a[k] !== b[k];
+    return !(moves("s") || moves("e") || (a.t ?? 0) !== (b.t ?? 0) || !!a.z !== !!b.z);
+  }
+
+  function snapReason(from, to) {
+    if (from === "none" || to === "none") return "None sets no anchor inset, so there is nothing to tween from or to.";
+    if (!tween) return "data-⚓️-tween is off (it can't combine with data-⚓️-try or align-self), so this swaps an inset to or from auto, which can't interpolate.";
+    return "This swaps an inset to or from auto, which can't interpolate.";
+  }
+
   function findOption(options, value) {
     return options.find((o) => o.value === value);
   }
@@ -89,13 +126,18 @@
     const attrs = {
       "data-⚓️-to": "--playground-trigger",
       "data-⚓️-visibility": visibility,
-      "data-⚓️-transition": morph ? "morph" : undefined,
+      // Always on, so every control change animates, not just the entry.
+      "data-⚓️-transition": "morph",
       "data-⚓️-morph-from": morph ? "" : undefined,
       "data-⚓️-sync-width": syncWidth ? "" : undefined,
       "data-⚓️-sync-height": syncHeight ? "" : undefined,
       "data-⚓️-try": tryFallback === "none" ? undefined : tryFallback,
       "data-⚓️-try-order": tryOrder === "none" ? undefined : tryOrder,
       "data-⚓️-center-all": centerAll ? "" : undefined,
+      // Puts every edge, stretch and center on the start inset so swapping
+      // between them tweens instead of snapping. SPEC.md: don't combine with
+      // data-⚓️-try (or align-self's auto margins), so it steps aside then.
+      "data-⚓️-tween": tween ? "" : undefined,
     };
     if (block?.attr) attrs[block.attr] = block.attrValue ?? "";
     if (inline?.attr) attrs[inline.attr] = inline.attrValue ?? "";
@@ -205,10 +247,13 @@
   >
     <fieldset>
       <legend>Block axis</legend>
+      <p class="snap-note">Options tagged <span class="snap">snaps</span> jump instead of tweening from the current choice. Hover a tag for why.</p>
       {#each blockAxisOptions as o}
+        {@const from = findOption(blockAxisOptions, blockAxis).kind}
         <label>
           <input type="radio" name="block-axis" value={o.value} bind:group={blockAxis} />
           {o.label}
+          {#if snaps(from, o.kind)}<span class="snap" title={snapReason(from, o.kind)}>snaps</span>{/if}
         </label>
       {/each}
     </fieldset>
@@ -216,9 +261,11 @@
     <fieldset>
       <legend>Inline axis</legend>
       {#each inlineAxisOptions as o}
+        {@const from = findOption(inlineAxisOptions, inlineAxis).kind}
         <label>
           <input type="radio" name="inline-axis" value={o.value} bind:group={inlineAxis} />
           {o.label}
+          {#if snaps(from, o.kind)}<span class="snap" title={snapReason(from, o.kind)}>snaps</span>{/if}
         </label>
       {/each}
     </fieldset>
@@ -520,6 +567,30 @@
     gap: var(--space-1);
     padding-inline-start: var(--space-6);
     margin-bottom: var(--space-2);
+  }
+
+  /* Known snaps: an option that can't tween from the current choice. */
+  .snap {
+    margin-inline-start: auto;
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    border: 1px dashed currentColor;
+    padding: 0 0.3rem;
+    cursor: help;
+  }
+
+  .snap-note {
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--ink-faint);
+    margin-block-end: var(--space-2);
+  }
+
+  .snap-note .snap {
+    cursor: auto;
   }
 
   label.numeric {
