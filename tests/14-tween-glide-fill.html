@@ -42,6 +42,22 @@
 </div>
 
 <div class="stage" data-⚓️-root>
+  <button class="anc" data-⚓️-name="--t5">a</button>
+  <div id="tsx" style="height:20px;background:#333" data-⚓️-to="--t5" data-⚓️-below data-⚓️-stretch-x data-⚓️-tween></div>
+  <div id="tsy" style="width:40px;background:#333" data-⚓️-to="--t5" data-⚓️-after data-⚓️-stretch-y data-⚓️-tween></div>
+  <div id="tcx" class="box" data-⚓️-to="--t5" data-⚓️-above data-⚓️-align-x="center" data-⚓️-tween></div>
+  <div id="tcy" class="box" data-⚓️-to="--t5" data-⚓️-before data-⚓️-align-y="center" data-⚓️-tween></div>
+  <div id="tca" class="box" data-⚓️-to="--t5" data-⚓️-center-all data-⚓️-tween></div>
+  <div id="tsw" style="height:20px;background:#333;--⚓️-mult-x:0.5" data-⚓️-to="--t5" data-⚓️-below data-⚓️-stretch-x data-⚓️-sync-width data-⚓️-tween></div>
+  <div id="tsc" style="height:20px;background:#333" data-⚓️-to="--t5" data-⚓️-below data-⚓️-stretch-x data-⚓️-tween data-⚓️-transition="glide"></div>
+</div>
+
+<div class="stage" dir="rtl" data-⚓️-root>
+  <button class="anc" id="ranc2" data-⚓️-name="--t6">a</button>
+  <div id="rcx" class="box" data-⚓️-to="--t6" data-⚓️-below data-⚓️-align-x="center" data-⚓️-tween></div>
+</div>
+
+<div class="stage" data-⚓️-root>
   <div id="mover" data-⚓️-name="--mv"></div>
   <div id="fillbox" data-⚓️-to="--mv" data-⚓️-fill data-⚓️-transition="glide" style="background:#c33"></div>
 </div>
@@ -124,6 +140,44 @@ window.addEventListener("load", async () => {
     assert_approx_equals(b.left, a3.right, 1, "RTL before = right of anchor");
     assert_approx_equals(t.left, a3.left, 1, "RTL align-trailing = anchor's left edge");
   }, "data-⚓️-tween: RTL flips the inline shift");
+
+  // ---- stretch / center rest positions ----
+  const a5 = document.querySelector('[data-⚓️-name="--t5"]').getBoundingClientRect();
+  test(() => {
+    const sx = R("tsx"), sy = R("tsy"), cx = R("tcx"), cy = R("tcy"), ca = R("tca");
+    assert_approx_equals(sx.left, a5.left, 1, "stretch-x left");
+    assert_approx_equals(sx.width, a5.width, 1, "stretch-x width");
+    assert_approx_equals(sy.top, a5.top, 1, "stretch-y top");
+    assert_approx_equals(sy.height, a5.height, 1, "stretch-y height");
+    assert_approx_equals(cx.left + cx.width / 2, a5.left + a5.width / 2, 1, "align-x center");
+    assert_approx_equals(cx.bottom, a5.top, 1, "align-x center + above");
+    assert_approx_equals(cy.top + cy.height / 2, a5.top + a5.height / 2, 1, "align-y center");
+    assert_approx_equals(cy.right, a5.left, 1, "align-y center + before");
+    assert_approx_equals(ca.left + ca.width / 2, a5.left + a5.width / 2, 1, "center-all x");
+    assert_approx_equals(ca.top + ca.height / 2, a5.top + a5.height / 2, 1, "center-all y");
+    assert_approx_equals(R("tsw").width, a5.width / 2, 1, "sync-width still wins over tween's stretch size");
+  }, "data-⚓️-tween: stretch and center rest where the plain forms put them");
+
+  test(() => {
+    const a6 = R("ranc2"), c = R("rcx");
+    assert_approx_equals(c.left + c.width / 2, a6.left + a6.width / 2, 1, "RTL align-x center");
+  }, "data-⚓️-tween: RTL center");
+
+  {
+    const tsc = document.getElementById("tsc");
+    const stretchAttr = [...tsc.attributes].map((n) => n.name).find((n) => n.endsWith("-stretch-x"));
+    const centerAttr = stretchAttr.replace("-stretch-x", "-align-x");
+    const w0 = R("tsc").width;
+    tsc.removeAttribute(stretchAttr); tsc.setAttribute(centerAttr, "center");
+    const ws = []; const s0 = performance.now();
+    while (performance.now() - s0 < 400) { ws.push(R("tsc").width); await raf(); }
+    const w1 = R("tsc").width;
+    test(() => {
+      assert_true(w1 < w0 - 10, `stretch → center changes size (${w0} → ${w1})`);
+      const between = ws.filter((w) => w < w0 - 3 && w > w1 + 3);
+      assert_true(between.length >= 2, `and tweens through intermediate sizes (saw ${between.length})`);
+    }, "data-⚓️-tween: stretch-x → align-x center tweens");
+  }
 
   // ---- fill sizes itself and doesn't collapse while its anchor moves ----
   const mv = document.getElementById("mover");

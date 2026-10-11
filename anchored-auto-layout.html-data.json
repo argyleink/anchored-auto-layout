@@ -92,7 +92,7 @@
     },
     {
       "name": "data-⚓️-tween",
-      "description": "Opt-in: makes above/before/align-bottom/align-trailing swaps (e.g. below → above) tween instead of snap, via a start inset + percentage translate. Horizontal writing modes only; don't combine with data-⚓️-try. Use with data-⚓️-transition=morph|glide."
+      "description": "Opt-in: makes swaps between edge, stretch and center attributes (e.g. below → above, stretch-x → align-x=center) tween instead of snap, via a start inset + anchor-size() + percentage translate. Horizontal writing modes only; don't combine with data-⚓️-try. Use with data-⚓️-transition=morph|glide."
     },
     {
       "name": "data-⚓️-sync-width",

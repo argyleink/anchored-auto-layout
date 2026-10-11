@@ -206,6 +206,20 @@
 [data-⚓️-tween][data-⚓️-before]:dir(rtl),
 [data-⚓️-tween][data-⚓️-side="before"]:dir(rtl),
 [data-⚓️-tween][data-⚓️-align-trailing]:dir(rtl) { --⚓️-tx: 100%; }
+/* Stretch and center join in the same way: stretch keeps its start inset and
+   takes its size from anchor-size() instead of the end inset (size
+   interpolates from auto via interpolate-size, an inset can't), and center
+   moves off anchor-center onto anchor(center) minus half its own size. So
+   every edge, stretch and center state shares the one start inset per axis
+   and any swap between them tweens. :where() keeps the size at (0,1,0) so
+   data-⚓️-sync-width/height (section 5, later) still win. */
+[data-⚓️-tween]:where([data-⚓️-stretch-y=""])     { inset-block-end: auto; height: anchor-size(block); }
+[data-⚓️-tween]:where([data-⚓️-stretch-y^="--"])  { inset-block-end: auto; height: anchor-size(attr(data-⚓️-stretch-y type(<custom-ident>)) block); }
+[data-⚓️-tween]:where([data-⚓️-stretch-x=""])     { inset-inline-end: auto; width: anchor-size(inline); }
+[data-⚓️-tween]:where([data-⚓️-stretch-x^="--"])  { inset-inline-end: auto; width: anchor-size(attr(data-⚓️-stretch-x type(<custom-ident>)) inline); }
+[data-⚓️-tween]:is([data-⚓️-align-y="center"], [data-⚓️-center-all]) { align-self: normal; inset-block-start: anchor(center); --⚓️-ty: -50%; }
+[data-⚓️-tween]:is([data-⚓️-align-x="center"], [data-⚓️-center-all]) { justify-self: normal; inset-inline-start: anchor(center); --⚓️-tx: -50%; }
+[data-⚓️-tween]:is([data-⚓️-align-x="center"], [data-⚓️-center-all]):dir(rtl) { --⚓️-tx: 50%; }
 
 
 /* =========================================
