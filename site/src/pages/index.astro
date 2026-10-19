@@ -213,10 +213,13 @@ const more = [
     background: var(--paper-raised);
     background-image: radial-gradient(var(--rule) 1px, transparent 1px);
     background-size: 16px 16px;
-    touch-action: none;
   }
   .h-anchor {
     position: absolute;
+    /* Only the draggable opts out of panning. On the stage itself it would trap
+       vertical swipes: the box is most of a phone's width, so there'd be nowhere
+       to put a thumb and still scroll the page. */
+    touch-action: none;
     inline-size: 7rem;
     block-size: 3.25rem;
     font-family: var(--mono);
