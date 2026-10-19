@@ -535,7 +535,9 @@
     background: var(--ink);
     color: var(--paper);
     cursor: pointer;
-    box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.32);
+    /* The paper ring keeps it a button when it floats over the dark code block
+       (ink on a dark snippet otherwise melts into it in light mode). */
+    box-shadow: 0 0 0 2px var(--paper), 0 12px 32px -12px rgb(0 0 0 / 0.32);
   }
 
   fieldset {
