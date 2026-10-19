@@ -493,12 +493,11 @@
    back into normal flow in source order, show the Menu button instead of the
    sidebar, and fold margin notes inline. Pins don't need attr(), so the
    header still pins. */
-/* Shown only on that path: say why the demos sit still. */
-.support-notice { display: none; }
-
 @supports not (anchor-name: attr(data-x type(<custom-ident>))) {
-  .shell-region.shell-region:not(.shell-header) { position: static; }
-  .support-notice {
+  /* Say why the demos sit still. Generated content, so it is not in the page
+     text that crawlers and LLMs read. */
+  .shell-main::before {
+    content: "This browser can't run CSS anchor positioning with typed attr(), which the library and the live demos depend on. You're seeing the plain fallback and the demos won't respond. Chrome or Edge 133+ work; Docs, Browser support lists the rest.";
     display: block;
     margin-block: 0 var(--space-8);
     padding: var(--space-3) var(--space-4);
