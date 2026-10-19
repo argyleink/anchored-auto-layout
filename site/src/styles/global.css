@@ -493,7 +493,22 @@
    back into normal flow in source order, show the Menu button instead of the
    sidebar, and fold margin notes inline. Pins don't need attr(), so the
    header still pins. */
+/* Shown only on that path: say why the demos sit still. */
+.support-notice { display: none; }
+
 @supports not (anchor-name: attr(data-x type(<custom-ident>))) {
+  .shell-region.shell-region:not(.shell-header) { position: static; }
+  .support-notice {
+    display: block;
+    margin-block: 0 var(--space-8);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--red);
+    border-radius: var(--radius);
+    background: var(--paper-raised);
+    color: var(--ink-2);
+    font-size: var(--small);
+    line-height: 1.5;
+  }
   .shell-region.shell-region:not(.shell-header) { position: static; }
   .shell-nav.shell-nav { display: none; }
   .shell-main.docs { margin-inline: var(--gutter); max-inline-size: var(--measure); }
