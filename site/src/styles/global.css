@@ -524,3 +524,15 @@
   .nav-marker, .side-marker, .toc-marker { display: none; }
   [popover][data-⚓️-to] { inset: 0; margin: auto; width: fit-content; height: fit-content; }
 }
+
+/* Buttons answer a hover and a press instead of snapping. Off under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @layer components {
+    :is(.btn, .seg button, .xray-btn, .menu-btn, .code .copy) {
+      transition:
+        background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease,
+        opacity 0.15s ease, translate 0.08s ease;
+    }
+    :is(.btn, .seg button, .xray-btn, .menu-btn, .code .copy):active { translate: 0 1px; }
+  }
+}
