@@ -494,6 +494,20 @@
    sidebar, and fold margin notes inline. Pins don't need attr(), so the
    header still pins. */
 @supports not (anchor-name: attr(data-x type(<custom-ident>))) {
+  /* Say why the demos sit still. Generated content, so it is not in the page
+     text that crawlers and LLMs read. */
+  .shell-main::before {
+    content: "This browser can't run CSS anchor positioning with typed attr(), which the library and the live demos depend on. You're seeing the plain fallback and the demos won't respond. Chrome or Edge 133+ work; Docs, Browser support lists the rest.";
+    display: block;
+    margin-block: 0 var(--space-8);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--red);
+    border-radius: var(--radius);
+    background: var(--paper-raised);
+    color: var(--ink-2);
+    font-size: var(--small);
+    line-height: 1.5;
+  }
   .shell-region.shell-region:not(.shell-header) { position: static; }
   .shell-nav.shell-nav { display: none; }
   .shell-main.docs { margin-inline: var(--gutter); max-inline-size: var(--measure); }
