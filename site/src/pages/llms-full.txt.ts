@@ -1,7 +1,7 @@
-// Everything an assistant needs in one request: llms.txt, SPEC.md, and the
+// Everything an assistant needs in one request: the site's llms.txt, SPEC.md, and the
 // generated attribute reference (forms + exact declarations) from the CSS.
 import type { APIRoute } from "astro";
-import { readRoot } from "../lib/markdown";
+import { siteLlms, readRootText } from "../lib/llms";
 import { sections, customProperties } from "../lib/reference";
 
 export const GET: APIRoute = () => {
@@ -26,10 +26,14 @@ export const GET: APIRoute = () => {
       return `## ${s.number}. ${s.title}\n\n${attrs}`;
     })
     .join("\n\n");
-  const props = customProperties.map((p) => `- ${p.name} (default ${p.fallback})`).join("\n");
+  // --⚓️-tx/--⚓️-ty are set by data-⚓️-tween itself; authoring them fights it.
+  const internal = (n: string) => n === "--⚓️-tx" || n === "--⚓️-ty";
+  const props = customProperties
+    .map((p) => `- ${p.name} (default ${p.fallback})${internal(p.name) ? " — internal, set by data-⚓️-tween; don't author it" : ""}`)
+    .join("\n");
   const body = [
-    readRoot("llms.txt").trim(),
-    "---\n\n# SPEC.md\n\n" + readRoot("SPEC.md").replace(/^# .*\n/, "").trim(),
+    siteLlms().trim(),
+    "---\n\n# SPEC.md\n\n" + readRootText("SPEC.md").replace(/^# .*\n/, "").trim(),
     "---\n\n# Attribute reference (generated from anchored-auto-layout.css)\n\n" + ref,
     "## Custom properties\n\n" + props,
   ].join("\n\n");
