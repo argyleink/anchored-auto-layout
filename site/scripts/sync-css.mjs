@@ -1,7 +1,8 @@
 // Runs before dev/build. Copies the things the site must never hold a stale
 // copy of from the repo root into public/:
 //   - anchored-auto-layout.css  (the docsite dogfoods the real library)
-//   - llms.txt                  (served at /llms.txt and rendered at /llms)
+//   - SPEC.md                   (raw markdown at /SPEC.md, which llms.txt links)
+//   - anchored-auto-layout.html-data.json (editor data, linked from /llms.txt)
 //   - every examples/ demo as a live page at /recipes-live/<slug>/, linking
 //     /anchored-auto-layout.css instead of the copy build-pens.mjs inlines,
 //     so recipes always run the current library.
@@ -15,7 +16,11 @@ const repoRoot = path.resolve(scriptsDir, "..", "..");
 const pub = path.join(repoRoot, "site", "public");
 
 copyFileSync(path.join(repoRoot, "anchored-auto-layout.css"), path.join(pub, "anchored-auto-layout.css"));
-copyFileSync(path.join(repoRoot, "llms.txt"), path.join(pub, "llms.txt"));
+copyFileSync(path.join(repoRoot, "SPEC.md"), path.join(pub, "SPEC.md"));
+copyFileSync(path.join(repoRoot, "anchored-auto-layout.html-data.json"), path.join(pub, "anchored-auto-layout.html-data.json"));
+// /llms.txt is generated now (src/pages/llms.txt.ts appends a map of the
+// site); drop the copy older syncs left so it can't shadow the route.
+rmSync(path.join(pub, "llms.txt"), { force: true });
 
 const live = path.join(pub, "recipes-live");
 rmSync(live, { recursive: true, force: true });
@@ -65,4 +70,4 @@ writeFileSync(
 copyFileSync(path.join(bramus, "demo.css"), path.join(live, "bramus-grid-reflow", "demo.css"));
 count++;
 
-console.log(`[sync] library css, llms.txt, ${count} live recipes`);
+console.log(`[sync] library css, SPEC.md, html-data, ${count} live recipes`);

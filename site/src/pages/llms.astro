@@ -1,8 +1,8 @@
 ---
 import Docs from "../layouts/Docs.astro";
 import CodeBlock from "../components/CodeBlock.astro";
-import { readRoot } from "../lib/markdown";
-const txt = readRoot("llms.txt");
+import { siteLlms } from "../lib/llms";
+const txt = siteLlms();
 ---
 
 <Docs

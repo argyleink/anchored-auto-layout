@@ -3,7 +3,8 @@
 import Docs from "../../layouts/Docs.astro";
 import { readRoot, render } from "../../lib/markdown";
 
-const md = readRoot("SPEC.md").replace(/^# .*\n/, "");
+// \r?\n: on a CRLF checkout `.` stops at the \r, so the title survived as a second h1.
+const md = readRoot("SPEC.md").replace(/^# .*\r?\n/, "");
 const { html, headings } = render(md);
 const toc = headings.filter((h) => h.depth === 2).map((h) => ({ id: h.id, text: h.text.replace(/\s*\(.*\)$/, "") }));
 ---
