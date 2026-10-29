@@ -1,0 +1,34 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<!-- Static 404.html: Netlify (and astro preview) serve it for unknown paths.
+     The red label is on-brand: red means an anchor relationship, and this
+     one is broken. -->
+<Base title="Not found" description="That page isn't here." main="lost">
+  <p class="label">404</p>
+  <h1>No anchor by that name.</h1>
+  <p class="lede">
+    This page points at <code>data-⚓️-to="--this-page"</code>, and nothing here is named <code>--this-page</code>.
+    The link may be old, or the page moved.
+  </p>
+  <ul class="ways" role="list">
+    <li><a class="btn btn-ink" href="/">Home</a></li>
+    <li><a class="btn" href="/docs/">Getting started</a></li>
+    <li><a class="btn" href="/docs/reference/">Attributes</a></li>
+    <li><a class="btn" href="/recipes/">Recipes</a></li>
+  </ul>
+</Base>
+
+<style>
+  :global(.shell-main.lost) {
+    max-inline-size: var(--measure);
+    margin-inline: max(var(--gutter), (100% - var(--measure)) / 2);
+    padding-block: calc(var(--bar) + var(--space-24)) var(--space-16);
+  }
+  h1 { font-size: var(--display); line-height: 0.92; margin-block: var(--space-4) var(--space-6); }
+  .label { text-transform: uppercase; color: var(--red); }
+  .lede { font-size: 1.15rem; line-height: 1.5; color: var(--ink-2); }
+  .lede code { white-space: nowrap; }
+  .ways { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block-start: var(--space-8); }
+</style>

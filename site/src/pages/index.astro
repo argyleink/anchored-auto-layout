@@ -5,6 +5,8 @@ import AttrStage from "../components/AttrStage.astro";
 import { libraryBytes, allAttrs } from "../lib/reference";
 import { recipes } from "../lib/recipes";
 import { demos } from "../lib/demos";
+import LaunchVideo from "../components/LaunchVideo.astro";
+import { npm, launchVideo } from "../lib/site";
 
 const kb = (libraryBytes / 1024).toFixed(1);
 const picks = recipes.filter((r) => r.hasThumb).slice(0, 6);
@@ -15,6 +17,17 @@ const shell = `<body data-⚓️-root>
   <main data-⚓️-name="--page">…</main>
   <footer data-⚓️-to="--page" data-⚓️-below data-⚓️-stretch-x>…</footer>
 </body>`;
+
+// Three lines from nothing to a menu hanging below its button. Each row copies on its own.
+const quick = [
+  { step: "Install", code: `npm i ${npm.name}` },
+  { step: "Import", code: `@import "${npm.name}";` },
+  { step: "Anchor", code: `<menu data-⚓️-to="--btn" data-⚓️-below>` },
+];
+
+// The launch video region exists only once its files do (lib/site.ts), so
+// the region after the demo hangs below whichever came last.
+const afterDemo = launchVideo ? "--video" : "--demo";
 
 const more = [
   { attr: "try", text: "No room below? It flips." },
@@ -29,12 +42,33 @@ const more = [
 <Base title="Home" main="home" end="--recipes">
   <section class="hero" data-⚓️-name="--hero" aria-labelledby="hero-title" data-xray-label="--hero · in flow">
     <h1 id="hero-title">Layout by relationship.</h1>
-    <p class="pitch">CSS anchor positioning, written as HTML attributes. No JavaScript.</p>
-    <p class="ctas">
-      <a class="btn btn-ink" href="/docs/">Get started</a>
-      <a class="btn" href="/recipes/">Recipes</a>
+    <div class="hero-body">
+      <div>
+        <p class="pitch">
+          Put this <em>below</em> that. Flip it when it hits the edge. Size it from its anchor.
+          CSS anchor positioning, written as HTML attributes. No JavaScript.
+        </p>
+        <p class="ctas">
+          <a class="btn btn-ink" href="/docs/">Get started</a>
+          <a class="btn" href="/recipes/">Recipes</a>
+          <a class="btn" href="/playground/">Playground</a>
+        </p>
+        <p class="label facts">One CSS file · {kb} KB · {allAttrs.length} attributes · MIT</p>
+      </div>
+      <ol class="quick" role="list" aria-label="Quick start">
+        {quick.map((q, i) => (
+          <li>
+            <span class="label">{i + 1} · {q.step}</span>
+            <code>{q.code}</code>
+            <button type="button" class="quick-copy" data-copy={q.code} aria-label={`Copy: ${q.code}`} data-xray-skip>Copy</button>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <p class="support">
+      Needs typed <code>attr()</code>: Chrome and Edge 133+. Not in stable Safari yet; Firefox unverified.
+      Built and verified in Chromium. <a href="/docs/browser-support/">Browser support</a>
     </p>
-    <p class="label">One CSS file · {kb} KB · {allAttrs.length} attributes · <a href="https://www.npmjs.com/package/anchored-auto-layout">npm i anchored-auto-layout</a></p>
   </section>
 
   <section
@@ -45,6 +79,14 @@ const more = [
     data-⚓️-stretch-x="--hero"
     data-xray-label="--demo · below=--hero stretch-x=--hero"
   >
+    <div class="demo-bar">
+      <p class="label demo-hint">Drag the red anchor, or focus it and use the arrow keys. Pick a side:</p>
+      <div class="seg" role="group" aria-label="data-⚓️-side">
+        {["above", "below", "before", "after"].map((s) => (
+          <button type="button" aria-pressed={String(s === "after")} data-side={s}>{s}</button>
+        ))}
+      </div>
+    </div>
     <!-- Drag the anchor; the target follows because it's anchored. The
          script only moves the anchor (your input) and swaps one value. -->
     <div class="hero-stage" data-⚓️-root data-⚓️-scope="all" data-hero-stage>
@@ -66,23 +108,18 @@ const more = [
         data-⚓️-transition="glide"
       >target</div>
     </div>
-    <div class="demo-bar">
-      <div class="seg" role="group" aria-label="data-⚓️-side">
-        {["above", "below", "before", "after"].map((s) => (
-          <button type="button" aria-pressed={String(s === "after")} data-side={s}>{s}</button>
-        ))}
-      </div>
-      <code class="readout" data-hero-readout>&lt;div data-⚓️-to="--anchor" data-⚓️-side="after" data-⚓️-align-y="center"&gt;</code>
-    </div>
+    <code class="readout" data-hero-readout>&lt;div data-⚓️-to="--anchor" data-⚓️-side="after" data-⚓️-align-y="center"&gt;</code>
   </section>
+
+  {launchVideo && <LaunchVideo video={launchVideo} below="--demo" />}
 
   <section
     class="region more shell-region"
     aria-labelledby="more-title"
     data-⚓️-name="--more"
-    data-⚓️-below="--demo"
+    data-⚓️-below={afterDemo}
     data-⚓️-stretch-x="--hero"
-    data-xray-label="--more · below=--demo stretch-x=--hero"
+    data-xray-label={`--more · below=${afterDemo} stretch-x=--hero`}
   >
     <h2 id="more-title">Things you stop writing JavaScript for.</h2>
     <div class="stages">
@@ -198,15 +235,72 @@ const more = [
     padding-block-start: calc(var(--bar) + var(--space-24));
   }
   .region { margin-block-start: var(--space-32); }
-  .region.demo { margin-block-start: var(--space-16); }
+  .region.demo { margin-block-start: var(--space-12); }
 
   .hero h1 { font-size: clamp(3rem, 1.4rem + 7vw, 7rem); font-stretch: 62%; font-weight: 900; line-height: 0.88; }
-  .pitch { margin-block-start: var(--space-6); font-size: 1.25rem; line-height: 1.4; color: var(--ink-2); max-inline-size: 28rem; }
+  .pitch { font-size: 1.25rem; line-height: 1.4; color: var(--ink-2); max-inline-size: 30rem; }
+  .pitch em { font-style: normal; color: var(--ink); font-weight: 650; }
   .ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block: var(--space-8) var(--space-6); }
+
+  /* Pitch on the left, three lines to use it on the right; stacked on phones. */
+  .hero-body {
+    display: grid;
+    gap: var(--space-8) var(--space-12);
+    margin-block-start: var(--space-8);
+    align-items: start;
+  }
+  @media (min-width: 56rem) {
+    .hero-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+  }
+
+  .quick {
+    display: grid;
+    border-block-start: 1px solid var(--rule);
+  }
+  .quick li {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+    border-block-end: 1px solid var(--rule);
+  }
+  .quick .label { text-transform: uppercase; }
+  .quick code {
+    background: none;
+    padding: 0;
+    font-size: 0.8rem;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .quick-copy {
+    padding: 0.2rem 0.55rem;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    background: transparent;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+  .quick-copy:hover, .quick-copy:focus-visible { border-color: var(--ink); color: var(--ink); }
+  @media (max-width: 30rem) {
+    .quick li { grid-template-columns: minmax(0, 1fr) auto; }
+    .quick .label { grid-column: 1 / -1; }
+  }
+
+  .support {
+    margin-block-start: var(--space-8);
+    max-inline-size: 48rem;
+    line-height: 1.5;
+    font-size: var(--small);
+    color: var(--ink-2);
+  }
+  .support a { color: var(--ink); }
 
   /* Demo */
   .hero-stage {
-    block-size: clamp(18rem, 36vw, 26rem);
+    block-size: clamp(17rem, 32vw, 24rem);
     overflow: clip;
     border: 1px solid var(--rule);
     border-radius: var(--radius);
@@ -248,8 +342,9 @@ const more = [
   .h-target[data-⚓️-side="after"] { margin-inline-start: 10px; }
   .h-target[data-⚓️-side="before"] { margin-inline-start: -10px; }
 
-  .demo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); margin-block-start: var(--space-4); }
-  .readout { background: none !important; padding: 0 !important; font-size: 0.75rem; color: var(--ink-2); overflow-wrap: anywhere; }
+  .demo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-6); margin-block-end: var(--space-4); }
+  .demo-hint { margin: 0; }
+  .readout { display: block; margin-block-start: var(--space-4); background: none !important; padding: 0 !important; font-size: 0.75rem; color: var(--ink-2); overflow-wrap: anywhere; }
 
   h2 { margin-block-end: var(--space-8); }
 

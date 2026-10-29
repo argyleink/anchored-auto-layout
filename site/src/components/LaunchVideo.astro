@@ -1,0 +1,71 @@
+---
+// LAUNCH VIDEO SLOT. Rendered by the landing page only when
+// site/public/launch/launch.mp4 + poster.jpg exist (see lib/site.ts), so it
+// ships empty. Behaviour:
+//   - muted, inline, looping, no autoplay attribute: the script plays it only
+//     while it's on screen and only under prefers-reduced-motion: no-preference
+//   - reduced motion: the poster stays up and native controls are the way in
+//   - like every landing region, it hangs below the region before it
+interface Props {
+  video: { mp4: string; webm?: string; poster: string; caption: string };
+  below: string;
+}
+const { video, below } = Astro.props;
+---
+
+<section
+  class="region launch-video shell-region"
+  aria-label="Launch video"
+  data-⚓️-name="--video"
+  data-⚓️-below={below}
+  data-⚓️-stretch-x="--hero"
+  data-xray-label={`--video · below=${below} stretch-x=--hero`}
+>
+  <figure>
+    <video
+      data-launch-video
+      muted
+      playsinline
+      loop
+      controls
+      preload="metadata"
+      poster={video.poster}
+      width="1920"
+      height="1080"
+      aria-label={video.caption}
+    >
+      {video.webm && <source src={video.webm} type="video/webm" />}
+      <source src={video.mp4} type="video/mp4" />
+    </video>
+    <figcaption class="label">{video.caption}</figcaption>
+  </figure>
+</section>
+
+<script>
+  const v = document.querySelector<HTMLVideoElement>("[data-launch-video]");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  if (v) {
+    let userPaused = false;
+    v.addEventListener("pause", () => { if (!v.dataset.auto) userPaused = true; delete v.dataset.auto; });
+    v.addEventListener("play", () => { userPaused = false; });
+    new IntersectionObserver(([e]) => {
+      if (calm.matches || userPaused) return;
+      if (e.isIntersecting) v.play().catch(() => {});
+      else if (!v.paused) { v.dataset.auto = "1"; v.pause(); }
+    }, { threshold: 0.5 }).observe(v);
+    calm.addEventListener("change", () => { if (calm.matches && !v.paused) { v.dataset.auto = "1"; v.pause(); } });
+  }
+</script>
+
+<style>
+  .launch-video { margin-block-start: var(--space-32); }
+  figure { display: grid; gap: var(--space-3); }
+  video {
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 16 / 9;
+    background: var(--ink);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+  }
+</style>
