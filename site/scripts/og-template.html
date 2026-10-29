@@ -1,0 +1,43 @@
+<!doctype html>
+<!-- The share card (1200x630). Rendered to public/og.png by og-image.mjs.
+     Drafting-sheet look: ink on paper, red only for the anchor relationship. -->
+<html lang="en">
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: "Archivo"; src: url("../public/fonts/archivo-latin-wdth-normal.woff2") format("woff2-variations"); font-weight: 100 900; font-stretch: 62% 125%; }
+  @font-face { font-family: "JetBrains Mono"; src: url("../public/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations"); font-weight: 100 800; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; }
+  body {
+    position: relative;
+    overflow: hidden;
+    padding: 72px 80px;
+    background: #f6f5f1 radial-gradient(#dddbd3 1.2px, transparent 1.2px) 0 0 / 24px 24px;
+    color: #151514;
+    font-family: "Archivo", sans-serif;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; font-weight: 800; font-stretch: 75%; font-size: 30px; }
+  h1 { margin-top: 64px; font-size: 136px; font-weight: 900; font-stretch: 62%; line-height: 0.86; letter-spacing: -0.01em; }
+  .code { margin-top: 44px; font: 500 24px/1.5 "JetBrains Mono", monospace; color: #55544f; }
+  .code b { color: #151514; font-weight: 700; }
+  .foot { position: absolute; left: 80px; bottom: 56px; font: 500 20px "JetBrains Mono", monospace; color: #85847e; letter-spacing: 0.03em; }
+  /* the diagram */
+  .anchor, .target { position: absolute; display: grid; place-items: center; font: 600 20px "JetBrains Mono", monospace; border-radius: 4px; }
+  .anchor { left: 820px; top: 170px; width: 240px; height: 84px; border: 2.5px dashed #cf3418; color: #cf3418; background: #fbeee9; }
+  .target { left: 820px; top: 290px; width: 240px; height: 190px; background: #151514; color: #f6f5f1; place-items: start; padding: 26px 28px; gap: 0; align-content: start; row-gap: 18px; }
+  .target i { display: block; height: 12px; border-radius: 2px; background: #55544f; }
+  svg.line { position: absolute; left: 0; top: 0; }
+</style>
+<body>
+  <div class="brand">
+    <svg width="40" height="40" viewBox="0 0 24 24"><rect x="2" y="2" width="10" height="8" fill="#151514"/><rect x="12.75" y="14.75" width="8.5" height="6.5" fill="none" stroke="#151514" stroke-width="1.5"/><path d="M7 10v7.5h5" fill="none" stroke="#cf3418" stroke-width="1.75"/></svg>
+    Anchored Auto Layout
+  </div>
+  <h1>Layout by<br />relationship.</h1>
+  <p class="code">&lt;menu <b>data-⚓️-to</b>="--btn" <b>data-⚓️-below</b>&gt;</p>
+  <div class="anchor">--btn</div>
+  <svg class="line" width="1200" height="630"><path d="M800 254 H1080 M800 290 H1080" stroke="#cf3418" stroke-width="1.5" stroke-dasharray="4 4"/><path d="M1100 254 V290 M1094 254 H1106 M1094 290 H1106" stroke="#cf3418" stroke-width="2.5"/></svg>
+  <div class="target">menu<i style="width:150px"></i><i style="width:120px"></i><i style="width:165px"></i></div>
+  <p class="foot">CSS anchor positioning as HTML attributes · no JavaScript</p>
+</body>
+</html>

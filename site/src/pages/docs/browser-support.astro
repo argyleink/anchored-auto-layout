@@ -61,10 +61,17 @@ const toc = [
     Typed <code>attr()</code> is the one to watch: it's how a name gets from your markup into CSS, and without it the
     attributes are inert. Test for it, not for anchoring.
   </p>
+  <ul>
+    <li><strong>Chrome and Edge 133+</strong>: supported. The library and this site are built and verified in Chromium.</li>
+    <li><strong>Safari</strong>: not in a stable release yet.</li>
+    <li><strong>Firefox</strong>: unverified.</li>
+  </ul>
   <p>
-    In our tests, Firefox&nbsp;155 and WebKit&nbsp;26.6 pass both required probes and lay this site out with the library.
-    Neither had anchored container queries or <code>interpolate-size</code>, so fallback-aware styles and morphs to{" "}
-    <code>auto</code> sizes don't apply there, and WebKit took a <code>flip-y</code> fallback the popover didn't need.
+    Early signal, not a support claim: in our audit, Playwright's Firefox&nbsp;155 and WebKit&nbsp;26.6 builds pass both
+    required probes and lay this site out with the library. Neither had anchored container queries or
+    <code>interpolate-size</code>, so fallback-aware styles and morphs to <code>auto</code> sizes don't apply there,
+    and WebKit took a <code>flip-y</code> fallback the popover didn't need. The <strong>Here</strong> column above is
+    the honest answer for the browser you're in.
   </p>
 
   <h2 id="fallbacks">Fallbacks</h2>

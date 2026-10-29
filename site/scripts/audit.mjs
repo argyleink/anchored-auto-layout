@@ -29,6 +29,7 @@ const pages = [
   "/recipes/",
   "/recipes/02-drag-to-dock/",
   "/playground/",
+  "/404.html", // the not-found page itself (unknown paths serve it with a 404)
 ];
 
 let fails = 0;
@@ -190,8 +191,10 @@ for (const width of [1440, 390]) {
           return out;
         });
         check(page.url(), res.length === 0, `hero target lands on every side ${res}`);
-        const before = await rect(page, "[data-hero-anchor]");
+        // Focus first: focusing scrolls the stage into view on phones, and
+        // the rects are viewport-relative.
         await page.focus("[data-hero-anchor]");
+        const before = await rect(page, "[data-hero-anchor]");
         await page.keyboard.press("ArrowRight");
         await page.keyboard.press("ArrowDown");
         await page.waitForTimeout(50);
