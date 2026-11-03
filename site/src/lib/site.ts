@@ -41,6 +41,6 @@ export const launchVideo =
         webm: has("launch.webm") ? "/launch/launch.webm" : undefined,
         poster: "/launch/poster.jpg",
         // Shown under the video and used as its accessible name.
-        caption: "Anchored Auto Layout in 30 seconds.",
+        caption: "Anchored Auto Layout in 50 seconds.",
       }
     : undefined;
