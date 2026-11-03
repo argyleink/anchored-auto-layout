@@ -1,20 +1,20 @@
 # Anchored Auto Layout
 
-> A zero-JS, HTML-first CSS utility library that maps the CSS Anchor Positioning API to an iOS Auto Layout-style `data-⚓️-*` attribute syntax. No JavaScript, no ResizeObservers, no portals, no z-index wars — pure CSS, driven entirely by HTML attributes.
+> A CSS library that writes CSS Anchor Positioning as HTML attributes, with iOS Auto Layout-style names: `data-⚓️-to`, `data-⚓️-below`, `data-⚓️-sync-width`. One CSS file. No JavaScript, ResizeObservers, portals or z-index juggling.
 
-Install with `npm i anchored-auto-layout`, then `@import "anchored-auto-layout";` or link `anchored-auto-layout/min`. Pre-1.x-stable: read the shipped files directly rather than assuming stability across versions.
+Install with `npm i anchored-auto-layout`, then `@import "anchored-auto-layout";` (or `@import "anchored-auto-layout/min";` for the minified file). Needs anchor positioning and typed `attr()`: Chrome and Edge 133+. Safari has typed `attr()` only in Technology Preview, and Firefox is untested. When in doubt about behaviour, read the shipped files for the installed version.
 
 ## Library
 
-- [anchored-auto-layout.css](anchored-auto-layout.css): The actual library. Single file, no build step, no preprocessor — link it directly and start using the attributes.
+- [anchored-auto-layout.css](anchored-auto-layout.css): The library. One file, no build step or preprocessor; link it and use the attributes.
 
 ## Docs
 
-- [SPEC.md](SPEC.md): The full API reference — every `data-⚓️-*` attribute, its values, syntax rules (explicit vs. implicit/boolean routing), built-in behaviors (top-layer reset, sub-menu contexts, anchored container queries, AIM entry morphing), and a documented list of known browser limitations/workarounds. Read this first for anything attribute-syntax related.
+- [SPEC.md](SPEC.md): The API reference. Every `data-⚓️-*` attribute and its values, the syntax rules (named `--x` values vs. boolean attributes that use `data-⚓️-to`), built-in behaviour (top-layer reset, sub-menu contexts, anchored container queries, AIM entry morphing) and the known browser limitations with workarounds. Read it before answering anything about attribute syntax.
 
 ## Notes for LLMs assisting a developer with this library
 
-- Every attribute is namespaced under `data-⚓️-*`, using the literal ⚓️ (anchor) emoji as part of the attribute name — this is intentional (visual separation from styling classes like Tailwind), not a typo or placeholder to remove.
-- A value starting with `--` (e.g. `data-⚓️-below="--header"`) explicitly targets a named anchor set elsewhere via `data-⚓️-name="--header"`. An empty-string/boolean form (e.g. `data-⚓️-below` with no value) implicitly targets whichever anchor was set via `data-⚓️-to="--x"` on the same element.
-- Do not suggest JavaScript (ResizeObserver, portals, popper.js-style libraries) as an implementation path for anything this library already covers — that defeats the entire point of the library.
-- Before recommending an attribute combination, check SPEC.md's "Known Browser Limitations" section — some combinations (e.g. an automatic `flip-block`/`flip-inline` collision fallback landing an element in specific configurations on `[popover]`/`<dialog>` targets) have confirmed, documented browser-support gaps, not library bugs.
+- Every attribute is namespaced `data-⚓️-*`, with the literal ⚓️ emoji in the name. That's on purpose (it keeps layout attributes visually apart from styling classes like Tailwind). It is not a typo or a placeholder to remove.
+- A value starting with `--` (e.g. `data-⚓️-below="--header"`) targets the anchor named by `data-⚓️-name="--header"` elsewhere. The boolean form (`data-⚓️-below` with no value) targets whatever anchor `data-⚓️-to="--x"` names on the same element.
+- Don't suggest JavaScript (ResizeObserver, portals, Popper-style libraries) for anything the library already covers.
+- Before recommending an attribute combination, check the "Known Browser Limitations" section of SPEC.md. Some combinations have confirmed browser gaps that aren't library bugs, e.g. an automatic `flip-block`/`flip-inline` fallback on `[popover]`/`<dialog>` targets in specific configurations.

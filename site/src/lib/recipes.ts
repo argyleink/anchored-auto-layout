@@ -31,6 +31,19 @@ function cleanTitle(t: string) {
     .trim();
 }
 
+// A pen's first sentence is its summary, unless that sentence is too long to
+// be a lede. These are written short instead of cut off with an ellipsis.
+const summaries: Record<string, string> = {
+  "06-argumentative-tooltip":
+    'Click to cycle the requested side, or drag the button into a corner: data-⚓️-try="flip-all" lets the browser overrule the request, and @container anchored(fallback) queries report asked vs. got.',
+  "14-ios-profile-proportional":
+    "A UIKit-style profile screen built from Auto Layout constraints written as data-⚓️-* attributes, with proportional widths from sync-width and --⚓️-mult-x.",
+  "15-ios-form-keyboard":
+    'A UIKit-style sign-up form built as a constraint chain, with the primary button anchored data-⚓️-side="above" a simulated keyboardLayoutGuide so it rides the keyboard up.',
+  "16-ios-adaptive-dashboard":
+    "A Health-style summary built like a UIKit screen, with widget cards that go from one column to two by swapping one data-⚓️-side value and their width multipliers.",
+};
+
 function firstSentence(d: string) {
   const s = d.split(/(?<=[.!?])\s+/)[0];
   return s.length > 220 ? s.slice(0, 217) + "…" : s;
@@ -61,7 +74,7 @@ const pens: Recipe[] = readdirSync(pensDir)
       number: Number(slug.split("-")[0]),
       title: cleanTitle(meta.title ?? slug),
       description: meta.description ?? "",
-      summary: firstSentence(meta.description ?? ""),
+      summary: summaries[slug] ?? firstSentence(meta.description ?? ""),
       html,
       css,
       js,

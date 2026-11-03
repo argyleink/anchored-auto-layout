@@ -16,7 +16,7 @@ const features = [
   { name: "anchor-scope", test: "css:anchor-scope: all", chrome: "131", used: "data-⚓️-scope, -scope-name" },
   { name: "position-visibility: anchor-visible", test: "css:position-visibility: anchors-visible", chrome: "125", used: "data-⚓️-visibility=\"visible\" (plural spelling; singular from 157)" },
   { name: "position-visibility: anchor-valid", test: "css:position-visibility: anchor-valid", chrome: "157", used: "data-⚓️-visibility values that include valid" },
-  { name: "Anchored container queries", test: "css:container-type: anchored", chrome: "143", used: "Every target; lets insides query the chosen fallback" },
+  { name: "Anchored container queries", test: "css:container-type: anchored", chrome: "143", used: "Every data-⚓️-to target; lets insides query the chosen fallback" },
   { name: "@starting-style", test: "js:CSSStartingStyleRule", chrome: "117", used: "data-⚓️-morph-from" },
   { name: "interpolate-size", test: "css:interpolate-size: allow-keywords", chrome: "129", used: "Morphs to and from auto sizes" },
   { name: "popover=\"hint\"", test: "hint", chrome: "133", used: "Optional; this site's tooltips" },
@@ -33,6 +33,7 @@ const toc = [
 
 <Docs
   title="Browser support"
+  description="Anchored Auto Layout needs CSS anchor positioning and typed attr(): Chrome and Edge 133+. Per-feature versions, a live test of your browser, fallbacks and known limitations."
   lede="It needs anchor positioning and typed <code>attr()</code>. The last column is your browser, tested as this page loaded."
   toc={toc}
   wide
@@ -67,11 +68,11 @@ const toc = [
     <li><strong>Firefox</strong>: unverified.</li>
   </ul>
   <p>
-    Early signal, not a support claim: in our audit, Playwright's Firefox&nbsp;155 and WebKit&nbsp;26.6 builds pass both
+    Early signal only: in our audit, Playwright's Firefox&nbsp;155 and WebKit&nbsp;26.6 builds pass both
     required probes and lay this site out with the library. Neither had anchored container queries or
     <code>interpolate-size</code>, so fallback-aware styles and morphs to <code>auto</code> sizes don't apply there,
-    and WebKit took a <code>flip-y</code> fallback the popover didn't need. The <strong>Here</strong> column above is
-    the honest answer for the browser you're in.
+    and WebKit took a <code>flip-y</code> fallback the popover didn't need. The <strong>Here</strong> column above tests
+    the browser you're in.
   </p>
 
   <h2 id="fallbacks">Fallbacks</h2>

@@ -30,6 +30,7 @@ const first = `<button data-⚓️-name="--save" popovertarget="save-tip">
 
 <Docs
   title="Getting started"
+  description="Install Anchored Auto Layout, anchor a popover to a button, and turn on editor autocomplete."
   lede="One stylesheet, then attributes. Nothing to initialise."
   toc={toc}
 >
@@ -38,7 +39,7 @@ const first = `<button data-⚓️-name="--save" popovertarget="save-tip">
   <CodeBlock lang="bash" code={`npm i anchored-auto-layout`} />
   <CodeBlock lang="css" code={`@import "anchored-auto-layout";      /* readable source */
 @import "anchored-auto-layout/min";  /* minified */`} />
-  <p>No build step? Link it from a CDN, or copy <a href="/anchored-auto-layout.css"><code>anchored-auto-layout.css</code></a> into your project.</p>
+  <p>Without a build step, link it from a CDN or copy <a href="/anchored-auto-layout.css"><code>anchored-auto-layout.css</code></a> into your project.</p>
   <CodeBlock lang="html" code={`<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/anchored-auto-layout@1/dist/anchored-auto-layout.min.css">`} />
   <Callout tone="limit">
     <p>Needs anchor positioning and typed <code>attr()</code>: Chrome and Edge 133+. Not in stable Safari yet; Firefox unverified. <a href="/docs/browser-support/">Check your browser</a>.</p>
@@ -58,7 +59,7 @@ const first = `<button data-⚓️-name="--save" popovertarget="save-tip">
       { line: 6, text: "The popover's anchor. Edge attributes after it refer to <code>--save</code>." },
       { line: 7, text: "Top edge on the button's bottom edge." },
       { line: 8, text: "Centred on the button." },
-      { line: 9, text: "No room below? It flips above." },
+      { line: 9, text: "Flips above when there's no room below." },
     ]}
   />
 
