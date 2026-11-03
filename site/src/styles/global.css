@@ -370,32 +370,29 @@
 }
 
 /* Constraint reveal: the header button toggles html[data-xray]. Anchors are
-   dashed red, anchored elements dotted and hatched, and the page's regions
-   print the attributes that place them. */
+   dashed red, anchored elements dotted and hatched. The tags, connectors,
+   measurements and inspector are Constraints.astro + lib/constraints.ts;
+   html[data-xray-focus] is set while one box is under inspection. */
 @layer utilities {
   html[data-xray] [data-⚓️-name]:not([data-xray-skip]) {
     outline: 1.5px dashed var(--red);
     outline-offset: -1.5px;
   }
-  /* Macro regions print their own attributes (data-xray-label). */
-  html[data-xray] [data-xray-label]::before {
-    content: attr(data-xray-label);
-    position: absolute;
-    z-index: 60;
-    translate: 0 calc(-100% - 4px);
-    padding: 0 0.3rem;
-    font: 600 0.66rem/1.5 var(--mono);
-    background: var(--red);
-    color: #fff;
-    pointer-events: none;
-  }
-  html[data-xray] .shell-header[data-xray-label]::before { translate: -50% 0; inset-block-end: 2px; inset-inline-start: 50%; }
-  html[data-xray] .shell-main.home[data-xray-label]::before { content: none; }
-  html[data-xray] :is([data-⚓️-to], [data-⚓️-after], [data-⚓️-before], [data-⚓️-below], [data-⚓️-above], [data-⚓️-pin-top]):not([data-xray-skip]) {
+  html[data-xray] :is([data-⚓️-to], [data-⚓️-after], [data-⚓️-before], [data-⚓️-below], [data-⚓️-above], [data-⚓️-pin-top], [data-⚓️-side]):not([data-xray-skip]) {
     outline: 1.5px dotted var(--ink);
     outline-offset: -1.5px;
     background-image: repeating-linear-gradient(-45deg, transparent 0 6px, color-mix(in oklab, var(--red) 10%, transparent) 6px 7px);
   }
+  /* Isolate: everything but the inspected box and its anchors recedes. */
+  html[data-xray-focus] :is([data-⚓️-name], [data-⚓️-to], [data-⚓️-after], [data-⚓️-before], [data-⚓️-below], [data-⚓️-above], [data-⚓️-pin-top], [data-⚓️-side]):not([data-xray-skip], [data-xray-hot]) {
+    outline-color: color-mix(in oklab, var(--ink) 18%, transparent);
+    background-image: none;
+  }
+  html[data-xray] [data-xray-hot]:not([data-xray-skip]) {
+    outline: 2px solid var(--red);
+    outline-offset: -2px;
+  }
+  html[data-xray] [data-xray-hot="anchor"]:not([data-xray-skip]) { outline-style: dashed; }
 
   .visually-hidden {
     position: absolute !important;

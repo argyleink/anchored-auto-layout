@@ -1,0 +1,398 @@
+---
+// Constraints mode: the inspector panel and the switch. The overlay itself
+// (tags, connectors, gaps, guides, rulers) is built by lib/constraints.ts,
+// loaded the first time the mode is turned on.
+//
+// The panel hangs below the Constraints button (data-⚓️-to="--xray-btn"),
+// morphing out of it; on phones the module re-docks it to the bottom edge
+// by swapping its attributes for pin-bottom + pin-x.
+---
+
+<div
+  id="xray-panel"
+  class="xr-panel"
+  popover="manual"
+  role="region"
+  aria-label="Constraints inspector"
+  data-⚓️-to="--xray-btn"
+  data-⚓️-below
+  data-⚓️-align-trailing
+  data-⚓️-morph-from
+  data-xray-skip
+>
+  <div class="xr-head">
+    <p class="xr-sum" data-xr-sum></p>
+    <button type="button" class="xr-x" data-xray-toggle-proxy aria-label="Turn constraints off">×</button>
+  </div>
+
+  <div class="xr-inspect" data-xr-inspect data-empty>
+    <p class="xr-hint">Hover or focus a box to measure it. Click its tag, or press <kbd>]</kbd> and <kbd>[</kbd>, to pin one. <kbd>Esc</kbd> unpins.</p>
+    <div class="xr-card">
+      <h2 class="xr-title" data-xr-title></h2>
+      <div class="xr-attrs" data-xr-attrs></div>
+      <ul class="xr-anchors" role="list" data-xr-anchors></ul>
+      <dl class="xr-measures" data-xr-measures></dl>
+    </div>
+  </div>
+
+  <div class="xr-step">
+    <button type="button" data-xr-prev aria-label="Previous box" aria-keyshortcuts="[">‹</button>
+    <span data-xr-pos aria-hidden="true"></span>
+    <button type="button" data-xr-next aria-label="Next box" aria-keyshortcuts="]">›</button>
+    <button type="button" class="xr-unpin" data-xr-unpin hidden>Unpin</button>
+  </div>
+
+  <details class="xr-legend">
+    <summary>Legend</summary>
+    <ul role="list">
+      <li><i class="k-anchor"></i>Anchor: a box with <code>data-⚓️-name</code></li>
+      <li><i class="k-target"></i>Placed by anchors: out of flow</li>
+      <li><i class="k-conn"></i>Gap from the anchor's edge, in px</li>
+      <li><i class="k-guide"></i>Edges of the box you're inspecting</li>
+    </ul>
+    <p>Every tag, line and number here is itself placed by <code>data-⚓️-*</code> attributes. JS only measures.</p>
+  </details>
+</div>
+
+<p class="visually-hidden" role="status" data-xr-status></p>
+
+<script>
+  const html = document.documentElement;
+  const panel = document.getElementById("xray-panel") as HTMLElement;
+  const status = document.querySelector<HTMLElement>("[data-xr-status]")!;
+  let mod: Promise<typeof import("../lib/constraints")> | undefined;
+  const load = () => (mod ??= import("../lib/constraints"));
+
+  const set = (on: boolean) => {
+    html.toggleAttribute("data-xray", on);
+    document.querySelectorAll("[data-xray-toggle], [data-xray-toggle-proxy]:not(.xr-x)").forEach((b) => b.setAttribute("aria-pressed", String(on)));
+    sessionStorage.setItem("xray", on ? "1" : "");
+    if (on) load().then((m) => html.hasAttribute("data-xray") && m.start({ panel, status }));
+    else mod?.then((m) => m.stop());
+  };
+  const toggle = (e: Event) => {
+    const on = !html.hasAttribute("data-xray");
+    set(on);
+    if (!on && (e.currentTarget as Element).closest(".xr-panel")) document.querySelector<HTMLElement>("[data-xray-toggle]")?.focus();
+  };
+  document.querySelectorAll("[data-xray-toggle], [data-xray-toggle-proxy]").forEach((b) => b.addEventListener("click", toggle));
+  if (sessionStorage.getItem("xray")) set(true);
+</script>
+
+<style is:global>
+  /* ---- Inspector panel --------------------------------------------------- */
+  /* Fixed: it hangs off a button in the fixed header. The library only does
+     absolute, which in the top layer would scroll away with the page. */
+  .xr-panel.xr-panel { position: fixed; }
+  .xr-panel {
+    inline-size: min(21rem, calc(100vw - 2 * var(--gutter)));
+    max-block-size: calc(100dvh - var(--bar) - 2rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    margin-block-start: 8px;
+    padding: 0;
+    font-size: var(--small);
+    line-height: 1.45;
+    background: var(--paper-raised);
+    color: var(--ink-2);
+    border: 1px solid var(--red);
+    border-radius: var(--radius);
+    box-shadow: 0 12px 32px -16px color-mix(in oklab, var(--ink) 35%, transparent);
+  }
+  /* Docked (phones): pin-bottom + pin-x against the viewport. The library
+     only does absolute, and the UA's popover inset: 0 would pin the top too. */
+  .xr-panel.xr-panel[data-⚓️-pin-bottom] {
+    inset-block-start: auto;
+    inline-size: auto;
+    max-block-size: 46dvh;
+    margin: 0 0.5rem 0.5rem;
+  }
+  .xr-panel :is(button) {
+    font: 600 0.74rem/1 var(--mono);
+    background: transparent;
+    color: var(--ink-2);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    cursor: pointer;
+    min-block-size: 1.75rem;
+    min-inline-size: 1.75rem;
+  }
+  .xr-panel button:hover { border-color: var(--ink); color: var(--ink); }
+  .xr-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+    border-block-end: 1px solid var(--rule);
+  }
+  .xr-sum { flex: 1; font-family: var(--mono); font-size: 0.7rem; color: var(--ink-3); }
+  .xr-x { font-size: 1rem !important; }
+
+  .xr-inspect { padding: var(--space-3) var(--space-4); }
+  .xr-inspect[data-empty] .xr-card,
+  .xr-inspect:not([data-empty]) .xr-hint { display: none; }
+  .xr-hint { color: var(--ink-3); }
+  kbd {
+    padding: 0 0.3em;
+    font-size: 0.75em;
+    border: 1px solid var(--rule);
+    border-block-end-width: 2px;
+    border-radius: 3px;
+  }
+  .xr-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font: 700 0.95rem/1.2 var(--sans);
+    font-stretch: 85%;
+    color: var(--ink);
+  }
+  .xr-title b, .xr-tag b {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 1.25rem;
+    block-size: 1.25rem;
+    padding-inline: 0.2rem;
+    font: 700 0.66rem/1 var(--mono);
+    background: var(--red);
+    color: #fff;
+    border-radius: 0.65rem;
+  }
+  .xr-pinned {
+    margin-inline-start: auto;
+    padding: 0.1rem 0.4rem;
+    font: 600 0.62rem/1.4 var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--red);
+    border: 1px solid currentColor;
+    border-radius: 2px;
+  }
+  .xr-attrs { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-block: var(--space-3) var(--space-2); }
+  .xr-attrs code { font-size: 0.7rem; color: var(--ink); background: var(--wash); }
+  .xr-anchors { padding: 0; font-family: var(--mono); font-size: 0.7rem; color: var(--ink-2); }
+  .xr-anchors li::before { content: "⚓ "; color: var(--red); }
+  .xr-measures {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.15rem var(--space-3);
+    margin-block-start: var(--space-3);
+    padding-block-start: var(--space-3);
+    border-block-start: 1px dashed var(--rule);
+    font: 0.7rem/1.5 var(--mono);
+  }
+  .xr-measures dt { color: var(--ink-3); }
+  .xr-measures dd { color: var(--ink); font-variant-numeric: tabular-nums; white-space: pre-wrap; }
+
+  .xr-step {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    border-block-start: 1px solid var(--rule);
+    font: 0.7rem var(--mono);
+    color: var(--ink-3);
+  }
+  .xr-step [data-xr-pos] { min-inline-size: 4ch; text-align: center; font-variant-numeric: tabular-nums; }
+  .xr-unpin { margin-inline-start: auto; padding-inline: 0.6rem; }
+
+  .xr-legend { padding: var(--space-2) var(--space-4) var(--space-3); border-block-start: 1px solid var(--rule); }
+  .xr-legend summary { cursor: pointer; font: 600 0.7rem var(--mono); color: var(--ink-3); }
+  .xr-legend ul { display: grid; gap: 0.35rem; margin-block: var(--space-2); padding: 0; }
+  .xr-legend li { display: flex; align-items: center; gap: var(--space-2); }
+  .xr-legend p { color: var(--ink-3); font-size: 0.74rem; }
+  .xr-legend i { flex: none; inline-size: 1.1rem; block-size: 0.75rem; }
+  .k-anchor { outline: 1.5px dashed var(--red); outline-offset: -1.5px; }
+  .k-target { outline: 1.5px dotted var(--ink); outline-offset: -1.5px; background: repeating-linear-gradient(-45deg, transparent 0 3px, color-mix(in oklab, var(--red) 30%, transparent) 3px 4px); }
+  .k-conn { block-size: 1px !important; background: var(--red); }
+  .k-guide { block-size: 0 !important; border-block-start: 1px dashed var(--red); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .xr-panel {
+      transition:
+        inset 0.4s var(--ease), width 0.4s var(--ease), height 0.4s var(--ease),
+        opacity 0.25s ease, display 0.25s allow-discrete, overlay 0.25s allow-discrete;
+    }
+  }
+  .xr-panel:not(:popover-open) { opacity: 0; }
+  @starting-style { .xr-panel:popover-open { opacity: 0; } }
+
+  /* ---- Overlay ----------------------------------------------------------
+     Everything below is placed by data-⚓️-* attributes the module writes;
+     these rules are looks, plus position: fixed for the viewport-spanning
+     pieces (the library only does absolute). Doubled classes beat its
+     single-attribute selectors. */
+  .xr-layer { display: contents; }
+  /* No typed attr(): nothing here could find its anchor. The outlines and
+     the inspector's measurements still work. */
+  .xr-layer[data-static] > * { display: none; }
+  .xr-o {
+    z-index: 55;
+    pointer-events: none;
+    font: 600 0.66rem/1.3 var(--mono);
+    transition: opacity 0.2s ease;
+  }
+  @starting-style { .xr-layer[data-entering] .xr-o { opacity: 0; } }
+  .xr-layer[data-leaving] .xr-o,
+  .xr-layer[data-leaving] .xr-rulers { opacity: 0; }
+  .xr-fixed.xr-fixed { position: fixed; }
+
+  /* Dim everything that isn't the box under inspection. */
+  html[data-xray-focus] .xr-o:is(.xr-conn, .xr-gap, .xr-tag, .xr-atag):not([data-hot]) { opacity: 0.16; }
+  html:not([data-xray-focus]) .xr-layer :is(.xr-guide, .xr-rmark, .xr-size) { opacity: 0; }
+
+  /* Tags: one per placed box, number + name; the attributes show when the
+     box is a page region or under inspection. */
+  .xr-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    max-inline-size: min(36rem, calc(100vw - 2rem));
+    margin: 3px;
+    padding: 0.12rem 0.4rem 0.12rem 0.12rem;
+    background: var(--paper-raised);
+    color: var(--ink);
+    border: 1px solid var(--red);
+    border-radius: 1rem;
+    white-space: nowrap;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .xr-tag-name { overflow: hidden; text-overflow: ellipsis; }
+  /* Small boxes (inside demos) get just their number until inspected. */
+  .xr-tag:not([data-region], [data-hot]) { padding-inline-end: 0.12rem; }
+  .xr-tag:not([data-region], [data-hot]) .xr-tag-name { display: none; }
+  .xr-tag-attrs { display: none; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; }
+  .xr-tag:is([data-region], [data-hot]) .xr-tag-attrs { display: inline; }
+  .xr-tag[data-hot] { background: var(--red); color: #fff; }
+  .xr-tag[data-hot] b { background: #fff; color: var(--red); }
+  .xr-tag[data-hot] .xr-tag-attrs { color: color-mix(in oklab, #fff 80%, transparent); }
+  .xr-tag[data-broken] { border-style: dashed; }
+  .xr-tag[data-under="ruler"] { margin-block-start: 18px; }
+  .xr-tag[data-under="bar"] { margin-block-start: calc(var(--bar) + 18px); }
+  @media (max-width: 56rem) { .xr-tag[data-region]:not([data-hot]) .xr-tag-attrs { display: none; } }
+
+  .xr-atag {
+    display: inline-flex;
+    gap: 0.25rem;
+    margin: 3px;
+    padding: 0.05rem 0.35rem;
+    color: var(--red);
+    background: color-mix(in oklab, var(--paper-raised) 90%, transparent);
+    border: 1px dashed var(--red);
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .xr-atag:not([data-region], [data-hot]) span { display: none; }
+  .xr-atag[data-under-bar] { margin-block-start: calc(var(--bar) + 0.5rem); }
+  .xr-atag i { font-style: normal; }
+  .xr-atag[data-hot] { background: var(--red); color: #fff; border-style: solid; }
+
+  /* Connectors: a box from the anchor's edge, --len long, as wide (or
+     tall) as the box it measures to; the line runs down its middle with a
+     cap at each end. */
+  .xr-conn { --len: 0px; }
+  .xr-conn:is(.xr-above, .xr-below) { block-size: var(--len); }
+  .xr-conn:is(.xr-before, .xr-after) { inline-size: var(--len); }
+  .xr-conn::before, .xr-conn::after { content: ""; position: absolute; }
+  .xr-conn:is(.xr-above, .xr-below)::before {
+    inset: 0 auto 0 50%;
+    inline-size: 9px;
+    translate: -50% 0;
+    border-block: 1px solid var(--red);
+    background: linear-gradient(var(--red), var(--red)) center / 1px 100% no-repeat;
+  }
+  .xr-conn:is(.xr-before, .xr-after)::before {
+    inset: 50% 0 auto 0;
+    block-size: 9px;
+    translate: 0 -50%;
+    border-inline: 1px solid var(--red);
+    background: linear-gradient(var(--red), var(--red)) center / 100% 1px no-repeat;
+  }
+  .xr-conn[data-overlap], .xr-gap[data-overlap] { opacity: 0 !important; }
+  .xr-gap { display: grid; place-items: center; }
+  .xr-gap-v > span { translate: calc(50% + 7px) 0; }
+  .xr-gap-h > span { translate: 0 calc(-50% - 7px); }
+  .xr-gap > span {
+    padding: 0 0.3rem;
+    background: var(--red);
+    color: #fff;
+    border-radius: 2px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .xr-gap > span::after { content: "px"; opacity: 0.7; margin-inline-start: 1px; }
+  .xr-gap[data-flipped] > span::before { content: "flipped · "; opacity: 0.8; }
+
+  /* Guides on the inspected box's four edges, across the viewport. */
+  .xr-guide { border: 0 dashed color-mix(in oklab, var(--red) 70%, transparent); z-index: 54; }
+  .xr-guide.xr-h { block-size: 0; border-block-start-width: 1px; }
+  .xr-guide.xr-v { inline-size: 0; border-inline-start-width: 1px; }
+
+  .xr-size {
+    margin: 6px;
+    padding: 0.1rem 0.4rem;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 2px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Rulers along the top (under the header) and the leading edge. */
+  .xr-rulers { transition: opacity 0.2s ease; }
+  @starting-style { .xr-rulers { opacity: 0; } }
+  .xr-ruler {
+    position: fixed;
+    z-index: 53;
+    pointer-events: none;
+    background-color: color-mix(in oklab, var(--paper-raised) 94%, transparent);
+    font: 0.55rem/1 var(--mono);
+    color: var(--ink-3);
+    --tick: color-mix(in oklab, var(--ink) 30%, transparent);
+  }
+  .xr-ruler-x {
+    inset: var(--bar) 0 auto 0;
+    block-size: 14px;
+    border-block-end: 1px solid var(--rule);
+    background-image:
+      linear-gradient(90deg, var(--tick) 1px, transparent 1px),
+      linear-gradient(90deg, var(--tick) 1px, transparent 1px);
+    background-size: 100px 100%, 10px 4px;
+    background-position: 0 0, 0 100%;
+    background-repeat: repeat-x;
+  }
+  .xr-ruler-y {
+    inset: calc(var(--bar) + 14px) auto 0 0;
+    inline-size: 14px;
+    border-inline-end: 1px solid var(--rule);
+    background-image:
+      linear-gradient(180deg, var(--tick) 1px, transparent 1px),
+      linear-gradient(180deg, var(--tick) 1px, transparent 1px);
+    background-size: 100% 100px, 4px 10px;
+    background-position: 0 calc(-14px - var(--bar)), 100% calc(-14px - var(--bar));
+    background-repeat: repeat-y;
+  }
+  .xr-ruler span { position: absolute; }
+  .xr-ruler-x span { inset-inline-start: calc(var(--at) + 3px); inset-block-start: 2px; }
+  .xr-ruler-y span { inset-block-start: calc(var(--at) - var(--bar) - 14px + 3px); inset-inline-start: 2px; writing-mode: vertical-rl; rotate: 180deg; }
+  .xr-ruler-y span:first-child { display: none; }
+
+  .xr-rmark { z-index: 54; background: color-mix(in oklab, var(--red) 22%, transparent); color: var(--red); font-variant-numeric: tabular-nums; }
+  .xr-rmark-x.xr-rmark-x { inset-block: var(--bar) auto; block-size: 14px; border-inline: 1px solid var(--red); }
+  .xr-rmark-y.xr-rmark-y { inset-inline: 0 auto; inline-size: 14px; border-block: 1px solid var(--red); }
+  .xr-rmark span { position: absolute; padding: 0 0.25rem; background: var(--red); color: #fff; font-size: 0.55rem; line-height: 14px; white-space: nowrap; }
+  .xr-rmark-x span:first-child { inset-inline-end: 100%; }
+  .xr-rmark-x span:last-child { inset-inline-start: 100%; }
+  .xr-rmark-y span { inset-inline-start: 100%; line-height: 1.4; }
+  .xr-rmark-y span:first-child { inset-block-end: 100%; }
+  .xr-rmark-y span:last-child { inset-block-start: 100%; }
+
+  @media (max-width: 30rem) {
+    .xr-ruler-y, .xr-rmark-y, .xr-guide.xr-v { display: none; }
+    .xr-tag { max-inline-size: calc(100vw - 1.5rem); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .xr-o, .xr-rulers { transition: none; }
+  }
+</style>

@@ -44,7 +44,7 @@ node site/scripts/recipe-thumbs.mjs http://localhost:4321
 | landing regions | each `data-⚓️-below="<previous>"` `data-⚓️-stretch-x="--hero"` | gaps |
 | main | — | its own margins (it is the anchor) |
 
-Which regions exist at which width is `display` in media queries; without typed `attr()` an `@supports not` block in `global.css` puts every region back into source-order flow. Smaller anchored pieces: header underline, sidebar and TOC markers, margin notes, tooltips, copy toast, phone menu, source-tab marker, the hero demo and every live stage. **Constraints** in the header outlines all of it.
+Which regions exist at which width is `display` in media queries; without typed `attr()` an `@supports not` block in `global.css` puts every region back into source-order flow. Smaller anchored pieces: header underline, sidebar and TOC markers, margin notes, tooltips, copy toast, phone menu, source-tab marker, the hero demo and every live stage. **Constraints** in the header outlines all of it, and turns the page into an inspector: a numbered tag per placed box, gap connectors in px, guides and rulers on the box under the pointer, and a panel with its attributes, resolved anchor, computed inset and active `@position-try` fallback. `]` / `[` step through, `Esc` unpins. It's `src/components/Constraints.astro` + `src/lib/constraints.ts` (loaded on first press); every overlay piece is placed by `data-⚓️-*` attributes, JS only measures.
 
 ## Checking it
 
