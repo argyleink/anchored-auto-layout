@@ -1,0 +1,155 @@
+---
+// The landing page's "this site is laid out with it" moment, live: a small
+// copy of the page shell, placed by the same attributes. The controls change
+// one value each and everything that hangs off main glides to its new place.
+//
+// main is the only box in flow (like the real <main>); its margins make room
+// for the others and transition. The sidebar, header and footer are targets
+// of --t-main with data-⚓️-side + data-⚓️-tween, so a side swap tweens.
+---
+
+<figure class="tuner" data-tuner aria-label="A copy of the page shell you can rearrange">
+  <div class="tuner-bar">
+    <div class="seg" role="group" aria-label="Sidebar side">
+      <span class="label">nav</span>
+      <button type="button" aria-pressed="true" data-k="nav" data-v="before">before</button>
+      <button type="button" aria-pressed="false" data-k="nav" data-v="after">after</button>
+      <button type="button" aria-pressed="false" data-k="nav" data-v="off">off</button>
+    </div>
+    <div class="seg" role="group" aria-label="Sidebar width">
+      <span class="label">width</span>
+      <button type="button" aria-pressed="false" data-k="w" data-v="s">S</button>
+      <button type="button" aria-pressed="true" data-k="w" data-v="m">M</button>
+      <button type="button" aria-pressed="false" data-k="w" data-v="l">L</button>
+    </div>
+    <div class="seg" role="group" aria-label="Header and footer">
+      <span class="label">bars</span>
+      <button type="button" aria-pressed="true" data-k="bars" data-v="on">on</button>
+      <button type="button" aria-pressed="false" data-k="bars" data-v="off">off</button>
+    </div>
+  </div>
+
+  <div class="tuner-stage" data-⚓️-root data-⚓️-scope="all" data-nav="before" data-w="m" data-bars="on" data-tuner-stage>
+    <div class="t-main" data-⚓️-name="--t-main">
+      <span>main</span>
+      <i></i><i></i><i></i>
+    </div>
+    <div class="t-box t-head" data-⚓️-to="--t-main" data-⚓️-side="above" data-⚓️-stretch-x data-⚓️-tween data-⚓️-transition="glide">header</div>
+    <div class="t-box t-nav" data-⚓️-to="--t-main" data-⚓️-side="before" data-⚓️-stretch-y data-⚓️-tween data-⚓️-transition="glide">nav</div>
+    <div class="t-box t-foot" data-⚓️-to="--t-main" data-⚓️-side="below" data-⚓️-stretch-x data-⚓️-tween data-⚓️-transition="glide">footer</div>
+  </div>
+
+  <figcaption><code class="t-readout" data-tuner-readout></code></figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-tuner]").forEach((fig) => {
+    const stage = fig.querySelector<HTMLElement>("[data-tuner-stage]")!;
+    const nav = stage.querySelector<HTMLElement>(".t-nav")!;
+    const readout = fig.querySelector<HTMLElement>("[data-tuner-readout]")!;
+    const show = () => {
+      readout.textContent = stage.dataset.nav === "off"
+        ? `<main data-⚓️-name="--page">  <!-- no nav: main takes the room -->`
+        : `<nav data-⚓️-to="--page" data-⚓️-side="${stage.dataset.nav}" data-⚓️-stretch-y>`;
+    };
+    fig.querySelectorAll<HTMLButtonElement>("button[data-k]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const { k, v } = b.dataset as { k: string; v: string };
+        stage.dataset[k] = v;
+        // One value swap: the side. "off" keeps the last side and fades.
+        if (k === "nav" && v !== "off") nav.setAttribute("data-⚓️-side", v);
+        b.parentElement!.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        show();
+      }),
+    );
+    show();
+  });
+</script>
+
+<style>
+  .tuner {
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--paper-raised);
+    min-inline-size: 0;
+  }
+  .tuner-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    padding: 0.75rem;
+    border-block-end: 1px solid var(--rule);
+  }
+  .tuner-bar .label { margin-inline-end: 0.3rem; }
+  /* Room for a thumb on phones. */
+  .tuner-bar button { min-block-size: 2rem; min-inline-size: 2.25rem; }
+
+  .tuner-stage {
+    container-type: inline-size;
+    --nw: 22cqi;
+    --gap: 8px;
+    --bar: 2.25rem;
+    block-size: clamp(14rem, 30vw, 19rem);
+    padding: 0.75rem;
+    overflow: clip;
+    background-image: radial-gradient(var(--rule) 1px, transparent 1px);
+    background-size: 12px 12px;
+  }
+  .tuner-stage[data-w="s"] { --nw: 14cqi; }
+  .tuner-stage[data-w="l"] { --nw: 34cqi; }
+
+  /* main: the anchor, in flow. Its margins are the room the others take. */
+  .t-main {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    block-size: calc(100% - 2 * (var(--bar) + var(--gap)));
+    margin-block: calc(var(--bar) + var(--gap));
+    margin-inline: calc(var(--nw) + var(--gap)) 0;
+    padding: 0.6rem;
+    outline: 1.5px dashed var(--red);
+    outline-offset: -1.5px;
+    background: color-mix(in oklab, var(--red) 5%, transparent);
+    font: 0.68rem/1.4 var(--mono);
+    color: var(--red);
+  }
+  .t-main i { display: block; block-size: 5px; background: var(--rule); border-radius: 1px; }
+  .t-main i:nth-of-type(2) { inline-size: 80%; }
+  .t-main i:nth-of-type(3) { inline-size: 55%; }
+  .tuner-stage[data-nav="after"] .t-main { margin-inline: 0 calc(var(--nw) + var(--gap)); }
+  .tuner-stage[data-nav="off"] .t-main { margin-inline: 0; }
+  .tuner-stage[data-bars="off"] .t-main { block-size: 100%; margin-block: 0; }
+
+  .t-box {
+    display: grid;
+    place-items: center;
+    font: 0.68rem/1 var(--mono);
+    letter-spacing: 0.04em;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 2px;
+  }
+  .t-head, .t-foot { block-size: var(--bar); }
+  /* Under data-⚓️-tween, above/before sit on the start inset pulled back by
+     translate: -100%, so their gap is a negative start margin. */
+  .t-head { margin-block-start: calc(-1 * var(--gap)); }
+  .t-foot { margin-block-start: var(--gap); }
+  .t-nav { inline-size: var(--nw); }
+  .t-nav[data-⚓️-side="before"] { margin-inline-start: calc(-1 * var(--gap)); }
+  .t-nav[data-⚓️-side="after"] { margin-inline-start: var(--gap); }
+  .tuner-stage[data-nav="off"] .t-nav,
+  .tuner-stage[data-bars="off"] :is(.t-head, .t-foot) { opacity: 0; }
+
+  .tuner figcaption { padding: 0.6rem 0.75rem 0.7rem; border-block-start: 1px solid var(--rule); }
+  .t-readout { display: block; background: none !important; padding: 0 !important; font-size: 0.72rem; color: var(--ink-2); overflow-wrap: anywhere; }
+
+  /* main's margins and the fades move with the glide; snap when asked. */
+  @media (prefers-reduced-motion: no-preference) {
+    .t-main { transition: margin 0.35s var(--ease), block-size 0.35s var(--ease); }
+    .tuner-stage .t-box {
+      transition:
+        inset 0.35s var(--ease), width 0.35s var(--ease), height 0.35s var(--ease),
+        translate 0.35s var(--ease), margin 0.35s var(--ease), opacity 0.25s ease;
+    }
+  }
+</style>

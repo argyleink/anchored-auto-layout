@@ -67,7 +67,8 @@ const tabs = [
 
 <script>
   // Tabs: the marker follows the --tab-current name (glide). Script only
-  // moves the name and toggles panels.
+  // moves the name and toggles panels. Hovering a tab previews the move
+  // (CSS, below).
   const list = document.querySelector<HTMLElement>("[role=tablist]");
   if (list) {
     const tabs = [...list.querySelectorAll<HTMLButtonElement>("[role=tab]")];
@@ -84,9 +85,17 @@ const tabs = [
     tabs.forEach((t, i) => {
       t.addEventListener("click", () => select(t));
       t.addEventListener("keydown", (e) => {
-        const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-        if (!d) return;
-        const n = tabs[(i + d + tabs.length) % tabs.length];
+        // Arrows follow the reading direction; Home/End jump to the ends.
+        const rtl = getComputedStyle(list).direction === "rtl";
+        const fwd = rtl ? "ArrowLeft" : "ArrowRight";
+        const back = rtl ? "ArrowRight" : "ArrowLeft";
+        const n =
+          e.key === fwd ? tabs[(i + 1) % tabs.length] :
+          e.key === back ? tabs[(i - 1 + tabs.length) % tabs.length] :
+          e.key === "Home" ? tabs[0] :
+          e.key === "End" ? tabs.at(-1) : undefined;
+        if (!n) return;
+        e.preventDefault();
         n.focus();
         select(n);
       });
@@ -123,8 +132,15 @@ const tabs = [
     color: var(--ink-3);
     cursor: pointer;
   }
+  .tablist button:hover,
   .tablist button[aria-selected="true"] { color: var(--ink); }
-  .tab-marker { block-size: 2px; background: var(--ink); }
+  /* Tap targets: the row stays tight, the hit area doesn't. */
+  .tablist button { min-block-size: 2.75rem; }
+  .tab-marker { block-size: 2px; background: var(--ink); pointer-events: none; }
+  /* Hover moves the name to the hovered tab; the marker glides over and
+     back. Same move as the header nav. */
+  .tablist:has(button:hover) button[data-⚓️-name]:not(:hover) { anchor-name: none; }
+  .tablist button:hover { anchor-name: --tab-current; }
 
   .source :global(.code pre) { max-block-size: 36rem; }
 
