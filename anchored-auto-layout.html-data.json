@@ -30,13 +30,6 @@
     { "name": "data-⚓️-pin-leading", "description": "Pins the target to the leading (left, in LTR) edge of its containing block." },
     { "name": "data-⚓️-pin-trailing", "description": "Pins the target to the trailing (right, in LTR) edge of its containing block." },
     {
-      "name": "data-⚓️-side",
-      "description": "Outside edge as one attribute: the value is the side — above | below | before | after — of the anchor set via data-⚓️-to. Same positioning as the boolean data-⚓️-above/below/before/after, but flipping state is a single value change. Works with data-⚓️-tween.",
-      "values": [
-        { "name": "above" }, { "name": "below" }, { "name": "before" }, { "name": "after" }
-      ]
-    },
-    {
       "name": "data-⚓️-above",
       "description": "Positions the target entirely above (outside) the anchor's edge. Empty value targets the anchor set via data-⚓️-to; a \"--name\" value targets a specific named anchor."
     },
@@ -82,7 +75,7 @@
     },
     {
       "name": "data-⚓️-side",
-      "description": "Outside edge as one attribute: which side of the anchor the target sits on. Same as the boolean data-⚓️-above/below/before/after, but a state change is a single value swap. Requires data-⚓️-to.",
+      "description": "Outside edge as one attribute: which side of the anchor the target sits on. Same as the boolean data-⚓️-above/below/before/after, but a state change is a single value swap. Requires data-⚓️-to (no named-anchor form). Works with data-⚓️-try flips and data-⚓️-tween.",
       "values": [
         { "name": "above", "description": "Bottom edge on the anchor's top edge." },
         { "name": "below", "description": "Top edge on the anchor's bottom edge." },

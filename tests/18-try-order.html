@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Try Order — data-⚓️-try-order</title>
+<link rel="stylesheet" href="../anchored-auto-layout.css">
+<link rel="stylesheet" href="support/harness.css">
+<style>
+  /* Anchors are position:fixed straight on the viewport (no positioned
+     wrapper), for the same reason as test 09: an extra containing block
+     changes what position-try measures against. Each anchor sits so the
+     default side FITS, but the opposite side has clearly more room. Plain
+     data-⚓️-try only flips on overflow, so it stays put; adding
+     data-⚓️-try-order picks the side with the most space up front. */
+  #y-anchor, #y-anchor-ctl { position: fixed; top: 440px; }
+  #y-anchor     { left: 32px; }
+  #y-anchor-ctl { left: 260px; }
+  #x-anchor, #x-anchor-ctl { position: fixed; right: 300px; }
+  #x-anchor     { top: 120px; }
+  #x-anchor-ctl { top: 220px; }
+</style>
+</head>
+<body>
+<h1>Try Order <a href="index.html">← all tests</a></h1>
+<p class="description">
+  <code>data-⚓️-try-order="most-y|most-x"</code> maps to
+  <code>position-try-order: most-block-size|most-inline-size</code>. Paired
+  with <code>data-⚓️-try</code>, the browser picks whichever position option
+  leaves the most room on that axis, even when the default position would
+  fit without overflowing. Without it, a fallback is only used on overflow.</p>
+
+<h2>Block axis: <code>most-y</code></h2>
+<button class="demo-anchor" id="y-anchor" data-⚓️-name="--y-anchor">more room above</button>
+<div class="demo-target" id="t-most-y" data-⚓️-to="--y-anchor" data-⚓️-below data-⚓️-try="flip-y" data-⚓️-try-order="most-y" style="height:5rem;">
+  below fits, but most-y picks above
+</div>
+
+<button class="demo-anchor" id="y-anchor-ctl" data-⚓️-name="--y-anchor-ctl">control</button>
+<div class="demo-target" id="t-y-ctl" data-⚓️-to="--y-anchor-ctl" data-⚓️-below data-⚓️-try="flip-y" style="height:5rem;">
+  no try-order: stays below
+</div>
+
+<h2>Inline axis: <code>most-x</code></h2>
+<button class="demo-anchor" id="x-anchor" data-⚓️-name="--x-anchor">more room before</button>
+<div class="demo-target" id="t-most-x" data-⚓️-to="--x-anchor" data-⚓️-after data-⚓️-try="flip-x" data-⚓️-try-order="most-x" style="width:10rem;">
+  after fits, most-x picks before
+</div>
+
+<button class="demo-anchor" id="x-anchor-ctl" data-⚓️-name="--x-anchor-ctl">control</button>
+<div class="demo-target" id="t-x-ctl" data-⚓️-to="--x-anchor-ctl" data-⚓️-after data-⚓️-try="flip-x" style="width:10rem;">
+  no try-order: stays after
+</div>
+
+<script src="support/harness.js"></script>
+<script>
+window.addEventListener("load", () => {
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const rect = (sel) => document.querySelector(sel).getBoundingClientRect();
+
+    test(() => {
+      assert_equals(getComputedStyle(document.getElementById("t-most-y")).positionTryOrder, "most-block-size", "computed position-try-order");
+      assert_equals(getComputedStyle(document.getElementById("t-most-x")).positionTryOrder, "most-inline-size", "computed position-try-order");
+    }, 'data-⚓️-try-order="most-y|most-x" sets position-try-order: most-block-size|most-inline-size');
+
+    test(() => {
+      const a = rect('[data-⚓️-name="--y-anchor-ctl"]');
+      const t = rect("#t-y-ctl");
+      assert_true(a.bottom + t.height <= window.innerHeight, "precondition: below fits in the viewport");
+      assert_approx_equals(t.top, a.bottom, 1, "control target top should equal anchor bottom (no flip)");
+    }, 'control: data-⚓️-try="flip-y" alone keeps a non-overflowing data-⚓️-below below');
+
+    test(() => {
+      const a = rect('[data-⚓️-name="--y-anchor"]');
+      const t = rect("#t-most-y");
+      assert_true(a.top > window.innerHeight - a.bottom, "precondition: more room above the anchor than below");
+      assert_approx_equals(t.bottom, a.top, 1, "most-y should pick the roomier side: target bottom should equal anchor top");
+    }, 'data-⚓️-try-order="most-y" moves a data-⚓️-below that fits to the roomier side (above)');
+
+    test(() => {
+      const a = rect('[data-⚓️-name="--x-anchor-ctl"]');
+      const t = rect("#t-x-ctl");
+      assert_true(a.right + t.width <= window.innerWidth, "precondition: after fits in the viewport");
+      assert_approx_equals(t.left, a.right, 1, "control target left should equal anchor right (no flip)");
+    }, 'control: data-⚓️-try="flip-x" alone keeps a non-overflowing data-⚓️-after after');
+
+    test(() => {
+      const a = rect('[data-⚓️-name="--x-anchor"]');
+      const t = rect("#t-most-x");
+      assert_true(a.left > window.innerWidth - a.right, "precondition: more room before the anchor than after");
+      assert_approx_equals(t.right, a.left, 1, "most-x should pick the roomier side: target right should equal anchor left");
+    }, 'data-⚓️-try-order="most-x" moves a data-⚓️-after that fits to the roomier side (before)');
+
+    done();
+  }));
+});
+</script>
+</body>
+</html>

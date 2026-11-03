@@ -35,7 +35,7 @@ Or link the file directly: `node_modules/anchored-auto-layout/anchored-auto-layo
 
 ## Browser support
 
-Requires CSS Anchor Positioning (Chromium 125+, Safari 26+). See `SPEC.md` for limitations.
+Needs CSS Anchor Positioning **and typed `attr()`**, which is how each `--name` reaches CSS: **Chrome/Edge 133+**. Safari isn't supported in a stable release yet (typed `attr()` is Technology Preview only), and Firefox is untested by the library's own suite. Feature-detect with `@supports (anchor-name: attr(data-x type(<custom-ident>)))`. See `SPEC.md` for the per-feature matrix and known limitations.
 
 ## License
 

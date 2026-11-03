@@ -28,6 +28,9 @@ A zero-JS, HTML-first constraint layout engine mapping CSS Anchor Positioning to
 
 | Category | Attributes | Details |
 |---|---|---|
+| Anchor | `data-⚓️-name="--name"` | Makes the element an anchor: sets `anchor-name` from the value via typed `attr()`, so the value must be a dashed-ident. |
+| Target | `data-⚓️-to="--name"` | Binds the element to a named anchor: sets `position-anchor`, `position: absolute`, `container-type: anchored` (see Built-In Intelligence Layers) and `box-sizing: border-box` (so `sync-*` sizes match the anchor's border box), plus `interpolate-size: allow-keywords`. An element with both `data-⚓️-to` and `data-⚓️-name` also gets `transform-style: preserve-3d` (Sub-Menu Contexts). |
+| Root | `data-⚓️-root` | `position: relative` (plus `interpolate-size: allow-keywords`): the containing block for parent-pinned (Parent Pins) children. |
 | Parent Pins | `data-⚓️-pin-[top\|bottom\|leading\|trailing\|x\|y\|all]` | Pins target to its relative containing block. |
 | Outside Edges | `data-⚓️-[above\|below\|before\|after]` | Positions target entirely outside the anchor's edge. |
 | Side | `data-⚓️-side="[above\|below\|before\|after]"` | The same four outside edges as one attribute whose value is the side. Behaves identically to the booleans (logical, RTL-mirroring, native `data-⚓️-try` flips, tweens with `data-⚓️-tween`) but a state change is one value swap instead of remove-one/add-another, and two sides can't be set at once. Implicit anchor only (`data-⚓️-to`). |
@@ -36,9 +39,12 @@ A zero-JS, HTML-first constraint layout engine mapping CSS Anchor Positioning to
 | Fill | `data-⚓️-fill` | Fills the anchor's full box on both axes at once: `inset: anchor(inside)` plus `width`/`height` from `anchor-size()` — the animatable alternative to `stretch-x` + `stretch-y` combined (see Known Browser Limitations). Author `width`/`height` override the built-in size. |
 | Tweenable edges | `data-⚓️-tween` | Opt-in: puts `above`/`before`/`align-bottom`/`align-trailing` on the START inset plus a percentage `translate` so a below↔above (or after↔before, top↔bottom) swap tweens instead of snapping. `stretch-x`/`stretch-y` keep the start inset and size from `anchor-size()` instead of the end inset, and `align-x`/`align-y="center"`/`center-all` use `anchor(center)` minus half their own size instead of `anchor-center`, so swaps between edge, stretch and center states tween too. `sync-width`/`sync-height` and author sizes still win over the stretch size. Horizontal writing modes only (RTL handled); don't combine with `data-⚓️-try`. Use with `morph` or `glide`. |
 | Sizing & Math | `data-⚓️-sync-[width\|height]` | Sizes via: `(Anchor * Multiplier) + Offset`. Controlled via CSS variables: `--⚓️-mult-[x\|y]` (default: `1`) and `--⚓️-offset-[x\|y]` (default: `0px`). |
+| Position Area | `data-⚓️-area="[top\|bottom\|leading\|trailing]"` | Coarse placement on one side of the anchor via `position-area`: `block-start`, `block-end`, `inline-start`, `inline-end` respectively (logical, so it mirrors in RTL). Takes the element out of flow (`position: absolute`). |
+| Anchor Center | `data-⚓️-align-x="center"`, `data-⚓️-align-y="center"`, `data-⚓️-center-all` | Centers the target on the anchor via `anchor-center`: `align-x` sets `justify-self` (inline axis), `align-y` sets `align-self` (block axis), `center-all` sets `place-self` (both). `center` is the only value. Each takes the element out of flow (`position: absolute`). With `data-⚓️-tween` they switch to `anchor(center)` minus half their own size (see Tweenable edges). |
+| Margin Align | `data-⚓️-align-self="[center\|start\|end]"` | Aligns a target inside the space its insets define, via auto margins: `center` sets `margin: auto` (both axes), `start` sets `margin-inline-end: auto`, `end` sets `margin-inline-start: auto` (inline axis only). Meant to pair with `data-⚓️-stretch-[x\|y]` or Parent Pins. Doesn't take the element out of flow on its own. |
 | Collisions | `data-⚓️-try="flip-[x\|y\|all]"`, `data-⚓️-try-order="most-[x\|y]"` | Flips on axis if colliding. Try-order actively hunts for the quadrant with the most available space. |
 | Visibility State | `data-⚓️-visibility="[always\|valid\|visible\|no-overflow\|valid-no-overflow\|visible-no-overflow\|all]"` | Maps to the CSS `position-visibility` property (spec: `always \|\| anchor-valid \|\| anchor-visible \|\| no-overflow`, default `anchor-visible`; the plural `anchors-*` spellings are the deprecated aliases, and the library declares both so older engines keep working). `valid`/`visible`/`no-overflow` are independently combinable; `all` applies all three (strictest). `always` opts out entirely. |
-| Scoping | `data-⚓️-scope="[all\|name]"` | Fences anchor names to a subtree for component reuse. |
+| Scoping | `data-⚓️-scope="[all\|--name]"`, `data-⚓️-scope-name="--name"` | Fences anchor names to a subtree for component reuse via `anchor-scope`. `scope="all"` scopes every anchor name; `scope="--name"` and `scope-name="--name"` are equivalent and scope just that name. |
 | Morphing (AIM) | `data-⚓️-transition="morph\|glide"`, `data-⚓️-morph-from[="--anchor"]` | Animates an element from a collapsed state inside an anchor's bounding box to its final layout. `morph-from` sets the `@starting-style` origin (explicit anchor, or implicit/boolean to default to the element's own target); `transition="morph"` applies the spatial transition (`inset`, `width`, `height`, `position-area`, `translate`, `opacity`). Requires `interpolate-size: allow-keywords` (auto-applied to every `data-⚓️-root`/`data-⚓️-to`). `--⚓️-tx`/`--⚓️-ty` (the translate-workaround custom properties `above`/`before`/`align-bottom`/`align-trailing` use — see Known Browser Limitations) are registered via `@property` as `<length-percentage>`, so switching between any of those and a plain inset-based attribute (e.g. below → above) tweens smoothly instead of snapping — verified live by sampling the computed `translate` value every frame across a real transition. |
 
 ## Built-In Intelligence Layers
@@ -54,6 +60,33 @@ A zero-JS, HTML-first constraint layout engine mapping CSS Anchor Positioning to
 - **Unidirectional:** Circular dependencies (A ↔ B) are ignored by the browser.
 - **Prefix Required:** HTML string values must explicitly include double dashes (e.g., `"--header"`).
 - **Same-Axis Sizing Conflicts:** `data-⚓️-stretch-[x|y]` (implicit sizing via opposing insets) and `data-⚓️-sync-[width|height]` (explicit `width`/`height`) both resolve the same axis differently. Combine them on different axes freely (e.g. stretch-x + sync-height), but on the *same* axis the explicit `width`/`height` from `sync-*` wins over the stretch insets, per standard over-constrained absolute-positioning sizing rules — the stretch is silently dropped on that axis, not merged.
+
+## Browser Support
+
+The library needs CSS Anchor Positioning **and typed `attr()`** (`attr(data-⚓️-x type(<custom-ident>))`), which is how every `--name` gets from markup into CSS. Without typed `attr()` the attributes are inert, so feature-detect that, not anchoring: `@supports (anchor-name: attr(data-x type(<custom-ident>)))`.
+
+| Engine | Status |
+|---|---|
+| Chrome / Edge 133+ | Supported. The library, its test suite (`npm test`, Playwright Chromium) and the docsite are built and verified here. |
+| Safari | Not supported in a stable release: anchor positioning shipped in 26, but typed `attr()` is Technology Preview only. |
+| Firefox | Untested by the library's own suite. MDN lists anchor positioning from 147 and typed `attr()` from 155, but the parts marked "no" below don't apply there. |
+
+Per feature (Chromium versions from the docsite's browser-support page; Firefox/Safari columns from MDN browser-compat-data, checked 2026-10-30, not verified by this library's tests):
+
+| Feature | Used by | Chrome/Edge | Firefox | Safari |
+|---|---|---|---|---|
+| Typed `attr()` (**required**) | every attribute that takes a `--name` | 133 | 155 | Preview only |
+| Anchor positioning (**required**) | everything: `anchor()`, `position-anchor`, `anchor-size()` | 125 | 147 | 26 |
+| `position-area` | `data-⚓️-area` | 129 | 147 | 26 |
+| `anchor-center` | `data-⚓️-align-x`, `-align-y`, `-center-all` | 125 | 147 | 26 |
+| `position-try-fallbacks` | `data-⚓️-try` | 128 | 147 | 26 |
+| `position-try-order` | `data-⚓️-try-order` | 125 | 148 | 26 |
+| `anchor-scope` | `data-⚓️-scope`, `-scope-name` | 131 | 147 | 26 |
+| `position-visibility` (`anchors-visible`, `no-overflow`) | `data-⚓️-visibility` | 125 | 147 | 26.2 |
+| `position-visibility: anchor-valid` | `data-⚓️-visibility` values that include `valid` | 157 | No (plural `anchors-valid` 147) | 27 |
+| `container-type: anchored` | every target (fallback-aware container queries) | 143 | No | No |
+| `@starting-style` | `data-⚓️-morph-from` | 117 | 129 | 17.5 |
+| `interpolate-size` | morphs to and from `auto` sizes | 129 | No | No |
 
 ## Known Browser Limitations (verified live, not authoring bugs)
 
