@@ -1,16 +1,26 @@
 ---
 // The docs site map: the sidebar on wide screens, the Menu popover on
-// phones. Only the sidebar copy carries anchor names (`markers`), so the
-// two never compete for --side-current / --toc-current.
+// phones. Both copies carry the same anchor names and markers; each copy is
+// its own data-⚓️-scope="all", so the sidebar's markers only ever see the
+// sidebar's links and the menu's only the menu's.
+//
+// Three indicators, all library-placed:
+// - side marker: a bar before the current page (--side-current)
+// - TOC marker: a red bar before the section you're reading (--toc-current,
+//   moved by the scroll spy in Docs.astro)
+// - spotlight: a wash behind whatever link the pointer or focus is on
+//   (--side-hot, a class the script below moves; CSS turns it into an
+//   anchor-name). It fades in place when nothing is hovered, so the next
+//   hover glides from there.
 import { docsNav, normalize } from "../lib/nav";
 import type { TocItem } from "../lib/nav";
 
-interface Props { toc?: TocItem[]; markers?: boolean; home?: boolean }
-const { toc = [], markers = false, home = false } = Astro.props;
+interface Props { toc?: TocItem[]; home?: boolean; where: "side" | "menu" }
+const { toc = [], home = false, where } = Astro.props;
 const path = normalize(Astro.url.pathname);
 ---
 
-<div class="sitemap" data-⚓️-root={markers ? "" : undefined}>
+<div class="sitemap" data-where={where} data-⚓️-root data-⚓️-scope="all">
   {home && <a class="home" href="/" aria-current={path === "/" ? "page" : undefined}>Home</a>}
   {docsNav.map((g) => (
     <div class="group">
@@ -23,14 +33,14 @@ const path = normalize(Astro.url.pathname);
               <a
                 href={i.href}
                 aria-current={here ? "page" : undefined}
-                data-⚓️-name={here && markers ? "--side-current" : undefined}
+                data-⚓️-name={here ? "--side-current" : undefined}
                 data-xray-skip
               >{i.label}</a>
               {here && toc.length > 0 && (
                 <ol class="toc" role="list" aria-label="On this page">
                   {toc.map((t) => (
                     <li class:list={[t.depth === 3 && "d3"]}>
-                      <a href={`#${t.id}`} data-toc={markers ? t.id : undefined} set:html={t.text} />
+                      <a href={`#${t.id}`} data-toc={t.id} set:html={t.text} />
                     </li>
                   ))}
                 </ol>
@@ -41,13 +51,29 @@ const path = normalize(Astro.url.pathname);
       </ul>
     </div>
   ))}
-  {markers && (
-    <>
-      <span class="side-marker" aria-hidden="true" data-⚓️-to="--side-current" data-⚓️-before data-⚓️-stretch-y data-xray-skip></span>
-      <span class="toc-marker" aria-hidden="true" data-⚓️-to="--toc-current" data-⚓️-before data-⚓️-stretch-y data-⚓️-transition="glide" data-xray-skip></span>
-    </>
-  )}
+  <span class="side-spot" aria-hidden="true" data-⚓️-to="--side-hot" data-⚓️-fill data-⚓️-transition="glide" data-xray-skip></span>
+  <span class="side-marker" aria-hidden="true" data-⚓️-to="--side-current" data-⚓️-before data-⚓️-stretch-y data-⚓️-transition="glide" data-xray-skip></span>
+  <span class="toc-marker" aria-hidden="true" data-⚓️-to="--toc-current" data-⚓️-before data-⚓️-stretch-y data-⚓️-transition="glide" data-xray-skip></span>
 </div>
+
+<script>
+  // Spotlight: the link under the pointer or focus gets .hot, which gives it
+  // the --side-hot anchor name (CSS below). The class stays when the pointer
+  // leaves, so the wash fades in place and the next hover glides from there.
+  document.querySelectorAll<HTMLElement>(".sitemap").forEach((map) => {
+    let hot = map.querySelector<HTMLElement>("a[aria-current]") ?? map.querySelector<HTMLElement>("a");
+    hot?.classList.add("hot");
+    const move = (e: Event) => {
+      const a = (e.target as Element).closest<HTMLElement>("a");
+      if (!a || a === hot || !map.contains(a)) return;
+      hot?.classList.remove("hot");
+      a.classList.add("hot");
+      hot = a;
+    };
+    map.addEventListener("pointerover", move);
+    map.addEventListener("focusin", move);
+  });
+</script>
 
 <style>
   .home { display: block; padding-block: 0.3rem; text-decoration: none; }
@@ -55,6 +81,8 @@ const path = normalize(Astro.url.pathname);
   .home + .group, .group:first-child { margin-block-start: var(--space-2); }
   .group .label { margin-block-end: var(--space-2); }
   .sitemap a {
+    position: relative;
+    z-index: 1;
     display: block;
     padding-block: 0.25rem;
     font-size: 0.92rem;
@@ -65,11 +93,14 @@ const path = normalize(Astro.url.pathname);
   /* inside a scroller: keep the ring from being clipped */
   .sitemap a:focus-visible { outline-offset: -2px; }
   .sitemap a[aria-current] { color: var(--ink); font-weight: 650; }
+  /* Phones: the menu is tapped, so give every row a full tap target. */
+  [data-where="menu"] a { padding-block: 0.5rem; }
+  [data-where="menu"] .toc a { padding-block: 0.4rem; }
 
   .toc { margin-block: 0.15rem 0.5rem; padding-inline-start: 0.75rem; }
   .toc a { font-size: var(--small); padding-block: 0.18rem; line-height: 1.3; }
   .toc .d3 a { padding-inline-start: 0.75rem; }
-  .toc a[data-⚓️-name] { color: var(--ink); }
+  .toc a[data-⚓️-name="--toc-current"] { color: var(--ink); }
 
   .side-marker,
   .toc-marker {
@@ -79,6 +110,30 @@ const path = normalize(Astro.url.pathname);
     pointer-events: none;
   }
   .toc-marker { margin-inline-end: 0.35rem; background: var(--red); }
-  /* No section in view yet (top of a page with no TOC entry): no marker. */
-  .sitemap:not(:has([data-toc][data-⚓️-name])) .toc-marker { display: none; }
+  /* No section in view yet (top of a page with no TOC entry): no marker.
+     Same for a page that isn't in the docs map (home, playground). */
+  .sitemap:not(:has([data-toc][data-⚓️-name="--toc-current"])) .toc-marker,
+  .sitemap:not(:has(a[data-⚓️-name="--side-current"])) .side-marker { display: none; }
+
+  /* The spotlight: a wash that starts a little before the link, so the text
+     has air (links already run to the end edge; going past it would make
+     the sidebar scroll sideways). Only while something in the map is
+     hovered or focused. */
+  .sitemap .side-spot {
+    inline-size: calc(anchor-size(inline) + 0.45rem);
+    margin-inline-start: -0.45rem;
+    background: var(--wash);
+    border-radius: var(--radius);
+    pointer-events: none;
+    opacity: 0;
+  }
+  .sitemap:has(a:is(:hover, :focus-visible)) .side-spot.side-spot { opacity: 1; }
+  /* An element has one anchor-name list, so a link that already holds a
+     name from its data-⚓️-name keeps it alongside the spotlight's. */
+  .sitemap a.hot { anchor-name: --side-hot; }
+  .sitemap a.hot[data-⚓️-name="--side-current"] { anchor-name: --side-current, --side-hot; }
+  .sitemap a.hot[data-⚓️-name="--toc-current"] { anchor-name: --toc-current, --side-hot; }
+  @media (prefers-reduced-motion: no-preference) {
+    .sitemap .side-spot { transition-property: inset, width, height, translate, opacity; transition-duration: 0.25s, 0.25s, 0.25s, 0.25s, 0.2s; }
+  }
 </style>

@@ -4,7 +4,10 @@ import { recipes } from "../../lib/recipes";
 ---
 
 <Docs title="Recipes" lede={`${recipes.length} complete demos, each running the library from this repo.`} wide>
-  <ul class="grid" role="list">
+  <!-- The crop-mark frame is one element anchored to whichever card the
+       pointer or focus is on (--card-hot); it glides between them, across
+       rows too. -->
+  <ul class="grid" role="list" data-⚓️-root data-⚓️-scope="all">
     {recipes.map((r) => (
       <li>
         <a href={`/recipes/${r.slug}/`}>
@@ -18,8 +21,28 @@ import { recipes } from "../../lib/recipes";
         </a>
       </li>
     ))}
+    <li class="frame" aria-hidden="true" data-⚓️-to="--card-hot" data-⚓️-fill data-⚓️-transition="glide" data-xray-skip></li>
   </ul>
 </Docs>
+
+<script>
+  // Moves the .hot class (an anchor-name, see CSS) to the card under the
+  // pointer or focus. It stays when the pointer leaves so the frame fades in
+  // place and the next hover glides from there.
+  const grid = document.querySelector<HTMLElement>(".grid");
+  if (grid) {
+    let hot: HTMLElement | null = null;
+    const move = (e: Event) => {
+      const a = (e.target as Element).closest<HTMLElement>(".grid a");
+      if (!a || a === hot) return;
+      hot?.classList.remove("hot");
+      a.classList.add("hot");
+      hot = a;
+    };
+    grid.addEventListener("pointerover", move);
+    grid.addEventListener("focusin", move);
+  }
+</script>
 
 <style>
   .grid {
@@ -43,4 +66,34 @@ import { recipes } from "../../lib/recipes";
   .t { font-weight: 700; font-stretch: 88%; line-height: 1.25; }
   .s { font-size: var(--small); color: var(--ink-2); line-height: 1.45; }
   .grid a:is(:hover, :focus-visible) .t { text-decoration: underline; }
+
+  /* The frame: crop marks a little outside the card. Only while a card is
+     hovered or focused; touch screens never see it. */
+  .grid a.hot { anchor-name: --card-hot; }
+  .grid .frame {
+    --m: 0.6rem;
+    --c: var(--ink);
+    inline-size: calc(anchor-size(inline) + 2 * var(--m));
+    block-size: calc(anchor-size(block) + 2 * var(--m));
+    margin: calc(-1 * var(--m));
+    pointer-events: none;
+    opacity: 0;
+    background:
+      linear-gradient(var(--c), var(--c)) top left / 14px 1.5px,
+      linear-gradient(var(--c), var(--c)) top left / 1.5px 14px,
+      linear-gradient(var(--c), var(--c)) top right / 14px 1.5px,
+      linear-gradient(var(--c), var(--c)) top right / 1.5px 14px,
+      linear-gradient(var(--c), var(--c)) bottom left / 14px 1.5px,
+      linear-gradient(var(--c), var(--c)) bottom left / 1.5px 14px,
+      linear-gradient(var(--c), var(--c)) bottom right / 14px 1.5px,
+      linear-gradient(var(--c), var(--c)) bottom right / 1.5px 14px;
+    background-repeat: no-repeat;
+  }
+  .grid:has(a:is(:hover, :focus-visible)) .frame.frame { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .grid .frame.frame { transition-property: inset, width, height, translate, opacity; transition-duration: 0.3s, 0.3s, 0.3s, 0.3s, 0.2s; }
+  }
+  @supports not (anchor-name: attr(data-x type(<custom-ident>))) {
+    .grid .frame { display: none; }
+  }
 </style>

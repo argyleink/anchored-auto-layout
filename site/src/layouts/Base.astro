@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import Mark from "../components/Mark.astro";
 import SiteMap from "../components/SiteMap.astro";
+import Motion from "../components/Motion.astro";
 import { topNav, normalize } from "../lib/nav";
 import type { TocItem } from "../lib/nav";
 import * as siteMeta from "../lib/site";
@@ -119,7 +120,7 @@ const { github, npm } = siteMeta;
         data-⚓️-morph-from
         data-xray-skip
       >
-        <SiteMap toc={toc} home />
+        <SiteMap toc={toc} home where="menu" />
       </nav>
 
       <div
@@ -153,6 +154,8 @@ const { github, npm } = siteMeta;
     </footer>
 
     <div id="copied" class="toast" popover="manual" role="status" data-⚓️-to="--copy-current" data-⚓️-above data-⚓️-align-x="center" data-xray-skip>Copied</div>
+
+    <Motion />
 
     <script>
       // ---- Copy buttons ---------------------------------------------------
@@ -236,6 +239,8 @@ const { github, npm } = siteMeta;
     backdrop-filter: blur(8px);
   }
 
+  /* The mark keeps its size; the name is what gives way on narrow phones. */
+  .wordmark :global(.mark) { flex: none; }
   .wordmark {
     display: inline-flex;
     align-items: center;
@@ -263,8 +268,9 @@ const { github, npm } = siteMeta;
   .top-nav a:hover,
   .top-nav a[aria-current] { color: var(--ink); }
 
-  /* Move the anchor name to the hovered/focused link; the marker follows. */
-  .top-nav:has(a:is(:hover, :focus-visible)) a[data-⚓️-name] { anchor-name: none; }
+  /* Move the anchor name to the hovered/focused link; the marker follows.
+     (:not() so hovering the current link doesn't strip its own name.) */
+  .top-nav:has(a:is(:hover, :focus-visible)) a[data-⚓️-name]:not(:hover, :focus-visible) { anchor-name: none; }
   .top-nav a:is(:hover, :focus-visible) { anchor-name: --nav-current; }
   .nav-marker {
     block-size: 2px;
@@ -323,6 +329,10 @@ const { github, npm } = siteMeta;
     cursor: pointer;
   }
 
+  /* Its anchor is in the fixed header, so it is fixed too: the library's
+     position: absolute would resolve against the document and, once the
+     page is scrolled, open the menu up off the top of the screen. */
+  .site-menu[popover] { position: fixed; }
   .site-menu {
     inline-size: min(17rem, calc(100vw - 2 * var(--gutter)));
     max-block-size: calc(100dvh - var(--bar) - 1rem);

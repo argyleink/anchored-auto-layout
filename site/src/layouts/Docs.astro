@@ -34,7 +34,7 @@ const next = idx >= 0 && idx < flat.length - 1 ? flat[idx + 1] : undefined;
     data-xray-label="nav · before=--page stretch-y=--page"
   >
     <div class="side-inner">
-      <SiteMap toc={toc} markers />
+      <SiteMap toc={toc} where="side" />
     </div>
   </nav>
 
@@ -55,27 +55,34 @@ const next = idx >= 0 && idx < flat.length - 1 ? flat[idx + 1] : undefined;
 </Base>
 
 <script>
-  // Scroll spy. It only moves the --toc-current name; the marker
-  // (data-⚓️-to="--toc-current") glides there by itself.
-  const links = new Map<string, HTMLAnchorElement>();
-  document.querySelectorAll<HTMLAnchorElement>("a[data-toc]").forEach((a) => links.set(a.dataset.toc!, a));
+  // Scroll spy. It only moves the --toc-current name; the markers
+  // (data-⚓️-to="--toc-current", one in the sidebar, one in the phone menu)
+  // glide there by themselves.
+  const links = new Map<string, HTMLAnchorElement[]>();
+  document.querySelectorAll<HTMLAnchorElement>("a[data-toc]").forEach((a) => {
+    links.set(a.dataset.toc!, [...(links.get(a.dataset.toc!) ?? []), a]);
+  });
   if (links.size) {
     const headings = [...links.keys()].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
     let current = "";
     const mark = (id: string) => {
       if (id === current) return;
-      links.get(current)?.removeAttribute("data-⚓️-name");
-      links.get(id)?.setAttribute("data-⚓️-name", "--toc-current");
+      links.get(current)?.forEach((a) => a.removeAttribute("data-⚓️-name"));
+      links.get(id)?.forEach((a) => a.setAttribute("data-⚓️-name", "--toc-current"));
       current = id;
     };
     const update = () => {
       const line = innerHeight * 0.3;
       let active = headings[0]?.id ?? "";
       for (const h of headings) if (h.getBoundingClientRect().top <= line) active = h.id;
+      // At the very bottom the last short sections can never reach the line:
+      // the last one is the one you're reading.
+      if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) active = headings.at(-1)?.id ?? active;
       mark(active);
     };
     let raf = 0;
     addEventListener("scroll", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); }, { passive: true });
+    addEventListener("resize", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); }, { passive: true });
     update();
   }
 </script>
