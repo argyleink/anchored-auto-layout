@@ -6,7 +6,7 @@
 //
 // Three indicators, all library-placed:
 // - side marker: a bar before the current page (--side-current)
-// - TOC marker: a red bar before the section you're reading (--toc-current,
+// - TOC marker: an indigo bar before the section you're reading (--toc-current,
 //   moved by the scroll spy in Docs.astro)
 // - spotlight: a wash behind whatever link the pointer or focus is on
 //   (--side-hot, a class the script below moves; CSS turns it into an
@@ -92,7 +92,7 @@ const path = normalize(Astro.url.pathname);
   .sitemap a:hover { color: var(--ink); }
   /* inside a scroller: keep the ring from being clipped */
   .sitemap a:focus-visible { outline-offset: -2px; }
-  .sitemap a[aria-current] { color: var(--ink); font-weight: 650; }
+  .sitemap a[aria-current] { color: var(--brand); font-weight: 600; }
   /* Phones: the menu is tapped, so give every row a full tap target. */
   [data-where="menu"] a { padding-block: 0.5rem; }
   [data-where="menu"] .toc a { padding-block: 0.4rem; }
@@ -106,10 +106,10 @@ const path = normalize(Astro.url.pathname);
   .toc-marker {
     inline-size: 2px;
     margin-inline-end: 0.6rem;
-    background: var(--ink);
+    background: var(--brand);
     pointer-events: none;
   }
-  .toc-marker { margin-inline-end: 0.35rem; background: var(--red); }
+  .toc-marker { margin-inline-end: 0.35rem; background: var(--brand); }
   /* No section in view yet (top of a page with no TOC entry): no marker.
      Same for a page that isn't in the docs map (home, playground). */
   .sitemap:not(:has([data-toc][data-⚓️-name="--toc-current"])) .toc-marker,

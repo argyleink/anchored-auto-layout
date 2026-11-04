@@ -81,7 +81,7 @@ const more = [
     data-xray-label="--demo · below=--hero stretch-x=--hero"
   >
     <div class="demo-bar">
-      <p class="label demo-hint">Drag the red anchor, or focus it and use the arrow keys. Pick a side:</p>
+      <p class="label demo-hint">Drag the indigo anchor, or focus it and use the arrow keys. Pick a side:</p>
       <div class="seg" role="group" aria-label="data-⚓️-side">
         {["above", "below", "before", "after"].map((s) => (
           <button type="button" aria-pressed={String(s === "after")} data-side={s}>{s}</button>
@@ -242,7 +242,7 @@ const more = [
   .region { margin-block-start: var(--space-32); }
   .region.demo { margin-block-start: var(--space-12); }
 
-  .hero h1 { font-size: clamp(3rem, 1.4rem + 7vw, 7rem); font-stretch: 62%; font-weight: 900; line-height: 0.88; }
+  .hero h1 { font-size: clamp(2.75rem, 1.3rem + 6vw, 5.75rem); font-weight: 700; letter-spacing: -0.045em; line-height: 0.98; }
   .pitch { font-size: 1.25rem; line-height: 1.4; color: var(--ink-2); max-inline-size: 30rem; }
   .pitch em { font-style: normal; color: var(--ink); font-weight: 650; }
   .ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block: var(--space-8) var(--space-6); }
@@ -282,13 +282,14 @@ const more = [
     padding: 0.2rem 0.55rem;
     font-family: var(--mono);
     font-size: 0.7rem;
-    background: transparent;
-    border: 1px solid var(--rule);
-    border-radius: var(--radius);
+    background: var(--paper);
+    border: 0;
+    border-radius: var(--pill);
+    box-shadow: inset 0 0 0 1px var(--ring);
     color: var(--ink-2);
     cursor: pointer;
   }
-  .quick-copy:hover, .quick-copy:focus-visible { border-color: var(--ink); color: var(--ink); }
+  .quick-copy:hover, .quick-copy:focus-visible { background: var(--wash); color: var(--ink); }
   @media (max-width: 30rem) {
     .quick li { grid-template-columns: minmax(0, 1fr) auto; }
     .quick .label { grid-column: 1 / -1; }
@@ -307,9 +308,9 @@ const more = [
   .hero-stage {
     block-size: clamp(17rem, 32vw, 24rem);
     overflow: clip;
-    border: 1px solid var(--rule);
-    border-radius: var(--radius);
+    border-radius: var(--radius-xl);
     background: var(--paper-raised);
+    box-shadow: inset 0 0 0 1px var(--ring), var(--shadow-card);
     background-image: radial-gradient(var(--rule) 1px, transparent 1px);
     background-size: 16px 16px;
   }
@@ -323,10 +324,10 @@ const more = [
     block-size: 3.25rem;
     font-family: var(--mono);
     font-size: 0.72rem;
-    color: var(--red);
-    background: color-mix(in oklab, var(--red) 6%, var(--paper-raised));
-    border: 1.5px dashed var(--red);
-    border-radius: var(--radius);
+    color: var(--brand);
+    background: color-mix(in oklab, var(--brand) 6%, var(--paper-raised));
+    border: 1.5px dashed var(--brand);
+    border-radius: var(--radius-lg);
     cursor: grab;
   }
   .dragging .h-anchor { cursor: grabbing; border-style: solid; }
@@ -336,7 +337,8 @@ const more = [
     font-size: 0.72rem;
     background: var(--ink);
     color: var(--paper);
-    border-radius: var(--radius);
+    border-radius: var(--pill);
+    padding-inline: 1rem;
     pointer-events: none;
   }
   /* The gap. Under data-⚓️-tween, above/before sit on the START inset and
@@ -363,9 +365,9 @@ const more = [
   .dogfood :global(.tuner) { margin-block-end: var(--space-8); }
 
   .thumbs { display: grid; gap: var(--space-8) var(--space-6); grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
-  .thumbs a { display: grid; gap: var(--space-3); text-decoration: none; font-weight: 650; font-stretch: 90%; line-height: 1.3; }
+  .thumbs a { display: grid; gap: var(--space-3); text-decoration: none; font-weight: 650; line-height: 1.3; }
   .thumbs a:hover span { text-decoration: underline; }
-  .thumbs img { inline-size: 100%; block-size: auto; aspect-ratio: 8 / 5; object-fit: cover; border: 1px solid var(--rule); border-radius: var(--radius); }
+  .thumbs img { inline-size: 100%; block-size: auto; aspect-ratio: 8 / 5; object-fit: cover; border-radius: var(--radius-lg); box-shadow: 0 0 0 1px var(--ring), var(--shadow-card); }
   .recipes > p { margin-block-start: var(--space-8); }
 
   @supports not (anchor-name: attr(data-x type(<custom-ident>))) {
@@ -414,7 +416,7 @@ const more = [
      scrubbed one, so a quick flick doesn't leave things half-drawn). */
   @media screen and (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
-      .hero h1 {
+      .hero h1 { font-size: clamp(2.75rem, 1.3rem + 6vw, 5.75rem); font-weight: 700; letter-spacing: -0.045em; line-height: 0.98; }
         /* Longhands, not the `animation` shorthand: lightningcss would
            fold the timeline into it and browsers drop that declaration
            (see the reading-progress bar in Motion.astro). */

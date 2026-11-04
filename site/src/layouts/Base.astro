@@ -36,8 +36,8 @@ const { github, npm } = siteMeta;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#030712" media="(prefers-color-scheme: dark)" />
     {siteMeta.origin && <link rel="canonical" href={canonical} />}
     <link rel="sitemap" href="/sitemap.xml" />
 
@@ -50,12 +50,12 @@ const { github, npm } = siteMeta;
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Anchored Auto Layout: a target box tied to an anchor box by a red constraint line, and the data-⚓️ attributes that do it." />
+    <meta property="og:image:alt" content="Anchored Auto Layout: a target box tied to an anchor box by a constraint line, and the data-⚓️ attributes that do it." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <link rel="preload" href="/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <!-- The library, from this repo (scripts/sync-css.mjs). It lays out the page. -->
     <link rel="stylesheet" href="/anchored-auto-layout.css" />
     <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
@@ -133,7 +133,7 @@ const { github, npm } = siteMeta;
         data-xray-skip
       >
         <strong data-xray-count>0</strong> anchors, <strong data-xray-targets>0</strong> boxes placed by them.
-        Dashed red is an anchor; hatched is anchored.
+        Dashed indigo is an anchor; hatched is anchored.
       </div>
     </header>
 
@@ -235,8 +235,9 @@ const { github, npm } = siteMeta;
     align-items: stretch;
     gap: var(--space-8);
     padding-inline: var(--gutter);
-    background: color-mix(in oklab, var(--paper) 92%, transparent);
-    backdrop-filter: blur(8px);
+    background: color-mix(in oklab, var(--paper) 80%, transparent);
+    backdrop-filter: blur(12px) saturate(1.4);
+    box-shadow: 0 1px 0 var(--ring);
   }
 
   /* The mark keeps its size; the name is what gives way on narrow phones. */
@@ -246,7 +247,6 @@ const { github, npm } = siteMeta;
     align-items: center;
     gap: 0.55rem;
     font-weight: 800;
-    font-stretch: 75%;
     font-size: 1.1rem;
     text-decoration: none;
     white-space: nowrap;
@@ -274,7 +274,7 @@ const { github, npm } = siteMeta;
   .top-nav a:is(:hover, :focus-visible) { anchor-name: --nav-current; }
   .nav-marker {
     block-size: 2px;
-    background: var(--ink);
+    background: var(--brand);
     pointer-events: none;
   }
   .top-nav:not(:has(a[aria-current], a:hover, a:focus-visible)) .nav-marker { display: none; }
@@ -292,19 +292,20 @@ const { github, npm } = siteMeta;
     padding: 0.3rem 0.55rem;
     font-size: var(--small);
     background: transparent;
-    border: 1px solid var(--rule);
-    border-radius: var(--radius);
+    border: 0;
+    border-radius: var(--pill);
+    box-shadow: inset 0 0 0 1px var(--ring);
     cursor: pointer;
     color: var(--ink-2);
   }
-  .xray-btn:hover { border-color: var(--ink); color: var(--ink); }
-  .xray-btn[aria-pressed="true"] { border-color: var(--red); color: var(--red); }
+  .xray-btn:hover { background: var(--wash); color: var(--ink); }
+  .xray-btn[aria-pressed="true"] { background: var(--brand-wash); box-shadow: inset 0 0 0 1px var(--brand); color: var(--brand); }
   .xray-dot {
     inline-size: 0.6rem;
     block-size: 0.6rem;
-    border: 1.5px dashed var(--red);
+    border: 1.5px dashed var(--brand);
   }
-  .xray-btn[aria-pressed="true"] .xray-dot { background: var(--red); border-style: solid; }
+  .xray-btn[aria-pressed="true"] .xray-dot { background: var(--brand); border-style: solid; }
 
   .gh { display: inline-flex; color: var(--ink-2); }
   .gh:hover { color: var(--ink); }
@@ -323,9 +324,10 @@ const { github, npm } = siteMeta;
     padding: 0.3rem 0.7rem;
     font-size: var(--small);
     font-weight: 600;
-    border: 1px solid var(--ink);
-    border-radius: var(--radius);
+    border: 0;
+    border-radius: var(--pill);
     background: var(--paper);
+    box-shadow: inset 0 0 0 1px var(--ring);
     cursor: pointer;
   }
 
@@ -342,8 +344,9 @@ const { github, npm } = siteMeta;
     padding: var(--space-4) var(--space-6) var(--space-6);
     background: var(--paper-raised);
     color: var(--ink);
-    border: 1px solid var(--ink);
-    border-radius: var(--radius);
+    border: 0;
+    border-radius: var(--radius-lg);
+    box-shadow: inset 0 0 0 1px var(--ring), 0 12px 32px -8px rgb(3 7 18 / 0.25);
   }
 
   .xray-legend {
@@ -354,8 +357,9 @@ const { github, npm } = siteMeta;
     line-height: 1.45;
     background: var(--paper-raised);
     color: var(--ink-2);
-    border: 1px solid var(--red);
-    border-radius: var(--radius);
+    border: 0;
+    border-radius: var(--radius-lg);
+    box-shadow: inset 0 0 0 1px var(--brand), 0 12px 32px -8px rgb(3 7 18 / 0.25);
   }
   .xray-legend strong { color: var(--ink); }
 

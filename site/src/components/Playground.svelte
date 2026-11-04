@@ -689,8 +689,8 @@
   .snippet-fig { margin: 0; }
   .snippet {
     margin: 0;
-    background: #0e0e0d;
-    color: #d6d6d2;
+    background: #070b16;
+    color: #d5dae6;
     padding: var(--space-4);
     border-radius: var(--radius);
     overflow-x: auto;
@@ -717,7 +717,7 @@
      generic highlighter dependency, since nothing else on the site needs
      one and a generic tokenizer wouldn't know to treat data-⚓️-* as a unit. */
   .tok-punct {
-    color: #6f6f6b;
+    color: #7b8494;
   }
 
   .tok-attr {
@@ -726,7 +726,7 @@
   }
 
   .tok-string {
-    color: #c9c9c4;
+    color: #c3cad8;
     font-style: italic;
   }
 </style>
