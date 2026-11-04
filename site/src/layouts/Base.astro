@@ -3,6 +3,7 @@ import "../styles/global.css";
 import Mark from "../components/Mark.astro";
 import SiteMap from "../components/SiteMap.astro";
 import Motion from "../components/Motion.astro";
+import Constraints from "../components/Constraints.astro";
 import { topNav, normalize } from "../lib/nav";
 import type { TocItem } from "../lib/nav";
 import * as siteMeta from "../lib/site";
@@ -123,18 +124,7 @@ const { github, npm } = siteMeta;
         <SiteMap toc={toc} home where="menu" />
       </nav>
 
-      <div
-        id="xray-legend"
-        class="xray-legend"
-        popover="manual"
-        data-⚓️-to="--xray-btn"
-        data-⚓️-below
-        data-⚓️-align-trailing
-        data-xray-skip
-      >
-        <strong data-xray-count>0</strong> anchors, <strong data-xray-targets>0</strong> boxes placed by them.
-        Dashed red is an anchor; hatched is anchored.
-      </div>
+      <Constraints />
     </header>
 
     <slot name="nav" />
@@ -193,26 +183,6 @@ const { github, npm } = siteMeta;
         term.addEventListener("focus", show);
         term.addEventListener("blur", hide);
       });
-
-      // ---- Constraint reveal ----------------------------------------------
-      const xrayBtn = document.querySelector<HTMLButtonElement>("[data-xray-toggle]")!;
-      const legend = document.getElementById("xray-legend") as HTMLElement;
-      const setXray = (on: boolean) => {
-        document.documentElement.toggleAttribute("data-xray", on);
-        document.querySelectorAll("[data-xray-toggle], [data-xray-toggle-proxy]").forEach((b) => b.setAttribute("aria-pressed", String(on)));
-        sessionStorage.setItem("xray", on ? "1" : "");
-        if (on) {
-          const skip = ":not([data-xray-skip])";
-          legend.querySelector("[data-xray-count]")!.textContent = String(document.querySelectorAll(`[data-⚓️-name]${skip}`).length);
-          legend.querySelector("[data-xray-targets]")!.textContent = String(
-            document.querySelectorAll(`:is([data-⚓️-to],[data-⚓️-after],[data-⚓️-before],[data-⚓️-below],[data-⚓️-above],[data-⚓️-pin-top])${skip}`).length,
-          );
-          legend.showPopover();
-        } else if (legend.matches(":popover-open")) legend.hidePopover();
-      };
-      xrayBtn.addEventListener("click", () => setXray(!document.documentElement.hasAttribute("data-xray")));
-      document.querySelectorAll("[data-xray-toggle-proxy]").forEach((b) => b.addEventListener("click", () => setXray(!document.documentElement.hasAttribute("data-xray"))));
-      if (sessionStorage.getItem("xray")) setXray(true);
     </script>
   </body>
 </html>
@@ -345,19 +315,6 @@ const { github, npm } = siteMeta;
     border: 1px solid var(--ink);
     border-radius: var(--radius);
   }
-
-  .xray-legend {
-    inline-size: 17rem;
-    margin-block-start: 8px;
-    padding: var(--space-3) var(--space-4);
-    font-size: var(--small);
-    line-height: 1.45;
-    background: var(--paper-raised);
-    color: var(--ink-2);
-    border: 1px solid var(--red);
-    border-radius: var(--radius);
-  }
-  .xray-legend strong { color: var(--ink); }
 
   .shell-footer p {
     display: flex;
