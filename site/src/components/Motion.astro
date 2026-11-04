@@ -130,8 +130,9 @@
     .seg[data-seg] > button[aria-pressed="true"] { background: transparent; }
     .seg-pill.seg-pill {
       z-index: 0;
-      background: var(--ink);
-      border-radius: var(--radius);
+      background: var(--brand-wash);
+      box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--brand) 45%, transparent);
+      border-radius: var(--pill);
       pointer-events: none;
     }
   }
