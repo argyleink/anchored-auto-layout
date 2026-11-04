@@ -415,7 +415,12 @@ const more = [
   @media screen and (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
       .hero h1 {
-        animation: hero-drift linear both;
+        /* Longhands, not the `animation` shorthand: lightningcss would
+           fold the timeline into it and browsers drop that declaration
+           (see the reading-progress bar in Motion.astro). */
+        animation-name: hero-drift;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: view();
         animation-range: exit 0% exit 100%;
       }
