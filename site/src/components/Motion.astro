@@ -178,7 +178,13 @@
         block-size: 2px;
         background: var(--ink);
         transform-origin: 0 0;
-        animation: read-progress linear both;
+        /* Longhands on purpose: given the `animation` shorthand plus
+           `animation-timeline`, the production minifier (lightningcss)
+           folds the timeline into the shorthand, which browsers reject,
+           so the whole declaration drops and the bar never draws. */
+        animation-name: read-progress;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
         animation-timeline: scroll(root block);
         pointer-events: none;
       }
