@@ -28,7 +28,8 @@ const edges = [
 
 <Docs
   title="Concepts"
-  lede="Nine ideas. After them, the attribute list reads like a sentence."
+  description="How Anchored Auto Layout works: anchors and targets, logical edges, sizing from the anchor, the top layer, flips, motion, scoping and whole-page layout."
+  lede="Ten ideas. After them, the attribute list reads like a sentence."
   toc={toc}
 >
   <h2 id="anchors-and-targets">Anchors and targets</h2>
@@ -103,7 +104,7 @@ const edges = [
   </p>
 
   <h2 id="container-queries">Anchored container queries</h2>
-  <p>Every target is an anchored container, so its insides can react to the fallback the browser chose.</p>
+  <p>Every <code>data-⚓️-to</code> target is an anchored container, so its insides can react to the fallback the browser chose.</p>
   <CodeBlock lang="css" code={`@container anchored(fallback: flip-block) {
   .tooltip-arrow { rotate: 180deg; }
 }`} />
@@ -111,7 +112,7 @@ const edges = [
 
   <h2 id="page-layout">Whole pages</h2>
   <p>
-    It isn't only for popovers. On this site, <code>&lt;main&gt;</code> is the only region in flow: the header pins to
+    Page shells work too. On this site, <code>&lt;main&gt;</code> is the only region in flow: the header pins to
     the top, the sidebar hangs before main and stretches to its height, the footer hangs below. Press{" "}
     <strong>Constraints</strong> in the header to see it.
   </p>

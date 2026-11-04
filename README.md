@@ -18,7 +18,7 @@ Or link the file directly: `node_modules/anchored-auto-layout/anchored-auto-layo
 ## Use
 
 ```html
-<button data-⚓️-name="--btn" popovertarget="tip">Hover me</button>
+<button data-⚓️-name="--btn" popovertarget="tip">Show tip</button>
 <div id="tip" popover data-⚓️-to="--btn" data-⚓️-below data-⚓️-sync-width>
   Anchored below the button, same width.
 </div>
