@@ -2,19 +2,19 @@
 
 Generated weekly by claudeclaw `aal-readiness.mjs` from the committed state of `main`. It only reports; every library change is Adam's call. Edits above the manual-notes marker are overwritten.
 
-Checked 2026-10-04 at `57f4c2d`: **5/11 required**, 2/7 recommended.
+Checked 2026-10-29 at `a9edd04`: **8/11 required**, 3/7 recommended.
 
 ## Required to publish
 
-- [ ] package.json is publishable (no `"private": true`) — `private: true` blocks `npm publish` <!-- not-private -->
-- [ ] license declared and a LICENSE file ships — `license: MIT` but no LICENSE file in the repo <!-- license -->
-- [ ] README.md at the repo root with install + usage — no README.md (npm shows it as the package page) <!-- readme -->
+- [x] package.json is publishable (no `"private": true`) <!-- not-private -->
+- [x] license declared and a LICENSE file ships <!-- license -->
+- [x] README.md at the repo root with install + usage — README lacks an install command or a usage snippet <!-- readme -->
 - [x] every main/style/exports target exists after build <!-- exports -->
 - [x] every `files` entry exists <!-- files-field -->
-- [x] npm name `anchored-auto-layout` is free (or already yours), `1.0.0` unpublished — unclaimed on npm <!-- npm-name -->
+- [ ] npm name `anchored-auto-layout` is free (or already yours), `1.0.0` unpublished — 1.0.0 is already published, bump the version <!-- npm-name -->
 - [x] `npm run build` passes <!-- build -->
-- [x] `npm test` passes — 17 files, 91 assertions, 0 failed, 3 known-issue xfail <!-- tests -->
-- [ ] `npm pack --dry-run` packs cleanly — 9 files, 20.9 kB packed / 99.3 kB unpacked; tarball lacks README.md + LICENSE <!-- pack -->
+- [x] `npm test` passes — 17 files, 94 assertions, 0 failed, 3 known-issue xfail <!-- tests -->
+- [x] `npm pack --dry-run` packs cleanly — 9 files, 21.0 kB packed / 82.6 kB unpacked <!-- pack -->
 - [ ] SPEC.md documents every attribute the CSS defines, and nothing it doesn't — in CSS, not in SPEC: align-self, align-x, align-y, area, center-all, name, scope-name <!-- spec-attrs -->
 - [ ] html-data.json covers exactly the CSS attributes (no duplicates) — duplicated: side <!-- html-data -->
 
@@ -26,13 +26,13 @@ Checked 2026-10-04 at `57f4c2d`: **5/11 required**, 2/7 recommended.
 - [x] `sideEffects` doesn't let bundlers drop the CSS <!-- side-effects -->
 - [ ] CHANGELOG.md exists for release notes — no CHANGELOG.md <!-- changelog -->
 - [ ] GitHub repo is public (homepage/bugs links resolve) — repo is private, so package.json's homepage/bugs URLs 404 for everyone else <!-- repo-public -->
-- [ ] site/ and examples/ demo every attribute against the current CSS — site/public/anchored-auto-layout.css differs from the library source <!-- demos -->
+- [x] site/ and examples/ demo every attribute against the current CSS <!-- demos -->
 
 ## Facts
 
 - version 1.0.0, 37 attributes in the CSS
-- tarball: 9 files, 20.9 kB packed / 99.3 kB unpacked
-- library CSS last changed 2026-09-24; demos last changed 2026-10-01
+- tarball: 9 files, 21.0 kB packed / 82.6 kB unpacked
+- library CSS last changed 2026-10-11; demos last changed 2026-10-20
 
 <!-- manual notes: everything below this line is kept across runs -->
 
