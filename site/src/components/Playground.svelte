@@ -721,7 +721,7 @@
   }
 
   .tok-attr {
-    color: #ffffff;
+    color: #6ee7b7;
     font-weight: 700;
   }
 

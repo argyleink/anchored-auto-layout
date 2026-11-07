@@ -37,8 +37,8 @@ const { github, npm } = siteMeta;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
     {siteMeta.origin && <link rel="canonical" href={canonical} />}
     <link rel="sitemap" href="/sitemap.xml" />
 
@@ -56,7 +56,7 @@ const { github, npm } = siteMeta;
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <link rel="preload" href="/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <!-- The library, from this repo (scripts/sync-css.mjs). It lays out the page. -->
     <link rel="stylesheet" href="/anchored-auto-layout.css" />
     <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
@@ -134,13 +134,29 @@ const { github, npm } = siteMeta;
     </main>
 
     <footer class="shell-footer shell-region" data-shell="footer" data-⚓️-to={end} data-⚓️-below data-⚓️-stretch-x data-xray-label={`footer · to=${end} below stretch-x`}>
-      <p>
-        <span>MIT · <a href="https://nerdy.dev">Adam Argyle</a></span>
-        {github.public && <a href={github.url}>Source</a>}
-        <a href={npm.url}>npm</a>
-        <a href="/docs/browser-support/">Browser support</a>
-        <a href="/llms.txt">llms.txt</a>
-      </p>
+      <div class="foot-cols">
+        <div>
+          <p class="foot-h">Docs</p>
+          <a href="/docs/">Getting started</a>
+          <a href="/docs/concepts/">Concepts</a>
+          <a href="/docs/reference/">Attributes</a>
+          <a href="/docs/spec/">Full spec</a>
+        </div>
+        <div>
+          <p class="foot-h">Use it</p>
+          <a href="/recipes/">Recipes</a>
+          <a href="/playground/">Playground</a>
+          <a href="/docs/browser-support/">Browser support</a>
+          <a href="/llms.txt">llms.txt</a>
+        </div>
+        <div>
+          <p class="foot-h">Project</p>
+          <a href={npm.url}>npm</a>
+          {github.public && <a href={github.url}>Source</a>}
+          <a href="https://nerdy.dev">Adam Argyle</a>
+        </div>
+      </div>
+      <p class="foot-legal">MIT licensed · {siteMeta.name}</p>
     </footer>
 
     <div id="copied" class="toast" popover="manual" role="status" data-⚓️-to="--copy-current" data-⚓️-above data-⚓️-align-x="center" data-xray-skip>Copied</div>
@@ -205,8 +221,9 @@ const { github, npm } = siteMeta;
     align-items: stretch;
     gap: var(--space-8);
     padding-inline: var(--gutter);
-    background: color-mix(in oklab, var(--paper) 92%, transparent);
-    backdrop-filter: blur(8px);
+    background: color-mix(in oklab, var(--paper) 85%, transparent);
+    border-block-end: 1px solid var(--rule);
+    backdrop-filter: blur(12px);
   }
 
   /* The mark keeps its size; the name is what gives way on narrow phones. */
@@ -215,9 +232,9 @@ const { github, npm } = siteMeta;
     display: inline-flex;
     align-items: center;
     gap: 0.55rem;
-    font-weight: 800;
-    font-stretch: 75%;
-    font-size: 1.1rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    font-size: 1rem;
     text-decoration: none;
     white-space: nowrap;
   }
@@ -244,7 +261,7 @@ const { github, npm } = siteMeta;
   .top-nav a:is(:hover, :focus-visible) { anchor-name: --nav-current; }
   .nav-marker {
     block-size: 2px;
-    background: var(--ink);
+    background: var(--brand);
     pointer-events: none;
   }
   .top-nav:not(:has(a[aria-current], a:hover, a:focus-visible)) .nav-marker { display: none; }
@@ -268,13 +285,13 @@ const { github, npm } = siteMeta;
     color: var(--ink-2);
   }
   .xray-btn:hover { border-color: var(--ink); color: var(--ink); }
-  .xray-btn[aria-pressed="true"] { border-color: var(--red); color: var(--red); }
+  .xray-btn[aria-pressed="true"] { border-color: var(--brand); color: var(--brand); }
   .xray-dot {
     inline-size: 0.6rem;
     block-size: 0.6rem;
-    border: 1.5px dashed var(--red);
+    border: 1.5px dashed var(--brand);
   }
-  .xray-btn[aria-pressed="true"] .xray-dot { background: var(--red); border-style: solid; }
+  .xray-btn[aria-pressed="true"] .xray-dot { background: var(--brand); border-style: solid; }
 
   .gh { display: inline-flex; color: var(--ink-2); }
   .gh:hover { color: var(--ink); }
@@ -293,9 +310,9 @@ const { github, npm } = siteMeta;
     padding: 0.3rem 0.7rem;
     font-size: var(--small);
     font-weight: 600;
-    border: 1px solid var(--ink);
+    border: 1px solid var(--rule-strong);
     border-radius: var(--radius);
-    background: var(--paper);
+    background: var(--paper-raised);
     cursor: pointer;
   }
 
@@ -312,19 +329,29 @@ const { github, npm } = siteMeta;
     padding: var(--space-4) var(--space-6) var(--space-6);
     background: var(--paper-raised);
     color: var(--ink);
-    border: 1px solid var(--ink);
-    border-radius: var(--radius);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.35);
   }
 
-  .shell-footer p {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-6);
-    font-size: var(--small);
+  .shell-footer { border-block-start: 1px solid var(--rule); }
+  .foot-cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--space-8);
+    padding-block-start: var(--space-8);
+  }
+  .foot-cols > div { display: grid; align-content: start; gap: var(--space-2); }
+  .foot-h { font-family: var(--mono); font-size: 0.74rem; color: var(--ink-3); margin-block-end: var(--space-1); }
+  .foot-h::before { content: "// "; color: var(--brand); }
+  .shell-footer a { color: var(--ink-2); font-size: var(--small); text-decoration: none; }
+  .shell-footer a:hover { color: var(--ink); text-decoration: underline; }
+  .foot-legal {
+    margin-block-start: var(--space-12);
+    font-family: var(--mono);
+    font-size: 0.74rem;
     color: var(--ink-3);
   }
-  .shell-footer a { color: inherit; }
-  .shell-footer span { margin-inline-end: auto; }
 
   @media (max-width: 55.99rem) {
     .top-nav { display: none; }
