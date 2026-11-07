@@ -6,13 +6,6 @@
    layered rule could never override it. */
 @layer reset, tokens, base, components, utilities;
 
-@font-face {
-  font-family: "JetBrains Mono";
-  src: url("/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations");
-  font-weight: 100 800;
-  font-style: normal;
-  font-display: swap;
-}
 
 @layer reset {
   *, *::before, *::after { box-sizing: border-box; }
@@ -41,7 +34,7 @@
     --on-brand: light-dark(#ffffff, #052e22);
 
     --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, "Liberation Mono", monospace;
 
     /* Four sizes: small, body, heading, display. */
     --small: 0.84rem;
