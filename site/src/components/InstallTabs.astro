@@ -1,0 +1,105 @@
+---
+// Package-manager tabs over one install line, after effect.website. CSS-only
+// tabs (radios + :has); the copy button's payload follows the checked tab.
+import { npm } from "../lib/site";
+
+interface Props { id: string }
+const { id } = Astro.props;
+
+const managers = [
+  { key: "npm", cmd: `npm i ${npm.name}` },
+  { key: "pnpm", cmd: `pnpm add ${npm.name}` },
+  { key: "bun", cmd: `bun add ${npm.name}` },
+  { key: "yarn", cmd: `yarn add ${npm.name}` },
+  { key: "deno", cmd: `deno add npm:${npm.name}` },
+];
+---
+
+<div class="install" data-install>
+  <div class="install-tabs" role="radiogroup" aria-label="Package manager">
+    {managers.map((m, i) => (
+      <label>
+        <input type="radio" name={`pm-${id}`} value={m.cmd} checked={i === 0} />
+        <span>{m.key}</span>
+      </label>
+    ))}
+  </div>
+  <div class="install-line">
+    <span class="install-prompt" aria-hidden="true">$</span>
+    <code data-install-cmd>{managers[0].cmd}</code>
+    <button type="button" class="install-copy" data-copy={managers[0].cmd} aria-label="Copy install command" data-xray-skip>Copy</button>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-install]").forEach((root) => {
+    const cmd = root.querySelector<HTMLElement>("[data-install-cmd]")!;
+    const copy = root.querySelector<HTMLButtonElement>(".install-copy")!;
+    root.addEventListener("change", (e) => {
+      const input = e.target as HTMLInputElement;
+      cmd.textContent = input.value;
+      copy.dataset.copy = input.value;
+    });
+  });
+</script>
+
+<style>
+  .install {
+    max-inline-size: 30rem;
+    background: var(--paper-raised);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-lg);
+    overflow: clip;
+  }
+  .install-tabs {
+    display: flex;
+    gap: 0.15rem;
+    padding: 0.35rem 0.35rem 0;
+    border-block-end: 1px solid var(--rule);
+    background: var(--wash);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .install-tabs label { position: relative; cursor: pointer; }
+  .install-tabs input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .install-tabs span {
+    display: block;
+    padding: 0.35rem 0.7rem;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    color: var(--ink-3);
+    border-radius: var(--radius) var(--radius) 0 0;
+    border: 1px solid transparent;
+    border-block-end: 0;
+  }
+  .install-tabs label:hover span { color: var(--ink); }
+  .install-tabs label:has(input:checked) span {
+    color: var(--ink);
+    background: var(--paper-raised);
+    border-color: var(--rule);
+    margin-block-end: -1px;
+    padding-block-end: calc(0.35rem + 1px);
+  }
+  .install-tabs label:has(input:focus-visible) { outline: 2px solid var(--brand); outline-offset: -2px; border-radius: var(--radius); }
+  .install-line {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0.8rem 0.9rem;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+  }
+  .install-prompt { color: var(--brand); user-select: none; }
+  .install-line code { flex: 1; min-inline-size: 0; background: none; border: 0; padding: 0; font-size: inherit; overflow-wrap: anywhere; }
+  .install-copy {
+    padding: 0.2rem 0.55rem;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    background: transparent;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    color: var(--ink-2);
+    cursor: pointer;
+  }
+  .install-copy:hover, .install-copy:focus-visible { border-color: var(--ink-3); color: var(--ink); }
+</style>

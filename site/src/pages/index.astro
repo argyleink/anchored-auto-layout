@@ -7,6 +7,7 @@ import { recipes } from "../lib/recipes";
 import { demos } from "../lib/demos";
 import LaunchVideo from "../components/LaunchVideo.astro";
 import ShellTuner from "../components/ShellTuner.astro";
+import InstallTabs from "../components/InstallTabs.astro";
 import { npm, launchVideo } from "../lib/site";
 
 const kb = (libraryBytes / 1024).toFixed(1);
@@ -19,11 +20,68 @@ const shell = `<body data-⚓️-root>
   <footer data-⚓️-to="--page" data-⚓️-below data-⚓️-stretch-x>…</footer>
 </body>`;
 
-// Three lines from nothing to a menu hanging below its button. Each row copies on its own.
+// Three lines from nothing to a menu hanging below its button. Install is
+// the tabbed snippet; the other two copy on their own.
 const quick = [
-  { step: "Install", code: `npm i ${npm.name}` },
   { step: "Import", code: `@import "${npm.name}";` },
   { step: "Anchor", code: `<menu data-⚓️-to="--btn" data-⚓️-below>` },
+];
+
+// What it solves: a pain, the feature that answers it, three specifics.
+const solves = [
+  {
+    pain: "Menus and tooltips that fall off the screen.",
+    title: "Flip when there's no room",
+    points: ["data-⚓️-try swaps sides on overflow", "Works on plain [popover] elements", "No resize or scroll listeners"],
+  },
+  {
+    pain: "Widths copied by hand from the thing you hang off.",
+    title: "Size from the anchor",
+    points: ["data-⚓️-sync-width matches the anchor", "data-⚓️-stretch-x spans another region", "data-⚓️-fill takes the anchor's inside"],
+  },
+  {
+    pain: "A page shell held together with grid areas and magic numbers.",
+    title: "Whole page shells",
+    points: ["The header pins with data-⚓️-pin-top", "The sidebar hangs before main, the footer below", "This site is built that way"],
+  },
+  {
+    pain: "Anchor names that collide the moment a component repeats.",
+    title: "Names stay in their copy",
+    points: ["data-⚓️-scope contains a subtree", "data-⚓️-scope-name per instance", "Repeat a card as often as you like"],
+  },
+  {
+    pain: "Elements that snap instead of travelling.",
+    title: "Motion between anchors",
+    points: ["data-⚓️-tween animates placement", "glide and morph transitions", "Off under prefers-reduced-motion"],
+  },
+  {
+    pain: "Layout bugs you can't see.",
+    title: "Constraints, drawn",
+    points: ["One button reveals every relationship", "Click a box for its anchors and measurements", "It's in the header right now"],
+  },
+];
+
+const faqs = [
+  {
+    q: "Does it need JavaScript?",
+    a: "No. The library is one CSS file and the attributes are read by CSS. The demos on this site use a few lines of script for input, such as dragging the anchor; none of it does layout.",
+  },
+  {
+    q: "Which browsers does it work in?",
+    a: "It needs typed attr(), so Chrome and Edge 133 and up. Safari doesn't ship it yet and Firefox is unverified. Where it's missing, the page falls back to plain flow.",
+  },
+  {
+    q: "Does it work with popovers?",
+    a: "Yes. The Menu on this site is a native popover anchored to its button with data-⚓️-to and data-⚓️-below, and it morphs out of it.",
+  },
+  {
+    q: "Where are all the attributes?",
+    a: "The Reference lists every attribute with a live stage. The Spec is the long form, and llms.txt is the same material for your assistant.",
+  },
+  {
+    q: "How big is it?",
+    a: `${kb} KB of CSS, MIT licensed, with nothing else to install.`,
+  },
 ];
 
 // The launch video region exists only once its files do (lib/site.ts), so
@@ -40,8 +98,9 @@ const more = [
 <!-- The landing page is a column of regions. Only the first (the hero) is in
      flow; each one after it is anchored below the one before and stretched
      to the hero's width. The footer hangs below the last. -->
-<Base title="Home" main="home" end="--recipes">
+<Base title="Home" main="home" end="--cta">
   <section class="hero" data-⚓️-name="--hero" aria-labelledby="hero-title" data-xray-label="--hero · in flow">
+    <a class="pill" href="/docs/browser-support/"><span class="eyebrow">Chrome and Edge 133+ · MIT</span></a>
     <h1 id="hero-title">Layout by relationship.</h1>
     <div class="hero-body">
       <div>
@@ -56,15 +115,18 @@ const more = [
         </p>
         <p class="label facts">One CSS file · {kb} KB · {allAttrs.length} attributes · MIT</p>
       </div>
-      <ol class="quick" role="list" aria-label="Quick start">
+      <div class="start">
+        <InstallTabs id="hero" />
+        <ol class="quick" role="list" aria-label="Quick start">
         {quick.map((q, i) => (
           <li>
-            <span class="label">{i + 1} · {q.step}</span>
+            <span class="label">{i + 2} · {q.step}</span>
             <code>{q.code}</code>
             <button type="button" class="quick-copy" data-copy={q.code} aria-label={`Copy: ${q.code}`} data-xray-skip>Copy</button>
           </li>
         ))}
-      </ol>
+        </ol>
+      </div>
     </div>
     <p class="support">
       Needs typed <code>attr()</code>: Chrome and Edge 133+. Not in stable Safari yet; Firefox unverified.
@@ -81,7 +143,7 @@ const more = [
     data-xray-label="--demo · below=--hero stretch-x=--hero"
   >
     <div class="demo-bar">
-      <p class="label demo-hint">Drag the red anchor, or focus it and use the arrow keys. Pick a side:</p>
+      <p class="label demo-hint">Drag the green anchor, or focus it and use the arrow keys. Pick a side:</p>
       <div class="seg" role="group" aria-label="data-⚓️-side">
         {["above", "below", "before", "after"].map((s) => (
           <button type="button" aria-pressed={String(s === "after")} data-side={s}>{s}</button>
@@ -115,13 +177,37 @@ const more = [
   {launchVideo && <LaunchVideo video={launchVideo} below="--demo" />}
 
   <section
+    class="region solves shell-region"
+    aria-labelledby="solves-title"
+    data-⚓️-name="--solves"
+    data-⚓️-below={afterDemo}
+    data-⚓️-stretch-x="--hero"
+    data-xray-label={`--solves · below=${afterDemo} stretch-x=--hero`}
+  >
+    <p class="eyebrow">What it solves</p>
+    <h2 id="solves-title">Built-in answers for the layout you keep rewriting.</h2>
+    <ul class="features" role="list">
+      {solves.map((f) => (
+        <li>
+          <p class="pain">{f.pain}</p>
+          <h3>{f.title}</h3>
+          <ul role="list">
+            {f.points.map((pt) => <li>{pt}</li>)}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section
     class="region more shell-region"
     aria-labelledby="more-title"
     data-⚓️-name="--more"
-    data-⚓️-below={afterDemo}
+    data-⚓️-below="--solves"
     data-⚓️-stretch-x="--hero"
-    data-xray-label={`--more · below=${afterDemo} stretch-x=--hero`}
+    data-xray-label="--more · below=--solves stretch-x=--hero"
   >
+    <p class="eyebrow">Live</p>
     <h2 id="more-title">Things you stop writing JavaScript for.</h2>
     <div class="stages">
       {more.map((m) => (
@@ -141,6 +227,7 @@ const more = [
     data-⚓️-stretch-x="--hero"
     data-xray-label="--dogfood · below=--more stretch-x=--hero"
   >
+    <p class="eyebrow">Dogfooding</p>
     <h2 id="dogfood-title">This site is laid out with it.</h2>
     <p>Only <code>&lt;main&gt;</code> is in normal flow. Everything else hangs off it.</p>
     <CodeBlock code={shell} caption="Every page" />
@@ -156,7 +243,8 @@ const more = [
     data-⚓️-stretch-x="--hero"
     data-xray-label="--recipes · below=--dogfood stretch-x=--hero"
   >
-    <h2 id="recipes-title">Recipes</h2>
+    <p class="eyebrow">Recipes</p>
+    <h2 id="recipes-title">Copy one, change a value.</h2>
     <ul class="thumbs" role="list">
       {picks.map((r) => (
         <li>
@@ -168,6 +256,43 @@ const more = [
       ))}
     </ul>
     <p><a href="/recipes/">All {recipes.length} recipes →</a></p>
+  </section>
+
+  <section
+    class="region faq shell-region"
+    aria-labelledby="faq-title"
+    data-⚓️-name="--faq"
+    data-⚓️-below="--recipes"
+    data-⚓️-stretch-x="--hero"
+    data-xray-label="--faq · below=--recipes stretch-x=--hero"
+  >
+    <p class="eyebrow">FAQ</p>
+    <h2 id="faq-title">Questions we get asked a lot.</h2>
+    <div class="faq-list">
+      {faqs.map((f, i) => (
+        <details name="faq" open={i === 0}>
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section
+    class="region cta shell-region"
+    aria-labelledby="cta-title"
+    data-⚓️-name="--cta"
+    data-⚓️-below="--faq"
+    data-⚓️-stretch-x="--hero"
+    data-xray-label="--cta · below=--faq stretch-x=--hero"
+  >
+    <p class="eyebrow cta-code">@import "{npm.name}";</p>
+    <h2 id="cta-title">Stop writing JavaScript to put one box next to another.</h2>
+    <InstallTabs id="cta" />
+    <p class="ctas">
+      <a class="btn btn-ink btn-lg" href="/docs/">Get started</a>
+      <a class="btn btn-lg" href="/playground/">Open the playground</a>
+    </p>
   </section>
 </Base>
 
@@ -239,12 +364,29 @@ const more = [
     margin-inline: max(var(--gutter), (100% - var(--wide)) / 2);
     padding-block-start: calc(var(--bar) + var(--space-24));
   }
-  .region { margin-block-start: var(--space-32); }
-  .region.demo { margin-block-start: var(--space-12); }
+  /* Sections are split by hairlines, each opened by a // eyebrow. */
+  .region {
+    margin-block-start: var(--space-24);
+    padding-block-start: var(--space-16);
+    border-block-start: 1px solid var(--rule);
+  }
+  .region.demo { margin-block-start: var(--space-12); padding-block-start: 0; border-block-start: 0; }
 
-  .hero h1 { font-size: clamp(3rem, 1.4rem + 7vw, 7rem); font-stretch: 62%; font-weight: 900; line-height: 0.88; }
-  .pitch { font-size: 1.25rem; line-height: 1.4; color: var(--ink-2); max-inline-size: 30rem; }
-  .pitch em { font-style: normal; color: var(--ink); font-weight: 650; }
+  .pill {
+    display: inline-block;
+    margin-block-end: var(--space-6);
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    background: var(--paper-raised);
+    text-decoration: none;
+  }
+  .pill .eyebrow { margin: 0; font-size: 0.74rem; }
+  .pill:hover { border-color: var(--ink-3); }
+
+  .hero h1 { font-size: clamp(2.75rem, 1.4rem + 5.5vw, 5.5rem); font-weight: 650; line-height: 1.02; letter-spacing: -0.04em; }
+  .pitch { font-size: 1.2rem; line-height: 1.5; color: var(--ink-2); max-inline-size: 30rem; }
+  .pitch em { font-style: normal; color: var(--ink); font-weight: 600; }
   .ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block: var(--space-8) var(--space-6); }
 
   /* Pitch on the left, three lines to use it on the right; stacked on phones. */
@@ -258,10 +400,16 @@ const more = [
     .hero-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
   }
 
+  .start { display: grid; gap: var(--space-4); }
   .quick {
     display: grid;
-    border-block-start: 1px solid var(--rule);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-lg);
+    background: var(--paper-raised);
+    max-inline-size: 30rem;
   }
+  .quick li { padding-inline: 0.9rem; }
+  .quick li:last-child { border-block-end: 0; }
   .quick li {
     display: grid;
     grid-template-columns: 5.5rem minmax(0, 1fr) auto;
@@ -273,6 +421,7 @@ const more = [
   .quick .label { text-transform: uppercase; }
   .quick code {
     background: none;
+    border: 0;
     padding: 0;
     font-size: 0.8rem;
     color: var(--ink);
@@ -307,8 +456,8 @@ const more = [
   .hero-stage {
     block-size: clamp(17rem, 32vw, 24rem);
     overflow: clip;
-    border: 1px solid var(--rule);
-    border-radius: var(--radius);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-lg);
     background: var(--paper-raised);
     background-image: radial-gradient(var(--rule) 1px, transparent 1px);
     background-size: 16px 16px;
@@ -323,9 +472,9 @@ const more = [
     block-size: 3.25rem;
     font-family: var(--mono);
     font-size: 0.72rem;
-    color: var(--red);
-    background: color-mix(in oklab, var(--red) 6%, var(--paper-raised));
-    border: 1.5px dashed var(--red);
+    color: var(--brand);
+    background: color-mix(in oklab, var(--brand) 6%, var(--paper-raised));
+    border: 1.5px dashed var(--brand);
     border-radius: var(--radius);
     cursor: grab;
   }
@@ -363,14 +512,75 @@ const more = [
   .dogfood :global(.tuner) { margin-block-end: var(--space-8); }
 
   .thumbs { display: grid; gap: var(--space-8) var(--space-6); grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
-  .thumbs a { display: grid; gap: var(--space-3); text-decoration: none; font-weight: 650; font-stretch: 90%; line-height: 1.3; }
+  .thumbs a { display: grid; gap: var(--space-3); text-decoration: none; font-weight: 650; line-height: 1.3; }
   .thumbs a:hover span { text-decoration: underline; }
-  .thumbs img { inline-size: 100%; block-size: auto; aspect-ratio: 8 / 5; object-fit: cover; border: 1px solid var(--rule); border-radius: var(--radius); }
+  .thumbs img { inline-size: 100%; block-size: auto; aspect-ratio: 8 / 5; object-fit: cover; border: 1px solid var(--rule-strong); border-radius: var(--radius-lg); }
   .recipes > p { margin-block-start: var(--space-8); }
 
   @supports not (anchor-name: attr(data-x type(<custom-ident>))) {
     .region.region { position: static; }
   }
+
+  /* What it solves: a hairline grid of six, pain over title over bullets. */
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    overflow: clip;
+  }
+  .features > li {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    background: var(--paper);
+    transition: background-color 0.2s ease;
+  }
+  .features > li:hover { background: var(--paper-raised); }
+  .pain { font-size: var(--small); color: var(--ink-3); line-height: 1.45; }
+  .features ul { display: grid; gap: var(--space-2); font-size: var(--small); color: var(--ink-2); }
+  .features ul li { padding-inline-start: 1.1rem; position: relative; }
+  .features ul li::before { content: "→"; position: absolute; inset-inline-start: 0; color: var(--brand); }
+
+  /* FAQ: one open at a time (details name), chevron turns. */
+  .faq-list { border-block-start: 1px solid var(--rule); max-inline-size: var(--measure); }
+  .faq details { border-block-end: 1px solid var(--rule); }
+  .faq summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+    padding-block: var(--space-4);
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after {
+    content: "";
+    flex: none;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-inline-end: 1.5px solid var(--ink-3);
+    border-block-end: 1.5px solid var(--ink-3);
+    rotate: 45deg;
+    translate: 0 -0.12rem;
+    transition: rotate 0.2s var(--ease);
+  }
+  .faq details[open] summary::after { rotate: 225deg; translate: 0 0.12rem; }
+  .faq summary:hover { color: var(--brand); }
+  .faq details p { padding-block-end: var(--space-4); color: var(--ink-2); max-inline-size: 36rem; }
+
+  /* Closing band */
+  .cta { display: grid; justify-items: center; text-align: center; }
+  .cta h2 { max-inline-size: 22ch; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); }
+  .cta .ctas { justify-content: center; }
+  .cta-code { font-size: 0.85rem; }
+  .cta-code::before { content: none; }
+  .cta .install { text-align: start; inline-size: min(100%, 30rem); }
 
   /* Phones: the recipe picks become a swipeable strip instead of six
      full-width images in a column. The snapped card is the lit one
