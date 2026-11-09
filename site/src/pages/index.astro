@@ -8,6 +8,7 @@ import { demos } from "../lib/demos";
 import LaunchVideo from "../components/LaunchVideo.astro";
 import ShellTuner from "../components/ShellTuner.astro";
 import InstallTabs from "../components/InstallTabs.astro";
+import AdoptStory from "../components/AdoptStory.astro";
 import { npm, launchVideo } from "../lib/site";
 
 const kb = (libraryBytes / 1024).toFixed(1);
@@ -109,7 +110,8 @@ const more = [
           CSS anchor positioning, written as HTML attributes. No JavaScript.
         </p>
         <p class="ctas">
-          <a class="btn btn-ink" href="/docs/">Get started</a>
+          <a class="btn btn-ink" href="#adopt">Adopt it, step by step</a>
+          <a class="btn" href="/docs/">Docs</a>
           <a class="btn" href="/recipes/">Recipes</a>
           <a class="btn" href="/playground/">Playground</a>
         </p>
@@ -135,12 +137,27 @@ const more = [
   </section>
 
   <section
+    id="adopt"
+    class="region adopt shell-region"
+    aria-labelledby="adopt-title"
+    data-⚓️-name="--adopt"
+    data-⚓️-below="--hero"
+    data-⚓️-stretch-x="--hero"
+    data-xray-label="--adopt · below=--hero stretch-x=--hero"
+  >
+    <p class="eyebrow">How to use it</p>
+    <h2 id="adopt-title">One attribute at a time.</h2>
+    <p class="adopt-lede">Each step adds one attribute to the markup. The stage beside it runs the real library on that markup. Start from a page you already have, or from nothing.</p>
+    <AdoptStory />
+  </section>
+
+  <section
     class="region demo shell-region"
     aria-label="Live demo"
     data-⚓️-name="--demo"
-    data-⚓️-below="--hero"
+    data-⚓️-below="--adopt"
     data-⚓️-stretch-x="--hero"
-    data-xray-label="--demo · below=--hero stretch-x=--hero"
+    data-xray-label="--demo · below=--adopt stretch-x=--hero"
   >
     <div class="demo-bar">
       <p class="label demo-hint">Drag the green anchor, or focus it and use the arrow keys. Pick a side:</p>
@@ -371,6 +388,8 @@ const more = [
     border-block-start: 1px solid var(--rule);
   }
   .region.demo { margin-block-start: var(--space-12); padding-block-start: 0; border-block-start: 0; }
+  .adopt h2 { margin-block-end: var(--space-4); }
+  .adopt-lede { margin-block-end: var(--space-8); max-inline-size: 40rem; color: var(--ink-2); }
 
   .pill {
     display: inline-block;

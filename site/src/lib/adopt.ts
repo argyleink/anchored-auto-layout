@@ -8,8 +8,10 @@ import { npm } from "./site";
 const P = "data-⚓️-";
 
 /** One element in a track's markup: tag/class as written in the code, plus its attributes in the order they are added. */
-type El = { key: string; open: string; tag: string; inner: string };
-type Add = { el: string; attr: string; value: string };
+type El = { key: string; open: string; tag: string; inner: string } | { key: string; raw: string };
+/** Physical edges for the stage's edge highlight (the stage is always LTR). */
+export type Edge = "top" | "right" | "bottom" | "left";
+type Add = { el: string; attr: string; value: string; edges?: { hot: Edge[]; anchor: Edge[] } };
 
 export type Code = { lang: "html" | "css" | "js"; code: string; highlight?: number[]; caption?: string };
 export type Step = {
@@ -27,10 +29,12 @@ export type Step = {
   state: Record<string, Record<string, string>>;
   /** the element that just got an attribute */
   hot?: string;
-  /** stage switches: "js" = the old script positions the menu, "low" = the button sits near the bottom */
+  /** edges that just got bound, drawn on the stage: on the element that moved, and on its anchor */
+  edges?: { hot: Edge[]; anchor: Edge[] };
+  /** stage switches: "js" = the old script positions the menu, "low" = the button sits in a bottom bar */
   flags: string[];
 };
-export type Track = { id: "existing" | "scratch"; label: string; heading: string; steps: Step[] };
+export type Track = { id: "existing" | "scratch"; label: string; heading: string; anchor: string; steps: Step[] };
 
 const attrText = (a: Add) => (a.value === "" ? P + a.attr : `${P}${a.attr}="${a.value}"`);
 
@@ -40,6 +44,10 @@ function markup(els: El[], adds: Add[]) {
   let hl = -1;
   const last = adds.at(-1);
   for (const e of els) {
+    if ("raw" in e) {
+      lines.push(e.raw);
+      continue;
+    }
     const mine = adds.filter((a) => a.el === e.key);
     if (!mine.length) {
       lines.push(`<${e.tag}${e.open}>${e.inner}</${e.tag}>`);
@@ -71,6 +79,7 @@ const install: Omit<Step, "state" | "flags"> = {
 // ---- Track 1: an existing share menu, placed by script --------------------
 const menuEls: El[] = [
   { key: "btn", tag: "button", open: ` class="share"`, inner: "Share" },
+  { key: "rest", raw: "<!-- … the rest of the page … -->" },
   { key: "menu", tag: "menu", open: ` class="share-menu"`, inner: "…" },
 ];
 
@@ -92,23 +101,25 @@ const existingAdds: (Add & { title: string; body: string; flags?: string[]; del?
   {
     el: "menu", attr: "to", value: "--share",
     title: "Point the menu at it, delete the script",
-    body: `<code>data-⚓️-to</code> ties the menu to <code>--share</code> and takes it out of flow. No edge yet, so it drops to where it would sit in flow.`,
+    body: `<code>data-⚓️-to</code> ties the menu to <code>--share</code> and takes it out of flow. With no edge set yet it stays where it would sit in flow, at the end of the page. The script can go.`,
     del: { lang: "js", code: placeMenu, caption: "place-menu.js: delete" },
   },
   {
     el: "menu", attr: "below", value: "",
+    edges: { hot: ["top"], anchor: ["bottom"] },
     title: "Hang it below",
     body: `<code>data-⚓️-below</code> puts the menu's top edge on the button's bottom edge. No value needed: it reads <code>--share</code> from <code>data-⚓️-to</code>.`,
   },
   {
     el: "menu", attr: "align-trailing", value: "",
+    edges: { hot: ["right"], anchor: ["right"] },
     title: "Line up the trailing edges",
     body: `<code>data-⚓️-align-trailing</code> matches the right edges, or the left ones in RTL. Back where the script put it, without the script.`,
   },
   {
     el: "menu", attr: "try", value: "flip-y",
     title: "Flip when there's no room",
-    body: `<code>data-⚓️-try="flip-y"</code> lets the browser use the other side when the menu would overflow. Move the button near the bottom and the menu opens above it.`,
+    body: `<code>data-⚓️-try="flip-y"</code> lets the browser use the other side when the menu would overflow. Move the toolbar to the bottom and the menu opens above the button.`,
     flags: ["low"],
   },
 ];
@@ -139,12 +150,14 @@ function existing(): Track {
       del: a.del,
       state: stateOf(adds),
       hot: a.el,
+      edges: a.edges,
       flags: a.flags ?? [],
     });
   });
   return {
     id: "existing",
     label: "Existing project",
+    anchor: "btn",
     heading: "Adopt it in an existing project: a share menu that a script used to place.",
     steps,
   };
@@ -165,16 +178,19 @@ const scratchAdds: (Add & { title: string; body: string })[] = [
   },
   {
     el: "nav", attr: "before", value: "--main",
+    edges: { hot: ["right"], anchor: ["left"] },
     title: "Put the nav before main",
     body: `<code>data-⚓️-before="--main"</code> puts the nav's trailing edge on main's leading edge. There's no <code>data-⚓️-to</code> here, so the anchor goes in the value. Main keeps a margin for it in your own CSS.`,
   },
   {
     el: "nav", attr: "stretch-y", value: "--main",
+    edges: { hot: ["top", "bottom"], anchor: ["top", "bottom"] },
     title: "Make it as tall as main",
     body: `<code>data-⚓️-stretch-y="--main"</code> runs the nav from main's top edge to its bottom edge. Main grows, the nav grows with it.`,
   },
   {
     el: "load", attr: "fill", value: "--main",
+    edges: { hot: ["top", "right", "bottom", "left"], anchor: ["top", "right", "bottom", "left"] },
     title: "Cover main while it loads",
     body: `<code>data-⚓️-fill="--main"</code> takes main's position and size on both axes. Same idea for overlays, highlights and drop zones.`,
   },
@@ -192,12 +208,14 @@ function scratch(): Track {
       code: [{ lang: "html", ...markup(shellEls, adds) }],
       state: stateOf(adds),
       hot: a.el,
+      edges: a.edges,
       flags: [],
     });
   });
   return {
     id: "scratch",
     label: "From scratch",
+    anchor: "main",
     heading: "Lay out from scratch: a sidebar, a main column and a loading cover.",
     steps,
   };
