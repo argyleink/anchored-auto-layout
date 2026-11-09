@@ -1,0 +1,368 @@
+---
+// The homepage adoption story: scroll through the steps on one side while a
+// live stage on the other applies the same attributes (lib/adopt.ts). The
+// script only copies each step's attribute list onto the stage elements;
+// the library does every bit of placement after "Before".
+import CodeBlock from "./CodeBlock.astro";
+import { tracks } from "../lib/adopt";
+
+const json = (v: unknown) => JSON.stringify(v ?? null);
+---
+
+<div class="adopt-story" data-adopt>
+  <div class="seg tracks" role="group" aria-label="Pick a track" data-track-toggle hidden>
+    {tracks.map((t, i) => (
+      <button type="button" aria-pressed={String(i === 0)} data-track-btn={t.id}>{t.label}</button>
+    ))}
+  </div>
+
+  {tracks.map((t) => (
+    <div class="track" id={`adopt-${t.id}`} data-track={t.id} data-anchor-el={t.anchor}>
+      <p class="track-heading"><span class="label">{t.label}</span> {t.heading}</p>
+      <div class="story">
+        <div class="sticky">
+          <figure class="stage-fig">
+            {t.id === "existing" ? (
+              <div class="stage ex js" data-⚓️-root data-⚓️-scope="all" data-adopt-stage aria-hidden="true">
+                <div class="ex-bar">
+                  <span class="ex-title">Notes</span>
+                  <span class="share" data-el="btn">Share</span>
+                </div>
+                <div class="ex-page">
+                  <i></i><i></i><i></i><i></i>
+                </div>
+                <ul class="share-menu" data-el="menu">
+                  <li>Copy link</li><li>Email</li><li>Embed</li>
+                </ul>
+                <span class="js-tag">place-menu.js</span>
+              </div>
+            ) : (
+              <div class="stage sc" data-⚓️-root data-⚓️-scope="all" data-adopt-stage aria-hidden="true">
+                <div class="s-nav" data-el="nav"><b>nav</b><i></i><i></i><i></i></div>
+                <div class="s-main" data-el="main"><b>main</b><i></i><i></i><i></i></div>
+                <div class="s-load" data-el="load">Loading…</div>
+              </div>
+            )}
+            <figcaption class="stage-cap"><span class="label" data-cap>Just added</span> <code data-chip></code></figcaption>
+          </figure>
+        </div>
+
+        <ol class="steps" role="list">
+          {t.steps.map((s, i) => (
+            <li
+              class="step"
+              data-step={i}
+              data-state={json(s.state)}
+              data-hot={s.hot}
+              data-edges={json(s.edges)}
+              data-flags={s.flags.join(" ")}
+              data-cap={s.n === "Before" ? "Placed by" : s.n === "0" ? "Imported" : "Just added"}
+              data-chip={s.chip ?? (s.n === "Before" ? "place-menu.js" : s.code[0].code.split("\n").at(-1))}
+            >
+              <p class="step-n label">{s.n === "Before" ? "Before" : `Step ${s.n}`}</p>
+              <h3>{s.title}</h3>
+              <p set:html={s.body} />
+              {s.code.map((c) => <CodeBlock code={c.code} lang={c.lang} caption={c.caption} highlight={c.highlight} />)}
+              {s.del && (
+                <div class="del">
+                  <CodeBlock code={s.del.code} lang={s.del.lang} caption={s.del.caption} />
+                </div>
+              )}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  ))}
+</div>
+
+<script>
+  const P = "data-⚓️-";
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const edgeVars = ["top", "right", "bottom", "left"];
+
+  document.querySelectorAll<HTMLElement>("[data-adopt]").forEach((root) => {
+    const toggle = root.querySelector<HTMLElement>("[data-track-toggle]")!;
+    const trackEls = [...root.querySelectorAll<HTMLElement>("[data-track]")];
+
+    // One track at a time once the script runs; both read in order without it.
+    const show = (id: string) => {
+      trackEls.forEach((t) => (t.hidden = t.dataset.track !== id));
+      toggle.querySelectorAll<HTMLButtonElement>("[data-track-btn]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.trackBtn === id)));
+    };
+    toggle.hidden = false;
+    toggle.querySelectorAll<HTMLButtonElement>("[data-track-btn]").forEach((b) => b.addEventListener("click", () => show(b.dataset.trackBtn!)));
+    show(location.hash === "#adopt-scratch" ? "scratch" : "existing");
+
+    trackEls.forEach((track) => {
+      const stage = track.querySelector<HTMLElement>("[data-adopt-stage]")!;
+      const chip = track.querySelector<HTMLElement>("[data-chip]")!;
+      const cap = track.querySelector<HTMLElement>("[data-cap]")!;
+      const els = Object.fromEntries([...stage.querySelectorAll<HTMLElement>("[data-el]")].map((e) => [e.dataset.el!, e]));
+      const anchorEl = els[track.dataset.anchorEl!];
+      const steps = [...track.querySelectorAll<HTMLElement>(".step")];
+      let current = -1;
+
+      // The old way, kept honest: what place-menu.js does, run only while
+      // the story is still at "Before".
+      const placeMenu = () => {
+        const btn = els.btn, menu = els.menu;
+        if (!btn || !stage.classList.contains("js")) return;
+        const s = stage.getBoundingClientRect(), r = btn.getBoundingClientRect();
+        menu.style.top = `${r.bottom - s.top}px`;
+        menu.style.left = `${r.right - s.left - menu.offsetWidth}px`;
+      };
+      addEventListener("resize", placeMenu);
+
+      const apply = (i: number) => {
+        if (i === current) return;
+        current = i;
+        const step = steps[i];
+        const state: Record<string, Record<string, string>> = JSON.parse(step.dataset.state!);
+        const edges: { hot: string[]; anchor: string[] } | null = JSON.parse(step.dataset.edges!);
+        const flags = (step.dataset.flags ?? "").split(" ");
+        steps.forEach((s, j) => s.toggleAttribute("data-active", j === i));
+
+        // First: where everything is now.
+        const all = [...Object.values(els), ...stage.querySelectorAll<HTMLElement>(".ex-bar")];
+        const before = new Map(all.map((e) => [e, e.getBoundingClientRect()]));
+
+        for (const [key, el] of Object.entries(els)) {
+          [...el.attributes].filter((a) => a.name.startsWith(P)).forEach((a) => el.removeAttribute(a.name));
+          Object.entries(state[key] ?? {}).forEach(([k, v]) => el.setAttribute(k, v));
+          el.classList.remove("hot");
+          edgeVars.forEach((v) => el.style.removeProperty(`--e-${v}`));
+        }
+        const js = flags.includes("js");
+        stage.classList.toggle("js", js);
+        stage.classList.toggle("low", flags.includes("low"));
+        if (!js && els.menu) els.menu.style.removeProperty("top"), els.menu.style.removeProperty("left");
+        placeMenu();
+
+        const hot = step.dataset.hot ? els[step.dataset.hot] : null;
+        edges?.hot.forEach((v) => hot?.style.setProperty(`--e-${v}`, "3px"));
+        edges?.anchor.forEach((v) => anchorEl?.style.setProperty(`--e-${v}`, "3px"));
+        chip.textContent = step.dataset.chip ?? "";
+        cap.textContent = step.dataset.cap ?? "";
+
+        if (reduce.matches) return;
+        // Retrigger the one-shot cues.
+        void stage.offsetWidth;
+        hot?.classList.add("hot");
+        chip.classList.remove("in");
+        void chip.offsetWidth;
+        chip.classList.add("in");
+
+        // Last, invert, play: each box travels from where it was.
+        for (const [el, a] of before) {
+          const b = el.getBoundingClientRect();
+          const dx = a.left - b.left, dy = a.top - b.top;
+          const sized = Math.abs(a.width - b.width) > 1 || Math.abs(a.height - b.height) > 1;
+          if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && !sized) continue;
+          const from: Keyframe = { translate: `${dx}px ${dy}px` };
+          const to: Keyframe = { translate: "0 0" };
+          if (sized) Object.assign(from, { width: `${a.width}px`, height: `${a.height}px` }), Object.assign(to, { width: `${b.width}px`, height: `${b.height}px` });
+          el.animate([from, to], { duration: 650, easing: "cubic-bezier(.2, .8, .2, 1)" });
+        }
+      };
+
+      // The step crossing one horizontal line is the current one: just under
+      // the sticky stage on phones, level with its middle on wide screens.
+      const wide = matchMedia("(min-width: 56rem)").matches;
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) if (e.isIntersecting) apply(steps.indexOf(e.target as HTMLElement));
+        },
+        { rootMargin: wide ? "-40% 0px -59% 0px" : "-58% 0px -41% 0px" },
+      );
+      steps.forEach((s) => io.observe(s));
+      apply(0);
+    });
+  });
+</script>
+
+<style>
+  .tracks { margin-block-end: var(--space-6); }
+  .track + .track { margin-block-start: var(--space-16); }
+  .track-heading { margin-block-end: var(--space-8); color: var(--ink-2); max-inline-size: 40rem; }
+  .track-heading .label { display: block; margin-block-end: var(--space-2); text-transform: uppercase; color: var(--brand); }
+
+  /* Phones: the stage sticks under the header and the steps scroll beneath
+     it. Wide screens: steps on the left, the stage sticks on the right. */
+  .story { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+  .sticky {
+    position: sticky;
+    inset-block-start: var(--bar);
+    z-index: 1;
+    padding-block: var(--space-2);
+    background: var(--paper);
+  }
+  @media (min-width: 56rem) {
+    .story { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--space-12); }
+    .sticky { order: 2; align-self: start; inset-block-start: calc(var(--bar) + var(--space-8)); padding: 0; }
+  }
+
+  .steps { display: grid; grid-template-columns: minmax(0, 1fr); padding-block-end: 30svh; }
+  .step {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--space-3);
+    min-block-size: 50svh;
+    padding-block: var(--space-6);
+    opacity: 0.35;
+    transition: opacity 0.3s ease;
+  }
+  .step[data-active] { opacity: 1; }
+  .step-n { margin: 0; text-transform: uppercase; color: var(--brand); }
+  .step h3 { margin: 0; font-size: 1.25rem; line-height: 1.25; }
+  .step > p:not(.step-n) { margin: 0; color: var(--ink-2); line-height: 1.55; max-inline-size: 34rem; }
+  .step :global(.code) { margin-block-start: var(--space-2); }
+  @media (max-width: 30rem) {
+    .step :global(.code) { font-size: 0.74rem; }
+  }
+  /* Code this step deletes. */
+  .del :global(.code) { opacity: 0.6; }
+  .del :global(.code pre) { text-decoration: line-through; text-decoration-color: color-mix(in oklab, #f87171 70%, transparent); }
+  .del :global(figcaption) { color: #f87171; }
+
+  /* --- Stage -------------------------------------------------------------
+     Placement on the stage comes from the attributes the script copies on
+     (and, at "Before", from place-menu.js). Below is size and paint only. */
+  .stage-fig { margin: 0; border: 1px solid var(--rule-strong); border-radius: var(--radius-lg); background: var(--paper-raised); overflow: clip; }
+  .stage {
+    block-size: 16rem;
+    padding: 1.25rem;
+    overflow: clip;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    background-image: radial-gradient(var(--rule) 1px, transparent 1px);
+    background-size: 14px 14px;
+  }
+  @media (min-width: 56rem) { .stage { block-size: 24rem; padding: 2rem; font-size: 0.78rem; } }
+  .stage-cap { display: flex; align-items: baseline; gap: var(--space-3); padding: 0.6rem 0.9rem; border-block-start: 1px solid var(--rule); min-block-size: 2.4rem; }
+  .stage-cap .label { flex: none; text-transform: uppercase; }
+  .stage-cap code { font-size: 0.72rem; color: var(--ink); overflow-wrap: anywhere; }
+  .stage-cap code:empty { display: none; }
+
+  /* Edges a step binds, drawn on both boxes (vars set by the script). */
+  [data-el] {
+    --edge: var(--brand);
+    box-shadow:
+      inset 0 var(--e-top, 0) 0 var(--edge),
+      inset calc(-1 * var(--e-right, 0px)) 0 0 var(--edge),
+      inset 0 calc(-1 * var(--e-bottom, 0px)) 0 var(--edge),
+      inset var(--e-left, 0) 0 0 var(--edge),
+      var(--lift, 0 0 #0000);
+  }
+  /* An anchor: dashed outline, its name on the border. */
+  .stage [data-⚓️-name] { position: relative; outline: 1.5px dashed var(--brand); outline-offset: 3px; }
+  .stage [data-⚓️-name]::after {
+    content: attr(data-⚓️-name);
+    position: absolute;
+    inset-block-start: -0.55rem;
+    inset-inline-start: 0.4rem;
+    padding-inline: 0.25rem;
+    font-size: 0.6rem;
+    line-height: 1;
+    color: var(--brand);
+    background: var(--paper-raised);
+  }
+
+  /* Existing project: a notes page with a share menu. */
+  .ex-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block-end: 0.75rem; border-block-end: 1px solid var(--rule); }
+  .ex-title { font-family: var(--sans, inherit); font-weight: 650; font-size: 0.85rem; color: var(--ink); }
+  .share { padding: 0.35rem 0.75rem; border: 1px solid var(--rule-strong); border-radius: var(--radius); background: var(--paper); color: var(--ink); }
+  .ex-page { display: grid; gap: 0.55rem; padding-block: 0.9rem; }
+  .ex-page i { display: block; block-size: 0.45rem; border-radius: 99px; background: var(--rule); }
+  .ex-page i:nth-child(2n) { inline-size: 82%; }
+  .ex-page i:last-child { inline-size: 55%; }
+  .share-menu {
+    position: absolute;
+    margin: 0;
+    padding: 0.3rem;
+    list-style: none;
+    inline-size: 8.5rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--ink);
+    --lift: 0 8px 24px -8px #0004;
+  }
+  .share-menu li { padding: 0.3rem 0.5rem; border-radius: 4px; }
+  .share-menu li:first-child { background: var(--wash); }
+  /* The bar becomes a bottom toolbar for the flip step. */
+  .low .ex-bar { position: absolute; inset-inline: 1.25rem; inset-block-end: 1rem; padding-block: 0.75rem 0; border-block: 1px solid var(--rule) 0; }
+  @media (min-width: 56rem) { .low .ex-bar { inset-inline: 2rem; inset-block-end: 1.5rem; } }
+
+  .js-tag {
+    position: absolute;
+    inset-block-end: 0.6rem;
+    inset-inline-end: 0.75rem;
+    padding: 0.15rem 0.4rem;
+    font-size: 0.62rem;
+    color: #b45309;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    background: var(--paper-raised);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    text-decoration: line-through;
+  }
+  .js .js-tag { opacity: 1; text-decoration: none; }
+  .low .js-tag { display: none; }
+
+  /* From scratch: nav, main, a loading cover. */
+  .sc b { display: block; margin-block-end: 0.4rem; font-weight: 500; color: var(--ink-3); }
+  .sc i { display: block; block-size: 0.4rem; margin-block-end: 0.4rem; border-radius: 99px; background: var(--rule); }
+  .s-nav, .s-main { padding: 0.6rem; border: 1px solid var(--rule-strong); border-radius: var(--radius); background: var(--paper); }
+  .s-nav { inline-size: 5.5rem; }
+  .s-nav:not([data-⚓️-before]) { margin-block-end: 0.6rem; }
+  .s-nav i { inline-size: 70%; }
+  .s-main { block-size: 7.5rem; }
+  .s-main i:nth-of-type(2) { inline-size: 80%; }
+  .s-main i:nth-of-type(3) { inline-size: 60%; }
+  .sc:has(.s-nav[data-⚓️-before]) .s-main { margin-inline-start: 6rem; }
+  .s-load { color: var(--ink-3); }
+  .s-load:not([data-⚓️-fill]) { margin-block-start: 0.6rem; }
+  .s-load[data-⚓️-fill] {
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius);
+    color: var(--ink);
+    background: color-mix(in oklab, var(--paper) 70%, transparent);
+    backdrop-filter: blur(3px);
+  }
+  @media (min-width: 56rem) {
+    .s-nav { inline-size: 7rem; }
+    .s-main { block-size: 12rem; }
+    .sc:has(.s-nav[data-⚓️-before]) .s-main { margin-inline-start: 7.5rem; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hot { animation: hot 0.9s ease-out; }
+    .stage-cap code.in { animation: chip-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .stage [data-⚓️-name]::after { animation: chip-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .s-load[data-⚓️-fill] {
+      background-image: linear-gradient(100deg, transparent 30%, color-mix(in oklab, var(--brand) 14%, transparent) 50%, transparent 70%);
+      background-size: 250% 100%;
+      animation: shimmer 1.6s linear infinite;
+    }
+  }
+  @keyframes hot { from { outline: 2px solid var(--brand); outline-offset: 8px; } 60% { outline: 2px solid transparent; outline-offset: 2px; } }
+  @keyframes chip-in { from { opacity: 0; translate: 0 0.4rem; } }
+  @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+
+  /* Without typed attr() none of the attributes resolve: the steps still
+     read in order, the stage just can't follow. Same notice as the shell. */
+  @supports not (anchor-name: attr(data-x type(<custom-ident>))) {
+    .stage-fig::after {
+      content: "Needs typed attr(): Chrome or Edge 133+. The code still reads step by step.";
+      display: block;
+      padding: 0.5rem 0.9rem;
+      border-block-start: 1px solid var(--brand);
+      font-size: var(--small);
+      color: var(--ink-2);
+    }
+  }
+</style>
