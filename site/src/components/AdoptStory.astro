@@ -23,7 +23,7 @@ const json = (v: unknown) => JSON.stringify(v ?? null);
         <div class="sticky">
           <figure class="stage-fig">
             {t.id === "existing" ? (
-              <div class="stage ex js" data-⚓️-root data-⚓️-scope="all" data-stage aria-hidden="true">
+              <div class="stage ex js" data-⚓️-root data-⚓️-scope="all" data-adopt-stage aria-hidden="true">
                 <div class="ex-bar">
                   <span class="ex-title">Notes</span>
                   <span class="share" data-el="btn">Share</span>
@@ -37,13 +37,13 @@ const json = (v: unknown) => JSON.stringify(v ?? null);
                 <span class="js-tag">place-menu.js</span>
               </div>
             ) : (
-              <div class="stage sc" data-⚓️-root data-⚓️-scope="all" data-stage aria-hidden="true">
+              <div class="stage sc" data-⚓️-root data-⚓️-scope="all" data-adopt-stage aria-hidden="true">
                 <div class="s-nav" data-el="nav"><b>nav</b><i></i><i></i><i></i></div>
                 <div class="s-main" data-el="main"><b>main</b><i></i><i></i><i></i></div>
                 <div class="s-load" data-el="load">Loading…</div>
               </div>
             )}
-            <figcaption class="stage-cap"><span class="label">Just added</span> <code data-chip></code></figcaption>
+            <figcaption class="stage-cap"><span class="label" data-cap>Just added</span> <code data-chip></code></figcaption>
           </figure>
         </div>
 
@@ -56,6 +56,7 @@ const json = (v: unknown) => JSON.stringify(v ?? null);
               data-hot={s.hot}
               data-edges={json(s.edges)}
               data-flags={s.flags.join(" ")}
+              data-cap={s.n === "Before" ? "Placed by" : s.n === "0" ? "Imported" : "Just added"}
               data-chip={s.chip ?? (s.n === "Before" ? "place-menu.js" : s.code[0].code.split("\n").at(-1))}
             >
               <p class="step-n label">{s.n === "Before" ? "Before" : `Step ${s.n}`}</p>
@@ -94,8 +95,9 @@ const json = (v: unknown) => JSON.stringify(v ?? null);
     show(location.hash === "#adopt-scratch" ? "scratch" : "existing");
 
     trackEls.forEach((track) => {
-      const stage = track.querySelector<HTMLElement>("[data-stage]")!;
+      const stage = track.querySelector<HTMLElement>("[data-adopt-stage]")!;
       const chip = track.querySelector<HTMLElement>("[data-chip]")!;
+      const cap = track.querySelector<HTMLElement>("[data-cap]")!;
       const els = Object.fromEntries([...stage.querySelectorAll<HTMLElement>("[data-el]")].map((e) => [e.dataset.el!, e]));
       const anchorEl = els[track.dataset.anchorEl!];
       const steps = [...track.querySelectorAll<HTMLElement>(".step")];
@@ -141,6 +143,7 @@ const json = (v: unknown) => JSON.stringify(v ?? null);
         edges?.hot.forEach((v) => hot?.style.setProperty(`--e-${v}`, "3px"));
         edges?.anchor.forEach((v) => anchorEl?.style.setProperty(`--e-${v}`, "3px"));
         chip.textContent = step.dataset.chip ?? "";
+        cap.textContent = step.dataset.cap ?? "";
 
         if (reduce.matches) return;
         // Retrigger the one-shot cues.
@@ -163,14 +166,14 @@ const json = (v: unknown) => JSON.stringify(v ?? null);
         }
       };
 
-      // The step crossing a line just past the middle of the viewport is the
-      // current one: under the sticky stage on phones, beside it on wide
-      // screens.
+      // The step crossing one horizontal line is the current one: just under
+      // the sticky stage on phones, level with its middle on wide screens.
+      const wide = matchMedia("(min-width: 56rem)").matches;
       const io = new IntersectionObserver(
         (entries) => {
           for (const e of entries) if (e.isIntersecting) apply(steps.indexOf(e.target as HTMLElement));
         },
-        { rootMargin: "-58% 0px -41% 0px" },
+        { rootMargin: wide ? "-40% 0px -59% 0px" : "-58% 0px -41% 0px" },
       );
       steps.forEach((s) => io.observe(s));
       apply(0);
@@ -186,7 +189,7 @@ const json = (v: unknown) => JSON.stringify(v ?? null);
 
   /* Phones: the stage sticks under the header and the steps scroll beneath
      it. Wide screens: steps on the left, the stage sticks on the right. */
-  .story { display: grid; gap: var(--space-6); }
+  .story { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
   .sticky {
     position: sticky;
     inset-block-start: var(--bar);
@@ -199,9 +202,10 @@ const json = (v: unknown) => JSON.stringify(v ?? null);
     .sticky { order: 2; align-self: start; inset-block-start: calc(var(--bar) + var(--space-8)); padding: 0; }
   }
 
-  .steps { display: grid; padding-block-end: 30svh; }
+  .steps { display: grid; grid-template-columns: minmax(0, 1fr); padding-block-end: 30svh; }
   .step {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: var(--space-3);
     min-block-size: 50svh;
