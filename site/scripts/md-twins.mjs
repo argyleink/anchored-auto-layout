@@ -101,6 +101,25 @@ export default function mdTwins() {
   return {
     name: "md-twins",
     hooks: {
+      // `astro dev`: convert on request, so "View .md" and "Copy as markdown"
+      // work there too. /docs/x.md -> render /docs/x/, convert if it asks.
+      "astro:server:setup": ({ server }) => {
+        server.middlewares.use(async (req, res, next) => {
+          const { pathname } = new URL(req.url ?? "/", "http://dev");
+          if (!pathname.endsWith(".md")) return next();
+          try {
+            const { port } = server.httpServer.address();
+            const r = await fetch(`http://localhost:${port}${pathname.slice(0, -3)}/`);
+            const html = await r.text();
+            const link = html.match(LINK)?.[0];
+            if (!r.ok || !link || !/data-md-twin="html"/.test(link)) return next();
+            res.setHeader("Content-Type", "text/markdown; charset=utf-8");
+            res.end(toMarkdown(article(html)) + "\n");
+          } catch {
+            next();
+          }
+        });
+      },
       "astro:build:done": ({ dir, logger }) => {
         const out = fileURLToPath(dir);
         let n = 0;

@@ -86,7 +86,12 @@ for (const [i, ex] of examples.entries()) {
     for (const pop of document.querySelectorAll("[popover]")) pop.showPopover();
     for (const t of document.querySelectorAll(`[${CSS.escape(P + "to")}]`)) {
       const anchor = document.querySelector(`[${CSS.escape(P + "name")}="${t.getAttribute(P + "to")}"]`);
-      out.push({ kind: "to", to: t.getAttribute(P + "to"), attrs: t.getAttributeNames(), t: box(t), a: anchor && box(anchor) });
+      const gap = parseFloat(getComputedStyle(t).marginBlockStart) || 0;
+      out.push({ kind: "to", to: t.getAttribute(P + "to"), attrs: t.getAttributeNames(), gap, t: box(t), a: anchor && box(anchor) });
+    }
+    // pin-top + pin-x: flush to the top of the root, full width.
+    for (const t of document.querySelectorAll(`[${CSS.escape(P + "pin-top")}][${CSS.escape(P + "pin-x")}]`)) {
+      out.push({ kind: "pin", t: box(t), a: box(t.closest(`[${CSS.escape(P + "root")}]`)) });
     }
     for (const t of document.querySelectorAll(`[${CSS.escape(P + "before")}^="--"]`)) {
       const anchor = document.querySelector(`[${CSS.escape(P + "name")}="${t.getAttribute(P + "before")}"]`);
@@ -102,7 +107,11 @@ for (const [i, ex] of examples.entries()) {
       continue;
     }
     const has = (a) => r.attrs.includes(P + a);
-    if (has("below")) ok(near(r.t.top, r.a.bottom) || r.t.top > r.a.bottom, `example ${i + 1}: ${r.to} target isn't below its anchor`);
+    if (r.kind === "pin") {
+      ok(near(r.t.top, r.a.top) && near(r.t.left, r.a.left) && near(r.t.width, r.a.width), `example ${i + 1}: pin-top + pin-x target isn't across the top of its root (${JSON.stringify(r)})`);
+      continue;
+    }
+    if (has("below")) ok(near(r.t.top, r.a.bottom + r.gap), `example ${i + 1}: ${r.to} target isn't below its anchor`);
     if (has("above")) ok(near(r.t.bottom, r.a.top), `example ${i + 1}: ${r.to} target isn't above its anchor`);
     if (has("align-leading")) ok(near(r.t.left, r.a.left), `example ${i + 1}: ${r.to} target isn't leading-aligned`);
     if (has("sync-width")) ok(near(r.t.width, r.a.width), `example ${i + 1}: ${r.to} target isn't as wide as its anchor`);
@@ -152,6 +161,9 @@ for (const file of htmlFiles(dist)) {
   const prose = text.replace(/(`{3,})[\s\S]*?\1/g, "").replace(/`[^`\n]*`/g, "");
   ok(!/<(div|span|button|figure|svg)\b|class="/.test(prose), `${href}: HTML left outside code fences`);
   ok(!/\[View \.md\]|Copy as markdown/.test(text), `${href}: the twin's own buttons leaked into it`);
+  const codeBlocks = (read(file).match(/<figure class="code"/g) ?? []).length;
+  const fences = (text.match(/^```/gm) ?? []).length / 2;
+  ok(fences >= codeBlocks, `${href}: page has ${codeBlocks} code blocks, twin has ${fences} fences`);
 }
 ok(twins >= 25, `only ${twins} pages link a markdown twin`);
 console.log(`twins: ${twins} pages link a markdown twin, all present`);

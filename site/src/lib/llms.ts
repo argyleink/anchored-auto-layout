@@ -137,17 +137,23 @@ Set them inline or in your CSS on the target.
 
 ${propsList()}
 
+## Browser support
+
+${specSection("Browser Support").split("\n\nPer feature")[0].replace(`marked "no" below`, `marked "no" in the per-feature table`)}
+
+Full per-feature table: [/docs/browser-support.md](/docs/browser-support.md).
+
 ## Examples
 
-Each one is the whole markup; link the library and it works, no JavaScript.
+Each one is the whole markup: link the library and it lays out with no JavaScript. The docsite's test suite renders every example here against the library in Chromium and forces the \`flip-y\` ones against the viewport edge to check they flip.
 
 ${examplesMd()}
 
-## Browser support
+Writing your own:
 
-${specSection("Browser Support").split("\n\nPer feature")[0]}
-
-Full per-feature table: [/docs/browser-support.md](/docs/browser-support.md).
+- A gap between target and anchor is an ordinary margin on the target (\`margin-block-start\` below, \`margin-block-end\` above); fallbacks flip it with the target.
+- The library positions; it doesn't open anything. \`popovertarget\` works on \`<button>\` only, so a popover anchored to an \`<input>\` or a link is opened with \`showPopover()\` (or CSS \`:focus-within\`/\`:hover\` on a non-popover target).
+- \`data-⚓️-visibility="visible"\` (hide a target once its anchor scrolls out of view) is the browser default for anchored elements; set it anyway when you rely on it.
 
 ## On this site
 
