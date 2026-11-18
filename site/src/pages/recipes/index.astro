@@ -3,7 +3,7 @@ import Docs from "../../layouts/Docs.astro";
 import { recipes } from "../../lib/recipes";
 ---
 
-<Docs title="Recipes" description={`${recipes.length} complete Anchored Auto Layout demos, each with its source and a CodePen button.`} lede={`${recipes.length} complete demos, each running the library from this repo.`} wide>
+<Docs markdown="route" title="Recipes" description={`${recipes.length} complete Anchored Auto Layout demos, each with its source and a CodePen button.`} lede={`${recipes.length} complete demos, each running the library from this repo.`} wide>
   <!-- The crop-mark frame is one element anchored to whichever card the
        pointer or focus is on (--card-hot); it glides between them, across
        rows too. -->

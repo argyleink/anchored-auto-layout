@@ -2,6 +2,7 @@
 import Base from "./Base.astro";
 import SiteMap from "../components/SiteMap.astro";
 import { docsNav, normalize } from "../lib/nav";
+import { markdownHref } from "../lib/llms";
 import type { TocItem } from "../lib/nav";
 export type { TocItem };
 
@@ -12,16 +13,21 @@ interface Props {
   toc?: TocItem[];
   /** reference, recipes: a wider main column, no margin notes */
   wide?: boolean;
+  /** The page's markdown twin at <path>.md: "route" when an endpoint
+      generates it from data, "html" (default) when scripts/md-twins.mjs
+      converts this article after the build, false for none. */
+  markdown?: "route" | "html" | false;
 }
 
-const { title, description, lede, toc = [], wide = false } = Astro.props;
+const { title, description, lede, toc = [], wide = false, markdown: twin = "html" } = Astro.props;
 const path = normalize(Astro.url.pathname);
+const md = twin ? { href: markdownHref(path), twin } : undefined;
 const flat = docsNav.flatMap((g) => g.items);
 const idx = flat.findIndex((i) => normalize(i.href) === path);
 const next = idx >= 0 && idx < flat.length - 1 ? flat[idx + 1] : undefined;
 ---
 
-<Base title={title} description={description} main={wide ? "docs wide" : "docs"} toc={toc}>
+<Base title={title} description={description} main={wide ? "docs wide" : "docs"} toc={toc} markdown={md}>
   <!-- The sidebar: before main, as tall as main. The list inside is sticky,
        so it has the whole page to travel. -->
   <nav
@@ -42,6 +48,12 @@ const next = idx >= 0 && idx < flat.length - 1 ? flat[idx + 1] : undefined;
     <header class="docs-head">
       <h1>{title}</h1>
       {lede && <p class="lede" set:html={lede} />}
+      {md && (
+        <p class="md-actions" data-md-skip>
+          <button type="button" class="btn btn-sm" data-copy data-copy-url={md.href}>Copy as markdown</button>
+          <a class="btn btn-sm" href={md.href} type="text/markdown">View .md</a>
+        </p>
+      )}
     </header>
 
     <div class="prose">
@@ -49,7 +61,7 @@ const next = idx >= 0 && idx < flat.length - 1 ? flat[idx + 1] : undefined;
     </div>
 
     {next && (
-      <p class="next"><a href={next.href} rel="next">{next.label} →</a></p>
+      <p class="next" data-md-skip><a href={next.href} rel="next">{next.label} →</a></p>
     )}
   </article>
 </Base>
@@ -109,6 +121,10 @@ const next = idx >= 0 && idx < flat.length - 1 ? flat[idx + 1] : undefined;
     color: var(--ink-2);
     max-inline-size: 34rem;
   }
+
+  /* For pasting a page into an assistant. Quiet: it sits under the lede. */
+  .md-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block-start: var(--space-6); }
+  .btn-sm { padding: 0.35em 0.75em; font-size: 0.8rem; color: var(--ink-2); }
 
   .next {
     margin-block-start: var(--space-24);

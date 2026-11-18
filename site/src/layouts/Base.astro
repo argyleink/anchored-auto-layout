@@ -16,9 +16,12 @@ interface Props {
   /** the anchor the footer hangs below: main by default, or the landing page's last region */
   end?: string;
   toc?: TocItem[];
+  /** this page's markdown twin: "route" = an endpoint renders it, "html" =
+      scripts/md-twins.mjs converts this page's article after the build */
+  markdown?: { href: string; twin: "route" | "html" };
 }
 
-const { title, description = siteMeta.description, main = "", end = "--page", toc = [] } = Astro.props;
+const { title, description = siteMeta.description, main = "", end = "--page", toc = [], markdown } = Astro.props;
 const path = normalize(Astro.url.pathname);
 const current = topNav.find((n) => n.match.some((m) => path === m || (m !== "/docs/" && path.startsWith(m))));
 const fullTitle = path === "/" ? `${siteMeta.name} — ${siteMeta.tagline.toLowerCase()}` : `${title} · ${siteMeta.name}`;
@@ -59,6 +62,7 @@ const { github, npm } = siteMeta;
     <!-- The library, from this repo (scripts/sync-css.mjs). It lays out the page. -->
     <link rel="stylesheet" href="/anchored-auto-layout.css" />
     <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
+    {markdown && <link rel="alternate" type="text/markdown" href={markdown.href} title="This page as markdown" data-md-twin={markdown.twin} />}
     <title>{fullTitle}</title>
   </head>
   <!-- The page is a data-⚓️-root. <main> is the only region in normal flow;
@@ -172,8 +176,21 @@ const { github, npm } = siteMeta;
         const btn = (e.target as Element).closest<HTMLButtonElement>("[data-copy]");
         if (!btn) return;
         const src = btn.closest("figure")?.querySelector("pre")?.innerText ?? btn.dataset.copy ?? "";
+        const url = btn.dataset.copyUrl;
         try {
-          await navigator.clipboard.writeText(src.trimEnd());
+          if (url) {
+            // "Copy as markdown": hand the clipboard a promise so the fetch
+            // doesn't spend the click's user activation (Safari needs that).
+            const text = fetch(url).then((r) => {
+              if (!r.ok) throw new Error(String(r.status));
+              return r.text();
+            });
+            if (typeof ClipboardItem !== "undefined" && ClipboardItem.supports?.("text/plain") !== false) {
+              await navigator.clipboard.write([new ClipboardItem({ "text/plain": text.then((t) => new Blob([t], { type: "text/plain" })) })]);
+            } else {
+              await navigator.clipboard.writeText(await text);
+            }
+          } else await navigator.clipboard.writeText(src.trimEnd());
           toast.textContent = "Copied";
         } catch {
           toast.textContent = "Copy failed";
