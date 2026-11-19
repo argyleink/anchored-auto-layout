@@ -9,7 +9,7 @@ const { html, headings } = render(md);
 const toc = headings.filter((h) => h.depth === 2).map((h) => ({ id: h.id, text: h.text.replace(/\s*\(.*\)$/, "") }));
 ---
 
-<Docs
+<Docs markdown="route"
   title="Full spec"
   description="The Anchored Auto Layout spec: every data-⚓️-* attribute, its values, built-in behaviour and the known browser limitations."
   lede="<code>SPEC.md</code> from the repo, rendered on every build."
