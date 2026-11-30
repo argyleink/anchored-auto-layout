@@ -103,6 +103,12 @@ const json = (v: unknown) => JSON.stringify(v ?? null);
       const steps = [...track.querySelectorAll<HTMLElement>(".step")];
       let current = -1;
 
+      // Phones and zoomed-in windows stack the stage on top and keep it sticky,
+      // so keyboard focus scrolled only past the header lands underneath it.
+      // Publish the stage's real height for the .steps scroll-margin below.
+      const sticky = track.querySelector<HTMLElement>(".sticky")!;
+      new ResizeObserver(() => track.style.setProperty("--stage-h", `${sticky.offsetHeight}px`)).observe(sticky);
+
       // The old way, kept honest: what place-menu.js does, run only while
       // the story is still at "Before".
       const placeMenu = () => {
@@ -203,6 +209,11 @@ const json = (v: unknown) => JSON.stringify(v ?? null);
   }
 
   .steps { display: grid; grid-template-columns: minmax(0, 1fr); padding-block-end: 30svh; }
+  /* Stacked layout only: keep anything focused or scrolled to below the
+     sticky stage, not under it (--stage-h comes from the script). */
+  @media (width < 56rem) {
+    .steps :global(*) { scroll-margin-block-start: var(--stage-h, 0px); }
+  }
   .step {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
