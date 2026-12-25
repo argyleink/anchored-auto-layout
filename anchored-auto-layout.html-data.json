@@ -147,7 +147,7 @@
     },
     {
       "name": "data-⚓️-visibility",
-      "description": "Maps to the real `position-visibility` CSS property (default anchor-visible; the deprecated plural anchors-* spellings are declared first as a fallback for older engines). Note: `anchor-valid` (and any value including \"valid\") needs Chrome 157+ — see SPEC.md's Known Browser Limitations.",
+      "description": "Maps to the real `position-visibility` CSS property (default anchor-visible; engines that only know the older plural anchors-* spellings get those). Note: `anchor-valid` (and any value including \"valid\") needs Chrome 157+ — see SPEC.md's Known Browser Limitations.",
       "values": [
         { "name": "always", "description": "position-visibility: always" },
         { "name": "valid", "description": "position-visibility: anchor-valid" },

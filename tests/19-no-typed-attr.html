@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fallback without typed attr()</title>
+<link rel="stylesheet" href="support/harness.css">
+<style>
+  .stage { border: 1px dashed #d0d2d6; margin-bottom: 1rem; }
+  .stage p, .stage button { margin: 0; }
+  .stage [popover], .stage dialog { border: 0; padding: 1rem; }
+</style>
+<script>
+  // Loads the library the way a browser without typed attr() sees it. If this
+  // browser really has none (Safari 26.0, Firefox 151) the file is used as is.
+  // Otherwise the two effects are reproduced on the text: declarations using
+  // attr(... type(...)) are dropped, and the feature test reads as false.
+  const NATIVE = !CSS.supports("anchor-name", "attr(data-x type(<custom-ident>))");
+  const ready = fetch("../anchored-auto-layout.css").then((r) => r.text()).then((css) => {
+    if (!NATIVE) {
+      css = css
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/@supports\s*\(\s*anchor-name:\s*attr\([^{]*\{/g, "@supports (not-a-property: 0) {")
+        .replace(/[\w-]+:[^;{}]*attr\([^;{}]*type\([^;{}]*(;|(?=\}))/g, "");
+    }
+    const style = document.createElement("style");
+    style.textContent = css;
+    document.head.prepend(style);
+  });
+</script>
+</head>
+<body>
+<h1>Fallback without typed attr() <a href="index.html">← all tests</a></h1>
+<p class="description">
+  Without typed <code>attr()</code> no <code>--name</code> reaches CSS, so
+  nothing can be anchored. Targets stay in normal flow, popovers and dialogs
+  keep the browser's own centering, and elements that are only pinned to their
+  parent still work, because pins need no anchor.
+</p>
+
+<div class="stage" data-⚓️-root>
+  <button data-⚓️-name="--f-trigger">Trigger</button>
+  <div id="tip" data-⚓️-to="--f-trigger" data-⚓️-after>Tooltip</div>
+  <p id="next">Next paragraph</p>
+</div>
+
+<div class="stage" id="each" data-⚓️-root></div>
+
+<div class="stage" data-⚓️-root>
+  <p id="before-tween">Before</p>
+  <div id="tween" data-⚓️-to="--f-trigger" data-⚓️-above data-⚓️-tween>Tweened target</div>
+</div>
+
+<div class="stage" data-⚓️-root style="min-height: 4rem">
+  <p>Card</p>
+  <span id="badge" data-⚓️-pin-top data-⚓️-pin-trailing>Badge</span>
+</div>
+
+<div class="stage" data-⚓️-root>
+  <header data-⚓️-name="--f-header">Header</header>
+  <main id="region" data-⚓️-below="--f-header" data-⚓️-pin-x data-⚓️-pin-bottom>Main</main>
+  <p id="after-region">After main</p>
+</div>
+
+<div class="stage">
+  <button id="pop-btn" data-⚓️-name="--f-pop" popovertarget="pop">Popover</button>
+  <div id="pop" popover data-⚓️-to="--f-pop" data-⚓️-below data-⚓️-sync-width>Popover</div>
+  <dialog id="dlg" data-⚓️-to="--f-pop" data-⚓️-above>Dialog</dialog>
+</div>
+
+<script src="support/harness.js"></script>
+<script>
+window.addEventListener("load", async () => {
+  await ready;
+  const $ = (id) => document.getElementById(id);
+  const rect = (id) => $(id).getBoundingClientRect();
+  const position = (el) => getComputedStyle(el).position;
+
+  test(() => {
+    assert_equals(position($("tip")), "static", "target position");
+    assert_approx_equals(rect("next").top, rect("tip").bottom, 1, "the paragraph starts where the target ends");
+  }, "a target stays in flow and the next element comes after it");
+
+  ["to", "above", "below", "before", "after", "side", "align-top", "align-bottom", "align-leading", "align-trailing",
+   "stretch-x", "stretch-y", "fill", "area", "sync-width", "sync-height", "align-x", "align-y", "center-all"].forEach((name) => {
+    test(() => {
+      // Built by the HTML parser: setAttribute() throws on the emoji in older
+      // engines (Safari 26.0, Firefox 142), and those are the ones that matter.
+      const add = (attrs) => {
+        $("each").insertAdjacentHTML("beforeend", `<div ${attrs}>${name}</div>`);
+        return $("each").lastElementChild;
+      };
+      const value = { side: "above", area: "top", "align-x": "center", "align-y": "center", "center-all": "" }[name] ?? "--f-trigger";
+      assert_equals(position(add(`data-⚓️-${name}="${value}"`)), "static", name);
+      assert_equals(position(add(`data-⚓️-${name}="${value}" data-⚓️-pin-x`)), "static", name + " with a pin");
+      if (value.startsWith("--") && name !== "to") {
+        assert_equals(position(add(`data-⚓️-${name}`)), "static", name + " as a boolean");
+      }
+    }, `data-⚓️-${name} leaves the element in flow, pinned or not`);
+  });
+
+  test(() => {
+    assert_equals(getComputedStyle($("tween")).translate, "none", "translate");
+    assert_approx_equals(rect("tween").top, rect("before-tween").bottom, 1, "not shifted over the element above");
+  }, "data-⚓️-tween does not shift an in-flow target");
+
+  test(() => {
+    const parent = $("badge").parentElement.getBoundingClientRect();
+    assert_equals(position($("badge")), "absolute", "badge position");
+    assert_approx_equals(rect("badge").right, parent.right, 2, "badge right edge");
+    assert_approx_equals(rect("badge").top, parent.top, 2, "badge top edge");
+  }, "an element that is only pinned keeps its place");
+
+  test(() => {
+    assert_equals(position($("region")), "static", "region position");
+    assert_approx_equals(rect("after-region").top, rect("region").bottom, 1, "following content comes after it");
+  }, "a pinned region that also uses an anchor returns to flow");
+
+  const centered = (id) => {
+    const r = rect(id);
+    assert_equals(position($(id)), "fixed", "position");
+    assert_approx_equals(r.left + r.width / 2, document.documentElement.clientWidth / 2, 2, "horizontal center");
+    assert_approx_equals(r.top + r.height / 2, innerHeight / 2, 2, "vertical center");
+  };
+  $("pop-btn").click();
+  test(() => centered("pop"), "a popover target is centered by the browser");
+  $("pop").hidePopover();
+  $("dlg").showModal();
+  test(() => centered("dlg"), "a modal dialog target is centered by the browser");
+  $("dlg").close();
+
+  done();
+});
+</script>
+</body>
+</html>
