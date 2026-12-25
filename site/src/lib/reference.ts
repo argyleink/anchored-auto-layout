@@ -45,9 +45,13 @@ function slug(s: string) {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
-// Tiny brace-matching parser. The library file is flat CSS plus two at-rule
-// wrappers (@starting-style, @media), so this is enough and keeps the docs
-// build dependency-free.
+// The library's own feature test wraps every anchor rule. Repeating it on each
+// attribute would bury the declarations, so it isn't reported as context.
+const isSupportGate = (head: string) => head.startsWith("@supports (anchor-name: attr(");
+
+// Tiny brace-matching parser. The library file is flat CSS plus a few at-rule
+// wrappers (@supports, @starting-style, @media), so this is enough and keeps
+// the docs build dependency-free.
 function parse(source: string): { rules: RawRule[]; sections: { title: string; number: number; note: string }[] } {
   const rules: RawRule[] = [];
   const sections: { title: string; number: number; note: string }[] = [];
@@ -59,7 +63,10 @@ function parse(source: string): { rules: RawRule[]; sections: { title: string; n
   let pendingComment = "";
 
   const flushRule = (selectorText: string, body: string) => {
+    const context = stack.filter((head) => !isSupportGate(head)).join(" ") || undefined;
     const selectors = selectorText
+      // Which elements a rule skips says nothing about the attributes it names.
+      .replace(/:where\(:not\([^()]*\)\)/g, "")
       .split(/,(?![^(]*\))/)
       .map((s) => s.trim())
       .filter(Boolean);
@@ -67,7 +74,7 @@ function parse(source: string): { rules: RawRule[]; sections: { title: string; n
       .split(";")
       .map((d) => d.replace(/\s+/g, " ").trim())
       .filter(Boolean);
-    rules.push({ selectors, decls, context: stack.length ? stack.join(" ") : undefined, section, sectionNote });
+    rules.push({ selectors, decls, context, section, sectionNote });
   };
 
   while (i < source.length) {
@@ -140,17 +147,23 @@ for (const entry of htmlData.globalAttributes) {
   if (!prev || richness(entry) > richness(prev)) htmlByName.set(name, entry);
 }
 
-// The giant "remove from flow" selector list (position: absolute) touches
-// almost every attribute. It's true for each of them, but listing it inside
+// The "remove from flow" rules (position: absolute; one for anchor attributes,
+// one for pins) touch almost every attribute. It's true for each of them, but listing it inside
 // every attribute buries the interesting declarations, so it's reported once
 // as a shared rule instead.
 export const sharedRules: { title: string; selectorCount: number; decls: string[] }[] = [];
 
+const isFlowRemovalRule = (rule: RawRule) => rule.decls.join() === "position: absolute";
+
 for (const rule of rules) {
-  const isFlowRemoval = rule.selectors.length > 10 && rule.decls.join() === "position: absolute";
+  const isFlowRemoval = isFlowRemovalRule(rule);
   if (isFlowRemoval) {
-    sharedRules.push({ title: "Removed from flow", selectorCount: rule.selectors.length, decls: rule.decls });
+    const count = rule.selectors.join().match(attrRe)!.length;
+    if (sharedRules.length) sharedRules[0].selectorCount += count;
+    else sharedRules.push({ title: "Removed from flow", selectorCount: count, decls: rule.decls });
   }
+  // Section 8's keyword variables are plumbing, not a value form of their own.
+  if (rule.decls.every((d) => /^--⚓️-(valid|visible):/.test(d))) continue;
   for (const selector of rule.selectors) {
     const found = [...selector.matchAll(attrRe)];
     for (const [, name, op, value] of found) {
@@ -200,7 +213,7 @@ for (const a of attrs.values()) {
 for (const a of attrs.values()) {
   const own = rules.find(
     (r) =>
-      !(r.selectors.length > 10 && r.decls.join() === "position: absolute") &&
+      !isFlowRemovalRule(r) &&
       r.selectors.some((s) => {
         const m = [...s.matchAll(attrRe)];
         return m.length === 1 && m[0][1] === a.name;

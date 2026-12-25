@@ -43,11 +43,17 @@
 
 <script src="support/harness.js"></script>
 <script>
-window.addEventListener("load", () => {
+window.addEventListener("load", async () => {
+  // Chrome 157+ warns whenever it parses the plural keyword as a value of
+  // position-visibility, matched or not, @supports or not.
+  const css = (await (await fetch("../anchored-auto-layout.css")).text()).replace(/\/\*[\s\S]*?\*\//g, "");
+  test(() => {
+    assert_equals(css.match(/position-visibility:[^;{}()]*anchors-[^;{}]*/)?.[0], undefined, "deprecated declaration");
+  }, "no position-visibility declaration spells out a deprecated plural keyword");
+
   // Each value has a plural (anchors-*, older engines) and singular (anchor-*,
-  // Chrome 157+) spelling; the CSS declares both and the browser keeps the
-  // last one it understands. Expected computed value therefore depends on
-  // what this engine supports.
+  // Chrome 157+) spelling; the CSS picks the one this engine supports, so the
+  // expected computed value depends on that too.
   const sup = (v) => CSS.supports("position-visibility", v);
   const singularOK = sup("anchor-visible");
   const validSingularOK = sup("anchor-valid");

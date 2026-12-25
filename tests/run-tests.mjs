@@ -3,6 +3,8 @@
 // same way it does when a developer just opens a test file directly),
 // opens each test page with Playwright, waits for the harness's
 // `window.__aalResults`, and prints a summary. Exits 1 if anything failed.
+// `--min` runs the same pages against dist/anchored-auto-layout.min.css (run
+// `npm run build` first), so a minifier change can't break what ships.
 
 import { createServer } from "node:http";
 import { readFile, readdir } from "node:fs/promises";
@@ -12,6 +14,8 @@ import { chromium } from "playwright";
 
 const testsDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(testsDir, "..");
+
+const useMin = process.argv.includes("--min");
 
 const MIME = {
   ".html": "text/html",
@@ -25,7 +29,8 @@ function startServer() {
     const server = createServer(async (req, res) => {
       try {
         const urlPath = decodeURIComponent(req.url.split("?")[0]);
-        const filePath = path.join(repoRoot, urlPath);
+        const served = useMin && urlPath === "/anchored-auto-layout.css" ? "/dist/anchored-auto-layout.min.css" : urlPath;
+        const filePath = path.join(repoRoot, served);
         if (!filePath.startsWith(repoRoot)) {
           res.writeHead(403);
           res.end();
@@ -56,11 +61,18 @@ async function main() {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
 
+  // The library must not make the browser log a deprecation warning.
+  let deprecations = [];
+  page.on("console", (msg) => {
+    if (/deprecated/i.test(msg.text())) deprecations.push(msg.text());
+  });
+
   let totalFailed = 0;
   let totalTests = 0;
   const summary = [];
 
   for (const file of files) {
+    deprecations = [];
     await page.goto(baseUrl + file, { waitUntil: "load" });
     let result;
     try {
@@ -69,6 +81,13 @@ async function main() {
       );
     } catch {
       result = { pass: false, total: 0, failed: 1, results: [{ name: "(harness never called done())", status: "FAIL", message: "timed out" }] };
+    }
+
+    if (deprecations.length) {
+      result.pass = false;
+      result.failed += 1;
+      result.total += 1;
+      result.results.push({ name: "no deprecation warnings in the console", status: "FAIL", message: deprecations[0] });
     }
 
     totalTests += result.total;

@@ -4,6 +4,11 @@ All notable changes to `anchored-auto-layout`. Format follows [Keep a Changelog]
 
 ## [Unreleased]
 
+### Fixed
+
+- Without typed `attr()` (Safari 26.0, Firefox 151 and older) targets now stay in normal flow. They used to be `position: absolute` with nothing to anchor to, so the content after them slid underneath. Popovers and modal dialogs keep the browser's own centering there; before, a popover opened wherever it sat in the markup, often off screen. Elements that are only pinned still pin. Layout doesn't change in browsers that support typed `attr()`. ([#21](https://github.com/argyleink/anchored-auto-layout/issues/21))
+- Chrome 157+ no longer logs a deprecation warning for `position-visibility: anchors-visible`. ([#21](https://github.com/argyleink/anchored-auto-layout/issues/21))
+
 ### Changed
 
 - `data-⚓️-tween` now covers stretch and center too: `stretch-x`/`stretch-y` keep their start inset and size from `anchor-size()`, and `align-x`/`align-y="center"`/`center-all` use `anchor(center)` minus half their own size, so swaps between edge, stretch and center states tween instead of snapping. `sync-width`/`sync-height` and author sizes still win. (`7939826`)
