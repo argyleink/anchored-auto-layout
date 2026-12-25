@@ -6,7 +6,7 @@ All notable changes to `anchored-auto-layout`. Format follows [Keep a Changelog]
 
 ### Fixed
 
-- Without typed `attr()` (Safari 26.0, Firefox 151 and older) targets now stay in normal flow. They used to be `position: absolute` with nothing to anchor to, so the content after them slid underneath. `[popover]` and `<dialog>` targets keep the browser's own centering there; before, a popover opened wherever it sat in the markup, often off screen. Elements that are only pinned still pin. Nothing changes in browsers that support typed `attr()`. ([#21](https://github.com/argyleink/anchored-auto-layout/issues/21))
+- Without typed `attr()` (Safari 26.0, Firefox 151 and older) targets now stay in normal flow. They used to be `position: absolute` with nothing to anchor to, so the content after them slid underneath. Popovers and modal dialogs keep the browser's own centering there; before, a popover opened wherever it sat in the markup, often off screen. Elements that are only pinned still pin. Layout doesn't change in browsers that support typed `attr()`. ([#21](https://github.com/argyleink/anchored-auto-layout/issues/21))
 - Chrome 157+ no longer logs a deprecation warning for `position-visibility: anchors-visible`. ([#21](https://github.com/argyleink/anchored-auto-layout/issues/21))
 
 ### Changed

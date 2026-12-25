@@ -308,8 +308,8 @@
    singular names and keeps anchors-visible as a deprecated alias that logs a
    console warning whenever it is parsed, even inside an @supports block that
    doesn't apply. So the keywords live in custom properties, which aren't
-   parsed as position-visibility until they're used: each browser only ever
-   sees the spelling it knows. Where neither spelling of a keyword exists
+   parsed as position-visibility until they're used, and a browser that has the
+   singular never sees the plural there. Where neither spelling of a keyword exists
    (anchor-valid before Chrome 157) the value falls back to the initial one. */
 [data-⚓️-visibility] { --⚓️-valid: anchors-valid; --⚓️-visible: anchors-visible; }
 @supports (position-visibility: anchor-valid) {

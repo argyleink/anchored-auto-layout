@@ -28,14 +28,17 @@ Or link the file directly: `node_modules/anchored-auto-layout/anchored-auto-layo
 
 ### React
 
-React 19 rejects the ⚓️ in attribute names: it drops `data-⚓️-*` props and logs "Invalid attribute name". Set them from a ref with `setAttribute()` instead. Older browsers (Safari 26.0 and Firefox 142, for example) throw on the emoji there, so catch the error and let the element stay in flow:
+React 19 drops `data-⚓️-*` props and logs "Invalid attribute name", because it doesn't accept the ⚓️. Write them as HTML and copy them over in a ref. The HTML parser takes the emoji in every browser, while `setAttribute()` throws on it in some:
 
 ```jsx
-const attr = (name, value = "") => (el) => {
-  try { el?.setAttribute(name, value); } catch {}
+const anchored = (attributes) => (el) => {
+  if (!el) return;
+  const template = document.createElement("template");
+  template.innerHTML = `<i ${attributes}></i>`;
+  for (const attr of template.content.firstChild.attributes) el.setAttributeNode(attr.cloneNode());
 };
 
-<div ref={attr("data-⚓️-to", "--btn")} />
+<div ref={anchored('data-⚓️-to="--btn" data-⚓️-below')}>Below the button</div>
 ```
 
 ## What ships
